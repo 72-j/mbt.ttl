@@ -1,0 +1,13 @@
+pkgtype(kind: "executable")
+
+options(
+  // bench 同族工具:native 计时/语料面(async/fs 文件 API 仅 native+wasm)
+  supported_targets: "+native+wasm",
+)
+
+import {
+  "moonbitlang/async/fs",
+  "moonbitlang/core/env",
+  "thy1016/moonttl/gen_nquads" @nquads,
+  "thy1016/moonttl/gen_trig" @trig,
+}
