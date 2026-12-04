@@ -27,6 +27,7 @@ options(
     "p2_bench_wbtest.mbt": [ "native", "wasm" ],
     "p3_probe_wbtest.mbt": [ "native", "wasm" ],
     "rdf_suite_wbtest.mbt": [ "native", "wasm" ],
+    "house_bom_wbtest.mbt": [ "native", "wasm" ],
     "validate_bench_wbtest.mbt": [ "native", "wasm" ],
   },
 )

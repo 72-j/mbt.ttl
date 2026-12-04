@@ -28,7 +28,22 @@ pub(all) struct Lexermoon {
 
 ///|
 pub fn Lexermoon::new(view : ArrayView[Byte]) -> Lexermoon {
-  Lexermoon::{ view, pos: 0, len: view.length(), last_unknown: (0, 0), }
+  // BOM（U+FEFF = EF BB BF）容忍：规范三面（N-Triples/N3/Turtle 族）文法均
+  // 无 BOM 产生式=沉默，容忍属宽 intake 面（生态事实：rdflib 收 BOM 头
+  // issue156.n3 进自家回归语料；Windows 编辑器普遍前置）。位置 0 律：仅文档
+  // 头恰三字节时 pos 起于 3，中部 U+FEFF 照旧走原字节路径。view 不切——
+  // span 绝对坐标系不变，物化器仍切原数组，首 token span 起于 3 内容正确；
+  // 非 BOM 输入零变化（字节保真不变）。三引擎（nquads/trig/n3v2 适配层）
+  // 全汇本咽喉，一处修全通。
+  let start : Int32 = if view.length() >= 3 &&
+    view[0] == b'\xEF' &&
+    view[1] == b'\xBB' &&
+    view[2] == b'\xBF' {
+    3
+  } else {
+    0
+  }
+  Lexermoon::{ view, pos: start, len: view.length(), last_unknown: (0, 0), }
 }
 
 ///|

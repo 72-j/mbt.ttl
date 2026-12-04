@@ -24,5 +24,6 @@ options(
     "examples_wbtest.mbt": [ "native", "wasm" ],
     "n3tests_suite_wbtest.mbt": [ "native", "wasm" ],
     "rdf_suite_wbtest.mbt": [ "native", "wasm" ],
+    "house_bom_wbtest.mbt": [ "native", "wasm" ],
   },
 )
