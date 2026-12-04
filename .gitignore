@@ -41,3 +41,6 @@ todo.md
 !src/gen_n3v2/*.md
 !src/gen_trig/*.md
 !src/gen_nquads/*.md
+
+# ---- bench 比较器 pycache（2026-12-04；python 运行残留，非入库件）----
+src/bench/__pycache__/
