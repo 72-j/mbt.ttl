@@ -8,6 +8,7 @@ options(
 import {
   "moonbitlang/async/fs",
   "moonbitlang/core/env",
+  "thy1016/moonttl/gen_n3v2" @n3v2,
   "thy1016/moonttl/gen_nquads" @nquads,
   "thy1016/moonttl/gen_trig" @trig,
 }
