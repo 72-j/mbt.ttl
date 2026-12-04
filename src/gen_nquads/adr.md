@@ -201,3 +201,79 @@ rdflib 侧（nquads 序列器）出 `"A"`。初判疑为**解析漏解码**；�
 
 **回灌声明**：两面设计先于本条存在（两文件头部注释为可核事实源）；本条由代码事实 +
 2026-12-03 差分实证回灌裁定，非原始设计时点记录。
+
+---
+
+## ADR-NQ-013：**序列化器线形越狱定性**（Turtle-only 词法形直进 N-Quads 线）——✅ 2026-12-03（差分实证回灌）
+
+**背景**：ADR-NQ-012 裁定逃逸直通合法时留账的真缺陷族定谳。差分役咬出：Turtle/TriG/N3
+输入物化的 literal span 携 Turtle 词法形，`Serializer`（Quad 线）原样直通后产出**文法非法的
+N-Quads 线**。
+
+**实证**（corpus_probe，2026-12-03，四罐四形）：
+
+1. `LITERAL_LONG2.ttl` → 出 `"""x"""`：N-Quads 字面量只许 `"` 单壳（STRING_LITERAL_QUOTE）。
+2. `LITERAL_LONG1_with_1_squote.ttl` → 出 `'''x'y'''`：`'` 壳同罪。
+3. `variants/xml_literal.ttl` → `"""` 壳内含**裸换行**：一条逻辑"线"物理上断成三行，行结构毁灭。
+4. `LITERAL1_ascii_boundaries.trig` → `'` 壳内含**裸 C0 控符**（NUL/VT/SO/DEL 等）：N-Quads
+   要求控符必须转义形（ECHAR/UCHAR），裸字节违法。
+
+**裁定（三条）**：
+
+1. **缺陷确认**。与 ADR-NQ-012 相对的界线：逃逸直通合法（转义重读回解同值）；**壳与裸字节
+   直通不合法**（N-Quads 文法无此产生式，重读必拒）。
+2. **前提律**：表面直通的文法安全前提 = **span 词法域 ⊆ N-Quads 词法域**。gen_nquads 自家
+   管线（N-Quads 解析→物化→序列化）天然满足；跨方言管线（gen_trig / gen_n3v2 物化 → 本包
+   序列化）的 span 落在 Turtle 词法域，前提破坏 → 越狱。**责任面 = 跨包合同缺口**（组合面
+   无门可拦），非任何单包独错。
+3. 消费面暴露：ttl 命令面（thy1016/ttl 0.3.0 已发）canonical 子命令即本面——含长串/单引号
+   字面量的 Turtle 输入会产出非法 N-Quads。
+
+**修向（2026-12-04 已落①，余案销）**：① Serializer 增**合法化通道**——**已实施**
+（serialize_nquads.mbt：`literal_needs_legalize` 触发探测 + `legalize_literal` 最小重编码 +
+`append_literal` 发射位；触发律=壳首字节非 `"` / LONG2 三连 / 含 Turtle-only `\'` 对 / 含裸
+LF/CR；重编码律=壳统一 `"`、raw `"`→`\"`、裸 LF/CR→转义、`\'`→`'`，其余字节与转义对原样、
+后缀原样；合法 N-Quads span 零重编，字节保真不变）；② 物化器出口归一（否决——跨包改面大）；
+③ 纯文档约束（否决——治标）。测试电池=serialize_legalize_wbtest.mbt（14 案表 + 往返幂等），
+gen_nquads 185/185、gen_trig 111/111、gen_n3v2 125/125 全绿；越狱族五罐（xml_literal 及
+variant-control/LONG2×2/LONG1）差分对 rdflib **全 MATCH**（xml_literal 逐字节收敛）。
+域外残留：rdf12 三元组词项 `<<( )>>` 内嵌字面量不拆解仍直通（挂账，同族罕见复合位）。
+
+**后果**：差分审计 SET_DIFF 中 `'''`/`"""`/`'` 壳族改判**真缺陷**→**已修**；raw C0 控符经
+W3C 正例（literal_ascii_boundaries.nt 裸 NUL/VT/SO/DEL 在册）勘定为**文法合法**（N-Quads
+文法字符类仅拒 `"`、`\`、LF、CR 裸形），直通不触发合法化——rdflib 弱点账 §一.1 同笔勘误。
+
+**回灌声明**：本条由 2026-12-03 差分实证回灌裁定；缺陷先于本条存在（表面直通设计自始），
+非新引入回归。
+
+## ADR-NQ-014：**文档头 BOM 容忍**（位置 0 律，三引擎同咽喉）——✅ 2026-12-04（拍3）
+
+**背景**：ADR-TRIG-020 差分实证咬出 issue156.n3（rdflib 自家回归语料的 BOM 头罐，GitHub
+issue #156 修役正例）三引擎同拒于 0 位——`Structure error at line :0 at position (0, 3)`，
+`(0,3)` 即 BOM 三字节本体被词法器当结构字节咬。
+
+**规范真源**（三面均取到原文）：N-Triples 1.1 REC §7（`ntriplesDoc ::= triple? (EOL triple)*
+EOL?`，白空间仅 tab/space）、N3 spec（Turtle 文法起点改造）、Turtle 族——**文法均无 BOM
+产生式 = 沉默**。⇒ BOM 容忍**非合规义务**，属**宽 intake 面**；裁决基础 = 生态事实（rdflib
+收 BOM 头罐进自家回归语料 = oracle 接受；Windows 编辑器普遍前置）+ W3C 官方套件零 BOM 罐
+（`find .rdf-tests -iname "*bom*"` 空 = 同源盲区，自家罐补位）。
+
+**裁定与修点（三条）**：
+
+1. **位置 0 律**：`Lexermoon::new`（lexer_mbt.mbt）首三字节恰 `EF BB BF` → `pos` 起于 3；
+   仅文档头。中部 U+FEFF 照旧走原字节路径（注意 U+FEFF ∈ PN_CHARS_BASE 区间 FDF0-FFFD，
+   在 IRI/名字内部本就文法合法——负罐须放词法边界位才有效）。view 不切：**span 绝对坐标系
+   不变**，物化器切原数组，首 token span 起于 3 内容正确；非 BOM 输入零变化（字节保真）。
+2. **单一咽喉**：三引擎全汇 `@nquads.Lexermoon`（NQuadsEngine::from_bytes 直用；
+   TrigLexerAdapter/N3LexerAdapter 均 `inner: Lexermoon::new(view)` 包装）——一处修三引擎
+   全通，最少分派。
+3. **套件正例补位**：`.rdf-tests/house/bom/` 九罐（5 正 ttl/trig/n3/nq/nt + 1 空档 BOM-only
+   + 3 负[位置 0 律：中部 BOM 于非 WS 位照旧拒]），随仓不进发布包；W3C 镜像与
+   parser_index.tsv 冻结名单零触碰。三包各挂 house_bom_wbtest（全链零错 + 线形逐字节钉 +
+   负罐）。
+
+**实证**：gen_nquads 187/187、gen_trig 114/114、gen_n3v2 127/127 全绿；rdflib 回归罐
+issue156.n3 经 corpus_probe n3v2 档 **CODE 0**（QUADS 1，BOM 后 prefix 展开正确）。
+
+**被否方案**：各引擎 from_bytes 层各自剥 BOM——三处重复且适配层包装形不同，违最少分派；
+文档级文档化不修（治标）。

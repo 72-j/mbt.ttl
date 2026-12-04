@@ -9,6 +9,11 @@
 //   only_named_graph —— 行选择（查询语义，独立于格式）：仅输出带图名的行
 // 序列化是字节保真回写：词项 span 来自已验证输入，原样拷贝不重编码
 // （round-trip 不变量：serialize ∘ parse = 恒等，Drop/行选择除外——它们是有损的显式选择）
+// 字面量合法化通道（ADR-NQ-013）：上述保真的文法安全前提 = span 词法域 ⊆ N-Quads 词法域。
+// 跨方言管线（gen_trig/gen_n3v2 物化 → 本包序列化）的 literal span 携 Turtle 词法域
+// （'''/"""/' 壳、Turtle-only 转义 \'、LONG 壳裸换行），直通会写出文法非法的 N-Quads 线。
+// 通道最小重编码：仅触发形重编，`"` 单壳且无触发字节的 span 原样直通（保真不变）。
+// 域外（挂账）：rdf12 三元组词项 <<( )>> 内嵌字面量不拆解，整段直通。
 // 产物模型：Subject/Object/GraphName 三枚举并入单 TermKind 轴，词项零箱；
 // 图位封闭由运行时门钉住（原类型级保证的运行时对应物，沿革见 perf-review.txt）：
 // 图名位只许 Iri/BNode/DefaultGraph，其余 kind 报错而非透传
@@ -159,6 +164,135 @@ fn Serializer::append_subject(
 }
 
 ///|
+/// 探测字面量合法化触发（ADR-NQ-013）：真 = 需最小重编码。
+/// 触发律三形：①壳首字节非 `"`（' / ''' / """ 壳）；②含 Turtle-only 转义对 \'；
+/// ③含裸 LF/CR（`"` 单壳文法本禁，跨方言 LONG span 混入时的兜底）。
+/// 免触发 = `"` 单壳且无上述字节 → 原样直通，字节保真不变。
+fn literal_needs_legalize(view : ArrayView[Byte]) -> Bool {
+  let n = view.length()
+  if n == 0 {
+    return false
+  }
+  if view[0] != b'"' {
+    return true
+  }
+  if n >= 3 && view[1] == b'"' && view[2] == b'"' {
+    return true // """ 壳（LONG2）
+  }
+  let mut i = 1
+  while i < n {
+    let c = view[i]
+    if c == b'\\' {
+      if i + 1 < n && view[i + 1] == b'\'' {
+        return true
+      }
+      i = i + 2
+      continue
+    }
+    if c == b'\n' || c == b'\r' {
+      return true
+    }
+    i = i + 1
+  }
+  false
+}
+
+///|
+/// 字面量最小重编码为 `"` 单壳（触发律见 literal_needs_legalize；仅触发形调用）。
+/// 律：壳统一 `"`；内容 raw `"` → \"、raw LF → \n、raw CR → \r、\' → '（去反斜杠）；
+/// 其余字节与转义对（ECHAR 共有集 / UCHAR）原样拷贝——逐字节走 Array[Byte] 再整体
+/// decode（严禁逐字节 to_char：多字节 UTF-8 会被双重编码，见 append_span 注释）。
+/// 后缀（@lang / ^^dt）与壳词法正交，原样透传。
+/// 壳内连跑判定：单壳首个未转义同壳字节闭壳；LONG 壳三连同壳字节闭壳（1/2 连为内容）。
+fn legalize_literal(view : ArrayView[Byte]) -> Array[Byte] raise ParseError {
+  let n = view.length()
+  let out : Array[Byte] = []
+  let q = view[0]
+  let mut shell = 1
+  if n >= 3 && view[1] == q && view[2] == q {
+    shell = 3
+  }
+  out.push(b'"')
+  let mut i = shell
+  let mut closed = false
+  while i < n {
+    let c = view[i]
+    if c == b'\\' {
+      if i + 1 < n {
+        if view[i + 1] == b'\'' {
+          out.push(b'\'') // Turtle-only ECHAR：去反斜杠
+        } else {
+          out.push(c)
+          out.push(view[i + 1]) // ECHAR 共有集 / UCHAR 原样
+        }
+        i = i + 2
+        continue
+      }
+      raise ParseError::SyntaxErr("dangling escape in literal span", (0, 0))
+    }
+    if c == q {
+      if shell == 1 {
+        closed = true
+        i = i + 1
+        break
+      }
+      if i + 2 < n && view[i + 1] == q && view[i + 2] == q {
+        closed = true
+        i = i + 3
+        break
+      }
+      // LONG 壳内容内 1/2 连壳字节：`"` 壳化后 raw " 非法须转义；' 原样合法
+      if q == b'"' {
+        out.push(b'\\')
+      }
+      out.push(c)
+      i = i + 1
+      continue
+    }
+    if c == b'\n' {
+      out.push(b'\\')
+      out.push(b'n')
+    } else if c == b'\r' {
+      out.push(b'\\')
+      out.push(b'r')
+    } else {
+      // ' 壳内容内的 raw "：壳化成 `"` 单壳后裸形会劈裂新壳，须转义
+      //（`"` 壳家族的 raw " 在 c==q 臂处理，不到此）
+      if c == b'"' {
+        out.push(b'\\')
+      }
+      out.push(c)
+    }
+    i = i + 1
+  }
+  if !closed {
+    raise ParseError::SyntaxErr("unterminated literal shell in span", (0, 0))
+  }
+  out.push(b'"')
+  // 后缀（@lang / ^^dt）原样拷贝
+  while i < n {
+    out.push(view[i])
+    i = i + 1
+  }
+  out
+}
+
+///|
+/// 字面量发射：合法域直通（保真），Turtle-only 形走合法化通道（ADR-NQ-013）
+fn Serializer::append_literal(
+  _self : Serializer,
+  view : ArrayView[Byte],
+  buf : StringBuilder,
+) -> Unit raise ParseError {
+  if literal_needs_legalize(view) {
+    let bytes = legalize_literal(view)
+    buf.write_string(@utf8.decode_lossy(Bytes::from_array(bytes)))
+  } else {
+    buf.write_string(@utf8.decode_lossy(Bytes::from_array(view)))
+  }
+}
+
+///|
 /// 序列化宾语。位-种类合法性（运行时门）：受纳 Iri/BNode/Literal/TripleTerm；
 /// 拒 PrefName/Variable/Formula；DefaultGraph 同为主语位式非法组合
 fn Serializer::append_object(
@@ -177,7 +311,7 @@ fn Serializer::append_object(
       ()
     }
     TermKind::Literal => {
-      self.append_span(view, buf)
+      self.append_literal(view, buf)
       ()
     }
     // 三元组词项整段原文回写（round-trip 不变量；内部拆解属下游语义层职责）
