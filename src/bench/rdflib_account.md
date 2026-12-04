@@ -68,7 +68,12 @@ rdflib notation3 拒 `'…'` / `'''…'''`（rdf-test-08 / n3-writer-test-02）�
    专职引擎（ADR-TRIG-020；首审计误走族内档，timbl-card.n3 假红）。另两坑：rdflib 注册名
    =`n3`（`notation3` 无 Parser 插件）；RDF 1.1 词项同一律——裸字面量 ≡ xsd:string 显式形
    归一后比。
-3. **冻结读数**（2026-12-04，90 件，三律+选面律）：**MATCH 65 / NUMERIC_LEXDIFF 6 /
-   moon-rejects 7（公式面原则性拒 1 + W3C 负例过收 6）/ rdflib-rejects 4（N3 窄域 2 +
-   灰区 2）/ BOTH_REJECT 8；SET_DIFF 与 COUNT_DIFF 双清零**——残余红全数归因 rdflib
-   弱点或灰区，**moon 真缺陷 = 0（冻结）**。
+3. **冻结读数**（2026-12-04 二冻，reifier 收口役重冻结，90 件，四律）：**MATCH 69 /
+   NUMERIC_LEXDIFF 4 / moon-rejects 4（公式面原则性拒 1 + W3C 负例过收 3）/
+   rdflib-rejects 4 / BOTH_REJECT 9；SET_DIFF 与 COUNT_DIFF 双清零**——残余红全数
+   归因 rdflib 弱点或负罐对向，**moon 真缺陷 = 0（冻结）**。首冻（MATCH 65/6/7/4/8）
+   遂废：首冻抽样总体未排序（os.walk 目录序漏 OS 态），seed=42 同籽跨会话换血
+   （复跑实证 40 件换 ~30），冻结基无从对拍——**抽样总体按路径排序**后双跑逐字节
+   稳定（DETERMINISTIC 实证）。值面律①同步补完：IRI 体 `\uXXXX`/`\UXXXXXXXX`
+   转义解码（纯语法拼写差，同一 IRI 两种拼写——turtle-syntax-uri-02 实证：moon
+   保真拼写 vs rdflib 解码值，归一后 MATCH；非 moon 缺陷）。

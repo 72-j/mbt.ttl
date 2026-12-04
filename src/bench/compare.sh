@@ -44,6 +44,9 @@ for sd, dialect in [('.rdf-tests/nquads/rdf-n-quads', 'nq'),
             ext = os.path.splitext(f)[1]
             if ext in ext_map:
                 suite.append((os.path.join(dirpath, f), ext_map[ext]))
+suite.sort()                    # 总体按路径排序:os.walk 目录序漏 OS 态,不排则
+                                # seed=42 抽样随会话漂(2026-12-04 复跑实证:抽样
+                                # 换血 40 件中 ~30,冻结读数无从对拍)
 files += random.sample(suite, min(40, len(suite)))
 with open(out, 'w', encoding='utf-8') as fh:
     for p, d in files:

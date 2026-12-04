@@ -20,9 +20,10 @@ fn mat_vs(v : ArrayView[Byte]) -> String {
 fn mat_chain(
   input : String,
   base_fallback~ : String? = None,
+  dialect~ : TrigDialect = TriG,
 ) -> (Array[@nquads.QuadEmit], Array[ParseError]) {
   let data = mat_bytes(input)
-  let engine = TrigEngine::from_bytes(data)
+  let engine = TrigEngine::from_bytes(data, dialect~)
   let sec = data[:]
   let slice = TrigSliceParser::new(engine, sec, lenient=true)
   let (quads, errors) = slice.parse_all()
@@ -509,4 +510,57 @@ test "深验: rdf12 模式开关——1.2 成对代理拒 / 1.1 成对合法（t
   assert_eq(p2.length(), 0)
   assert_eq(m2.length(), 0)
   assert_eq(e2.length(), 1)
+}
+
+///|
+/// reifier 物化侧无声丢收口（2026-12-04 役）：官方 WD 文法 [28]-[35]——
+/// `~` 只属裸壳 reifiedTriple（[29]，rt-05/06/07 官律）与语句级 annotation
+///（[35]）；tripleTerm [32] = `<<( ttSubject verb ttObject )>>` **无 reifier
+/// 位**。宾位括号壳+`~` 昔穿解析层、物化侧无声丢词项——今物化门拒；主位
+/// 形解析层先拒（Structure error）。层无关主律：五形两档全拒 emits 恒 0。
+test "reifier 括号壳拒（物化侧无声丢收口）" {
+  let pre = "@prefix : <http://example/> .\n"
+  let reject_forms = [
+    ":a :q <<( :s :p :o ~ :i )>> .", "<<( :s :p :o ~ :i )>> :q :z .", ":a :q <<( :s :p :o ~ )>> .",
+    ":a :q <<( <<( :s :p :o ~ :i )>> :p2 :o2 )>> .", ":a :q <<( << :s :p :o ~ :i >> :p2 :o2 )>> .",
+  ]
+  // 层无关主律：TriG/Turtle 两档全拒（解析层或物化门，emits 恒 0——无声丢收口）
+  for form in reject_forms {
+    let (emits, errors) = mat_chain("\{pre}\{form}\n")
+    assert_eq(0, emits.length())
+    assert_eq(1, errors.length())
+    let (emits_t, errors_t) = mat_chain("\{pre}\{form}\n", dialect=Turtle)
+    assert_eq(0, emits_t.length())
+    assert_eq(1, errors_t.length())
+  }
+  // 门牙：宾位形（Turtle 档穿解析层直抵物化门）带精确门文
+  let (emits_g, errors_g) = mat_chain(
+    "\{pre}:a :q <<( :s :p :o ~ :i )>> .\n",
+    dialect=Turtle,
+  )
+  assert_eq(0, emits_g.length())
+  assert_eq(
+    "shell: reifier not allowed in triple term",
+    errors_g[0].to_string(),
+  )
+  // 控制臂①：无 `~` 括号壳照常（词项本尊直出）
+  let (emits1, errors1) = mat_chain("\{pre}:a :q <<( :s :p :o )>> .\n")
+  assert_eq(0, errors1.length())
+  assert_eq(1, emits1.length())
+  assert_eq(
+    "<<( <http://example/s> <http://example/p> <http://example/o> )>>",
+    mat_vs(mat_obj(emits1[0])),
+  )
+  // 控制臂②：裸壳+`~` 照常官律（rt-06：主行宾位 = R 本尊 + reifies 行）
+  let (emits2, errors2) = mat_chain("\{pre}:a :q << :s :p :o ~ :i >> .\n")
+  assert_eq(0, errors2.length())
+  assert_eq(2, emits2.length())
+  assert_eq(
+    "<http://example/a> <http://example/q> <http://example/i>",
+    "\{mat_vs(mat_subj(emits2[0]))} \{mat_vs(emits2[0].predicate)} \{mat_vs(mat_obj(emits2[0]))}",
+  )
+  assert_eq(
+    "<http://example/i> <http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies> <<( <http://example/s> <http://example/p> <http://example/o> )>>",
+    "\{mat_vs(mat_subj(emits2[1]))} \{mat_vs(emits2[1].predicate)} \{mat_vs(mat_obj(emits2[1]))}",
+  )
 }

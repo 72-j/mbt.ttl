@@ -582,3 +582,48 @@ test "深验: rdf12 语法版本开关——方向后缀 1.2 放行 / 1.1 拒 + 
   assert_eq(e11.length(), 1)
   assert_eq(m11.length(), 0)
 }
+
+///|
+/// reifier 物化侧无声丢收口（2026-12-04 役，trig 同律镜像）：官方 WD 文法
+/// tripleTerm [32] 无 reifier 位——括号壳+`~` 一律拒（层无论解析/物化，
+/// emits 恒 0——拒形不丢单词）；裸壳流（R+reifies 行）与无 `~` 括号壳照常。
+test "reifier 括号壳拒（物化侧无声丢收口）" {
+  let pre = "@prefix : <http://example/> .\n"
+  let reject_forms = [
+    ":a :q <<( :s :p :o ~ :i )>> .", "<<( :s :p :o ~ :i )>> :q :z .", ":a :q <<( :s :p :o ~ )>> .",
+    ":a :q <<( <<( :s :p :o ~ :i )>> :p2 :o2 )>> .", ":a :q <<( << :s :p :o ~ :i >> :p2 :o2 )>> .",
+  ]
+  // 层无关主律：五形全拒（解析层或物化门，emits 恒 0）
+  for form in reject_forms {
+    let (emits, errors) = parse_materialize("\{pre}\{form}\n")
+    assert_eq(0, emits.length())
+    assert_eq(1, errors.length())
+  }
+  // 门牙：宾位形（穿解析层直抵物化门）带精确门文
+  let (emits_g, errors_g) = parse_materialize(
+    "\{pre}:a :q <<( :s :p :o ~ :i )>> .\n",
+  )
+  assert_eq(0, emits_g.length())
+  assert_eq(
+    "shell: reifier not allowed in triple term",
+    errors_g[0].to_string(),
+  )
+  // 控制臂①：无 `~` 括号壳照常
+  let (emits1, errors1) = parse_materialize("\{pre}:a :q <<( :s :p :o )>> .\n")
+  assert_eq(0, errors1.length())
+  assert_eq(1, emits1.length())
+  assert_eq(
+    "<<( <http://example/s> <http://example/p> <http://example/o> )>>",
+    emit_object(emits1[0]),
+  )
+  // 控制臂②：裸壳+`~` 照常官律（R 本尊主行 + reifies 行）
+  let (emits2, errors2) = parse_materialize(
+    "\{pre}:a :q << :s :p :o ~ :i >> .\n",
+  )
+  assert_eq(0, errors2.length())
+  assert_eq(2, emits2.length())
+  assert_eq(
+    "<http://example/i> <http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies> <<( <http://example/s> <http://example/p> <http://example/o> )>>",
+    "\{emit_subject(emits2[1])} \{emit_predicate(emits2[1])} \{emit_object(emits2[1])}",
+  )
+}

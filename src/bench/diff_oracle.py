@@ -58,6 +58,13 @@ LIT_RE = re.compile(r'^"((?:[^"\\]|\\.)*)"(?:\^\^<([^>]*)>|@(\S+))?$')
 ESC_RE = re.compile(r'\\(u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)', re.S)
 ESC_MAP = {"n": "\n", "r": "\r", "t": "\t", "b": "\b", "f": "\f",
            '"': '"', "'": "'", "\\": "\\"}
+# IRIREF 内只许 \uXXXX/\UXXXXXXXX 转义(纯语法拼写差:同一 IRI 两种拼写,
+# turtle-syntax-uri-02 实证——值面律①对 IRI 体同样成立)
+IRI_ESC_RE = re.compile(r'\\(u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})')
+
+
+def dec_iri(s: str) -> str:
+    return IRI_ESC_RE.sub(lambda m: chr(int(m.group(1)[1:], 16)), s)
 
 
 def dec_escape(s: str) -> str:
@@ -80,10 +87,10 @@ def render_line(line: str):
         return None
     s, p, o = m.group(1), m.group(2), m.group(3)
     g = m.group(5)
-    s = BNODE_RE.sub("_:B", s)
-    p = BNODE_RE.sub("_:B", p)
+    s = dec_iri(BNODE_RE.sub("_:B", s))
+    p = dec_iri(BNODE_RE.sub("_:B", p))
     if g:
-        g = BNODE_RE.sub("_:B", g)
+        g = dec_iri(BNODE_RE.sub("_:B", g))
     lm = LIT_RE.match(o)
     if lm:
         o_key = enc_literal(dec_escape(lm.group(1)))
@@ -96,7 +103,7 @@ def render_line(line: str):
             # rdflib 保显式——归一后比)
             o_key += "^^<http://www.w3.org/2001/XMLSchema#string>"
     else:
-        o_key = BNODE_RE.sub("_:B", o)
+        o_key = dec_iri(BNODE_RE.sub("_:B", o))
     return (s, p, o_key) + ((g,) if g else ())
 
 

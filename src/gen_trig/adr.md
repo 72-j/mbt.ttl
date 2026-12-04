@@ -458,3 +458,35 @@ datatype 支持面首次成文；.nq 字节对拍覆盖缺口闭合。改 dataty
 
 **回灌声明**：本条由 2026-12-03 差分实证回灌裁定；域界事实（两引擎分工）先于本条存在，
 此前无成文。
+
+## ADR-TRIG-021：reifier 物化侧无声丢收口——括号壳 `~` 解析拒（官方 WD 文法 [32]）——✅ 2026-12-04
+
+**背景**（拍a 相邻账，勘定役）：`<<( s p o ~ r )>>` 括号壳+reifier 形穿 trig/n3v2
+引擎解析层（CODE 0），物化侧四处 `let (c1,c2,c3,_) = scan_shell_parts(...)` 弃掉
+扫描器第 4 返回值（主语臂/宾语臂/嵌套括号/嵌套裸壳引语臂，gen_trig 与 gen_n3v2
+各四处）——reifier 无声丢，输出无 `~` 痕。
+
+**定谳依据**（官方 W3C Working Draft https://www.w3.org/TR/rdf12-turtle/ 文法）：
+- [28] `reifier ::= '~' (iri | BlankNode)?`
+- [29] `reifiedTriple ::= '<<' rtSubject verb rtObject reifier? '>>'`（裸壳，reifier 合法）
+- [32] `tripleTerm ::= '<<(' ttSubject verb ttObject ')>>'`——**无 reifier 位**
+- [35] `annotation ::= (reifier | annotationBlock)*`（语句级）
+即：`~` 只属裸壳 reifiedTriple（rt-05/06/07 官罐律：词项值取 R + `R rdf:reifies
+<<( s p o )>>` 行，本仓已绿）与语句级注解（annotation-09/-12 官罐律，已绿）；
+括号壳 tripleTerm 带任何 `~`（含空 `~`）= 非法域。rdflib 7.6.0 对 reifier 全域
+无支持（裸壳基线也拒）；nq 引擎本拒此形（N-Quads 文法无 reifier 产生式）=对向。
+
+**裁定**：**解析拒，非合法化**。合法化（补发 reifies 行）= 发明文法禁的语义；
+拒形不丢单词（无声丢收口律）。落法：`scan_shell_parts` 增 `reifier_ok~ : Bool =
+true` 参，`~` 臂遇 `reifier_ok=false` 抛 `shell: reifier not allowed in triple
+term`；括号壳/引语语境八调用点传 false，裸壳断言流（`shell_reifier_flow`，官方
+R+reifies 律）保缺省不动。
+
+**位别实证**：宾位形穿解析层直抵物化门（真 silent-drop 向量，ttl turtle 档/
+n3v2 复现 CODE 0→今 CODE 3）；主位形解析层先拒（Structure error）。测试层无关
+主律：五形（宾位/主位/空~/嵌套括号/嵌套裸壳引语）两档全拒 emits 恒 0 + 宾位
+精确门文 + 裸壳官律控制臂（rt-06 三行对拍）+ 无 `~` 括号壳照常控制臂。
+
+**零涟漪**：W3C 全套件 + rdflib 语料 + 仓内测试零依赖此形（grep 三面实证）；
+套件钉 115/115（gen_trig）+128/128（gen_n3v2）+ 全仓 567/567·native 582/582
+全绿。消费面（ttl 命令/registry 0.4.0 冻结件）随 0.4.1 升钉收此面。

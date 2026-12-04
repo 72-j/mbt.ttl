@@ -665,12 +665,14 @@ pub fn N3Materializer::materialize_quad(
     s_view = r_view
   } else if self.is_shell_span(quad.s) {
     // U5 官方律：裸壳/括号壳做主语——裸壳 = R(显式-or-fresh) + reifies 行；
-    // 括号壳 = 剥壳展开重编（词项本尊，引语透明）
+    // 括号壳 = 剥壳展开重编（词项本尊，引语透明；`~` 拒——WD [32] tripleTerm
+    // 无 reifier 位，物化侧无声丢收口）
     let paren = self.data[quad.s.0 + 2] == b'('
     if paren {
       let (c1, c2, c3, _) = self.scan_shell_parts(
         quad.s.0 + 3,
         quad.s.0 + quad.s.1 - 3,
+        reifier_ok=false,
       )
       s_kind = @nquads.TermKind::TripleTerm
       s_view = self.compose_shell_tt(
@@ -856,11 +858,13 @@ pub fn N3Materializer::materialize_quad(
       @nquads.is_numeric_span(self.data, quad.o.0, quad.o.1)
     if self.is_shell_span(quad.o) {
       // U5 官方律：壳做宾语——裸壳 = R(显式-or-fresh) + reifies 行；
-      // 括号壳 = 剥壳展开重编（词项本尊，tt-01 判）
+      // 括号壳 = 剥壳展开重编（词项本尊，tt-01 判；`~` 拒——WD [32] 无
+      // reifier 位，无声丢收口）
       if self.data[quad.o.0 + 2] == b'(' {
         let (c1, c2, c3, _) = self.scan_shell_parts(
           quad.o.0 + 3,
           quad.o.0 + quad.o.1 - 3,
+          reifier_ok=false,
         )
         o_kind = @nquads.TermKind::TripleTerm
         o_view = self.compose_shell_tt(
@@ -1364,11 +1368,14 @@ fn N3Materializer::shell_term_span(
 }
 
 ///|
-/// 壳内三成分 + 可选 reifier 扫描（start/end = 已剥壳的内体绝对区间）
+/// 壳内三成分 + 可选 reifier 扫描（start/end = 已剥壳的内体绝对区间）。
+/// reifier_ok=false = 括号壳/引语语境（WD [32] tripleTerm 无 reifier 位，
+/// 遇 `~` 即拒）；缺省 true = 裸壳断言流（[29] reifiedTriple reifier? 合法）
 fn N3Materializer::scan_shell_parts(
   self : N3Materializer,
   start : Int32,
   end : Int32,
+  reifier_ok~ : Bool = true,
 ) -> (Span, Span, Span, Span?) raise ParseError {
   // 尾语句点剥除（词法尾并律：`...)>>.` 的 `.` 并入词尾）
   let mut end = end
@@ -1389,6 +1396,14 @@ fn N3Materializer::scan_shell_parts(
   i = self.shell_skip_blank(c3.1, end)
   let mut reif : Span? = None
   if i < end && self.data[i] == b'~' {
+    // 语法律（官方 WD [29]/[32]）：reifier 属 reifiedTriple/annotation 位，
+    // tripleTerm `<<( )>>` 无 reifier 位——括号壳/引语语境一律拒（物化侧
+    // 无声丢收口：拒形不丢单词）
+    if !reifier_ok {
+      raise ParseError::ValidationErr(
+        "shell: reifier not allowed in triple term",
+      )
+    }
     let k = self.shell_skip_blank(i + 1, end)
     if k < end {
       let r = self.shell_term_span(k, end)
@@ -1447,7 +1462,11 @@ fn N3Materializer::shell_term_view(
     sp.1 >= 4 &&
     self.data[sp.0 + 1] == b'<' &&
     self.data[sp.0 + 2] == b'(' {
-    let (c1, c2, c3, _) = self.scan_shell_parts(sp.0 + 3, sp.0 + sp.1 - 3)
+    let (c1, c2, c3, _) = self.scan_shell_parts(
+      sp.0 + 3,
+      sp.0 + sp.1 - 3,
+      reifier_ok=false,
+    )
     (@nquads.TermKind::TripleTerm, self.compose_shell_tt(c1, c2, c3, pv, bv))
   } else if c0 == b'<' && sp.1 >= 4 && self.data[sp.0 + 1] == b'<' {
     // 嵌套裸壳组件：引语语境（rify=false，shell TT 内）= 剥壳展开重编（词项
@@ -1458,7 +1477,11 @@ fn N3Materializer::shell_term_view(
       self.shell_rows.push((r_kind, r_view, tt_view))
       (r_kind, r_view)
     } else {
-      let (c1, c2, c3, _) = self.scan_shell_parts(sp.0 + 2, sp.0 + sp.1 - 2)
+      let (c1, c2, c3, _) = self.scan_shell_parts(
+        sp.0 + 2,
+        sp.0 + sp.1 - 2,
+        reifier_ok=false,
+      )
       (@nquads.TermKind::TripleTerm, self.compose_shell_tt(c1, c2, c3, pv, bv))
     }
   } else if c0 == b'<' {
