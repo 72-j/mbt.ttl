@@ -15,6 +15,11 @@
    `\`、LF、CR 裸形），文法合法，仅失 canonical 面（规范形须转义）。moon 直通同律，
    合法化通道不触发（ADR-NQ-013 触发律不含 C0）。
 3. **非规范空格 = 非规范形，非违例**：行尾双空格 + `.`——WS* 容忍，文法合法，仅非规范形。
+4. **nquads 序列化计数伪增**（2026-12-04 复读定谳）：`special_chars` 双件 py 8 vs moon 7
+   ——rdflib 序列化**裸 CR 出线**，物理行被行切撕裂，splitlines 伪计数；term 级枚举 = 7，
+   与 moon 同。
+5. **Dataset 默认图双计**（同日定谳）：`LITERAL1_ascii_boundaries.trig` rdflib 出 4 线 vs
+   **官方孪生 .nq 恰 2 线**（moon 全同孪生）——默认图三元组在其 Dataset 枚举中被双计。
 
 ## 二、解析器过收（W3C Approved 负例照收）
 
@@ -53,5 +58,17 @@ rdflib notation3 拒 `'…'` / `'''…'''`（rdf-test-08 / n3-writer-test-02）�
    落地，族内五罐差分对 rdflib 全 MATCH）+ BOM 缺（ADR-NQ-014，**2026-12-04 已修**——位置 0
    律三引擎同咽喉，issue156.n3 CODE 0）；其余 = rdflib
    弱点或灰区。
-2. **compare.sh 设计律**（挂账）：moon 侧走值面（canonical_document）+ 集语义 dedup +
-   数值词面单列轴（词面保真断言 moon 单侧；值等价断言双侧）。
+2. **compare.sh 设计律**（**2026-12-04 已落仓**，拍全役余件收口）：`compare.sh` +
+   `diff_oracle.py` + 语料清单 `diff_corpus.tsv` + 冻结读数 `diff_snapshot.tsv`（本目录）。
+   四律：① 值面——nq/nt 走 moon 侧 canon 旗（canonical_document），族径两侧终过**同一
+   term 级渲染器**（转义拼写差归零；只按 `\n` 切线，splitlines 会把 moon 合法裸 C0 出线
+   撕碎）；② 集语义 dedup（rdflib Dataset=集 vs moon 语句袋，双语句并吞差是归一器伪差）；
+   ③ 数值词面单列轴——仅词面异判 NUMERIC_LEXDIFF（词面保真=moon 单侧面；值+**数据类型**
+   等价=双侧面，型别须入帧：同值 decimal/double 是异词项）；④ 选面律——.n3 语料走 n3v2
+   专职引擎（ADR-TRIG-020；首审计误走族内档，timbl-card.n3 假红）。另两坑：rdflib 注册名
+   =`n3`（`notation3` 无 Parser 插件）；RDF 1.1 词项同一律——裸字面量 ≡ xsd:string 显式形
+   归一后比。
+3. **冻结读数**（2026-12-04，90 件，三律+选面律）：**MATCH 65 / NUMERIC_LEXDIFF 6 /
+   moon-rejects 7（公式面原则性拒 1 + W3C 负例过收 6）/ rdflib-rejects 4（N3 窄域 2 +
+   灰区 2）/ BOTH_REJECT 8；SET_DIFF 与 COUNT_DIFF 双清零**——残余红全数归因 rdflib
+   弱点或灰区，**moon 真缺陷 = 0（冻结）**。
