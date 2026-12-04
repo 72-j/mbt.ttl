@@ -419,3 +419,42 @@ n3v2 五卷制分叉）；只拆 `spec.md` 不拆 `adr.md`（决策会继续以"
 datatype 支持面首次成文；.nq 字节对拍覆盖缺口闭合。改 datatype 语义时本电池即回归面
 （引号风格/转义/合成三族各有钉）。**再生纪律**：生成器直写不格式化 ⇒ 再生后须同笔
 `moon fmt`（首轮预检 ✗ 即此；`release-check` 面 2 的 `fmt --warn` 门咬住）。
+
+---
+
+## ADR-TRIG-020：**N3 方言档域界 = 族内子集面**（选面律；完整 N3 归 gen_n3v2）——✅ 2026-12-03（差分实证回灌）
+
+**背景**：差分役 N3 边界案：三件真世界件（timbl-card / issue156 / example-lots_of_graphs）
+经本包 `TrigDialect::N3` 全拒，初判疑引擎缺面。定谳：**两件选面错位，一件真缺口**。
+
+**实证**（corpus_probe 双引擎档，2026-12-03）：
+
+1. timbl-card.n3（`is…of` 逆谓语，:234 拒）：族内档拒；**gen_n3v2 面 87 quads 全绿**——
+   `is_of` 面在 gen_n3v2（actions.mbt:1146 + 词法 is/of 键 + probe 交换键）。
+2. formula-subject.n3 / example-lots_of_graphs.n3（公式项）：族内档拒于 `{`；gen_n3v2 物化过、
+   **序列化器原则性拒**（N-Quads 无公式项形，TermKind 门报错非透传）——对照 rdflib 反而发明
+   `{_:Formula}` 壳直进 N-Quads 线（见 `src/bench/rdflib_account.md`），moon 的拒是对向。
+3. issue156.n3：**BOM（U+FEFF 文件头）双引擎同拒于 0 位**——真缺口，与选面无关；且套件语料
+   无 BOM 正例（W3C nt-syntax-bom 族缺位）= 同源盲区。
+4. 单引号/三引号立场：cwm N3Tests `neg-single-quote` 在本仓套件索引**蓄意翻案为 pos**
+   （parser_index.tsv:176，与 neg-formula-predicate / neg-literal-predicate 同批）——gen_n3v2
+   收 `'…'` / `'''…'''` 是馆方立场，非过收。
+
+**裁定（三条）**：
+
+1. `TrigDialect::N3` = **Turtle 词法域 ∪ 少量 N3 面**的族内方言档，**不是 N3 完整引擎**；
+   is-of / 公式项 / 量化词（@forAll/@forSome）等深水区归 gen_n3v2（N3Tests 消费者，套件
+   neg_ok=23 / pos_ok=205 钉）。**选面律：N3 文件走 gen_n3v2。**
+2. 本域界此前**无文档**（const.md 零 N3 域界行）——本条补位，防再误选面。
+3. 挂账两件（2026-12-04 拍2/拍3 双收）：① **CLI 选面缺口**——ttl 命令面 .n3 路由族内档
+   （bitbang3/ttl main.mbt:100/:167），is-of 文件死于产品面；**已修**（拍2：.n3 / --from n3
+   路由 gen_n3v2 专职引擎 + base_fallback=file:// 缺省基，timbl-card.n3 CODE 3→87 quads 双腿，
+   ttl 0.1.1）；② **BOM 容忍缺**（三引擎同拒）+ 套件 BOM 正例缺位——**已修**（拍3：
+   ADR-NQ-014 位置 0 律，Lexermoon::new 单咽喉一处修；.rdf-tests/house/bom/ 九罐补正例；
+   rdflib issue156.n3 实证 CODE 0）。
+
+**被否方案**：① 把 is-of/公式面搬进族内档——双引擎重复实现，违 gen_n3v2 存在意义；
+② 族内档收窄拒掉 `'` 形以对齐 cwm 旧立场——套件索引已翻案 pos，回头路。
+
+**回灌声明**：本条由 2026-12-03 差分实证回灌裁定；域界事实（两引擎分工）先于本条存在，
+此前无成文。
