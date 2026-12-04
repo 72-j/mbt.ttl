@@ -237,7 +237,7 @@ LF/CR；重编码律=壳统一 `"`、raw `"`→`\"`、裸 LF/CR→转义、`\'`�
 ③ 纯文档约束（否决——治标）。测试电池=serialize_legalize_wbtest.mbt（14 案表 + 往返幂等），
 gen_nquads 185/185、gen_trig 111/111、gen_n3v2 125/125 全绿；越狱族五罐（xml_literal 及
 variant-control/LONG2×2/LONG1）差分对 rdflib **全 MATCH**（xml_literal 逐字节收敛）。
-域外残留：rdf12 三元组词项 `<<( )>>` 内嵌字面量不拆解仍直通（挂账，同族罕见复合位）。
+域外收口（拍a，2026-12-04）：rdf12 三元组词项 `<<( )>>` 内嵌字面量同律合法化——主/宾双臂改走 `append_triple_term`：拆分后逐内嵌词项过 `literal_needs_legalize`（触发律单一事实源；嵌套壳递归；残尾报错不丢料），全合法整段原样直通（原始空白保留，保真不变），任一越域拆解重编码 `<<( ` 归一形。实测双活向量（勘定役咬出，较原账「罕见复合位」更宽）：`"` 壳内 `\'` 转义对、`'` 单壳字面量——三引号壳族仍死于引擎侧壳拆分闸（materialize_trig.mbt:1050/parser_slice.mbt:151）不达。同笔 `tt_scan_term` 补 `'` 单壳臂（canonical 面同位可用性缺口一并收口）。相邻不并案：括号壳 `~` reifier 物化侧无声丢（materialize_trig.mbt:498 既有设计位，nq 引擎本拒此形，控制形重读干净）——物化器语义面另案候。
 
 **后果**：差分审计 SET_DIFF 中 `'''`/`"""`/`'` 壳族改判**真缺陷**→**已修**；raw C0 控符经
 W3C 正例（literal_ascii_boundaries.nt 裸 NUL/VT/SO/DEL 在册）勘定为**文法合法**（N-Quads

@@ -13,7 +13,8 @@
 // 跨方言管线（gen_trig/gen_n3v2 物化 → 本包序列化）的 literal span 携 Turtle 词法域
 // （'''/"""/' 壳、Turtle-only 转义 \'、LONG 壳裸换行），直通会写出文法非法的 N-Quads 线。
 // 通道最小重编码：仅触发形重编，`"` 单壳且无触发字节的 span 原样直通（保真不变）。
-// 域外（挂账）：rdf12 三元组词项 <<( )>> 内嵌字面量不拆解，整段直通。
+// 域外收口（拍a，2026-12-04）：rdf12 三元组词项 <<( )>> 内嵌字面量同律合法化——
+// 拆分后逐内嵌词项过触发律，全合法整段原样直通（保真不变），任一越域拆解重编码。
 // 产物模型：Subject/Object/GraphName 三枚举并入单 TermKind 轴，词项零箱；
 // 图位封闭由运行时门钉住（原类型级保证的运行时对应物，沿革见 perf-review.txt）：
 // 图名位只许 Iri/BNode/DefaultGraph，其余 kind 报错而非透传
@@ -123,9 +124,9 @@ fn Serializer::append_subject(
       self.append_span(view, buf)
       ()
     }
-    // RDF 1.2 引用三元组壳：整段原样写出（与宾语位 TripleTerm 同口径）
+    // RDF 1.2 引用三元组壳：合法域整段直通，越域拆解重编码（拍a；与宾语位同口径）
     TermKind::TripleTerm => {
-      self.append_span(view, buf)
+      self.append_triple_term(view, buf)
       ()
     }
     // N-Triples/N-Quads 语法无前缀名：解析侧已挡死，此处不可达；
@@ -293,6 +294,103 @@ fn Serializer::append_literal(
 }
 
 ///|
+/// 三元组词项拆壳（拍a）：`<<( )>>` 界检查 → 内体视图（镜像 canonical 面
+/// canonical_triple_term 同形检查；界不合=报错，Strict 阻断语义）。
+fn tt_strip_shell(view : ArrayView[Byte]) -> ArrayView[Byte] raise ParseError {
+  let len = view.length()
+  if len < 6 ||
+    view[0] != b'<' ||
+    view[1] != b'<' ||
+    view[2] != b'(' ||
+    view[len - 3] != b')' ||
+    view[len - 2] != b'>' ||
+    view[len - 1] != b'>' {
+    raise ParseError::ValidationErr("serialize: triple term shell mismatch")
+  }
+  view[3:len - 3]
+}
+
+///|
+/// 内嵌词项全合法探测（拍a）：字面量臂复用 literal_needs_legalize（触发律
+/// 单一事实源：' 壳/""" 三连/\' 对/裸 LF·CR 全族覆盖），嵌套壳递归；畸形
+/// 或三词项后有残尾（本包语法外形，如 `~` reifier）判 false——拆解径自会
+/// 报错钉住，不静默丢料。
+fn tt_inner_all_legal(inner : ArrayView[Byte]) -> Bool {
+  let len = inner.length()
+  let mut i = 0
+  for _ in 0..<3 {
+    let r = tt_scan_term(inner, i) catch { _ => return false }
+    let (kind, start, next) = r
+    match kind {
+      TermType::Literal =>
+        if literal_needs_legalize(inner[start:next]) {
+          return false
+        }
+      TermType::TripleTerm => {
+        let sub = tt_strip_shell(inner[start:next]) catch { _ => return false }
+        if !tt_inner_all_legal(sub) {
+          return false
+        }
+      }
+      _ => ()
+    }
+    i = next
+  }
+  let mut j = i
+  while j < len && (inner[j] == b' ' || inner[j] == b'\t') {
+    j = j + 1
+  }
+  j == len
+}
+
+///|
+/// 三元组词项发射（拍a，ADR-NQ-013 域外收口）：内嵌词项全合法 → 整段
+/// 原样直通（原始空白保留，保真不变）；任一越域（实测活向量：单壳 \'
+/// 转义对、' 单壳——LONG 壳死于引擎侧壳拆分闸）→ 拆解重编码：`<<( ` 归一
+/// 形 + 内嵌字面量走 append_literal（合法化通道天然接入）+ 嵌套壳递归。
+/// 残尾（~ 等）报错不丢料。
+fn Serializer::append_triple_term(
+  self : Serializer,
+  view : ArrayView[Byte],
+  buf : StringBuilder,
+) -> Unit raise ParseError {
+  let inner = tt_strip_shell(view)
+  if tt_inner_all_legal(inner) {
+    self.append_span(view, buf)
+    ()
+  } else {
+    buf.write_string("<<( ")
+    let len = inner.length()
+    let mut i = 0
+    let mut first = true
+    for _ in 0..<3 {
+      let (kind, start, next) = tt_scan_term(inner, i)
+      if !first {
+        buf.write_string(" ")
+      }
+      first = false
+      let term = inner[start:next]
+      match kind {
+        TermType::Literal => self.append_literal(term, buf)
+        TermType::TripleTerm => self.append_triple_term(term, buf)
+        _ => self.append_span(term, buf)
+      }
+      i = next
+    }
+    buf.write_string(" )>>")
+    // 残尾检查：全合法探测已含此判，此处防御性复核（报错优于静默丢料）
+    let mut j = i
+    while j < len && (inner[j] == b' ' || inner[j] == b'\t') {
+      j = j + 1
+    }
+    if j != len {
+      raise ParseError::ValidationErr("serialize: triple term trailing content")
+    }
+    ()
+  }
+}
+
+///|
 /// 序列化宾语。位-种类合法性（运行时门）：受纳 Iri/BNode/Literal/TripleTerm；
 /// 拒 PrefName/Variable/Formula；DefaultGraph 同为主语位式非法组合
 fn Serializer::append_object(
@@ -314,9 +412,10 @@ fn Serializer::append_object(
       self.append_literal(view, buf)
       ()
     }
-    // 三元组词项整段原文回写（round-trip 不变量；内部拆解属下游语义层职责）
+    // 三元组词项：内嵌词项全合法整段原文回写（round-trip 不变量收窄为
+    // 合法域内保真）；越域拆解重编码（拍a，ADR-NQ-013 域外收口）
     TermKind::TripleTerm => {
-      self.append_span(view, buf)
+      self.append_triple_term(view, buf)
       ()
     }
     TermKind::PrefName =>

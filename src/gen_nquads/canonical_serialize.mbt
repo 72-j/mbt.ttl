@@ -575,5 +575,52 @@ fn tt_scan_term(
     }
     return (TermType::Literal, term_start, i)
   }
+  // ' 单壳字面量（拍a）：Turtle-only 壳——跨方言管线经引擎侧壳拆分闸可达
+  //（实测向量，'x' 形）；此前落此=报错，现与 " 壳同扫（canonical 面同位
+  // 可用性缺口一并收口）。后缀与 " 壳同律。
+  if c == b'\'' {
+    i += 1
+    let mut closed = false
+    while i < len {
+      let u = inner[i].to_int()
+      if u == 0x5C {
+        i += 2
+        continue
+      }
+      i += 1
+      if u == 0x27 {
+        closed = true
+        break
+      }
+    }
+    if !closed {
+      raise ParseError::ValidationErr(
+        "canonical: unterminated literal in triple term",
+      )
+    }
+    let mut j = i
+    while j < len && (inner[j] == b' ' || inner[j] == b'\t') {
+      j += 1
+    }
+    if j < len && inner[j] == b'@' {
+      j += 1
+      while j < len && inner[j] != b' ' && inner[j] != b'\t' {
+        j += 1
+      }
+      i = j
+    } else if j < len && inner[j] == b'^' {
+      j += 2
+      while j < len && inner[j] != b'>' {
+        j += 1
+      }
+      if j >= len {
+        raise ParseError::ValidationErr(
+          "canonical: unterminated datatype in triple term",
+        )
+      }
+      i = j + 1
+    }
+    return (TermType::Literal, term_start, i)
+  }
   raise ParseError::ValidationErr("canonical: bad triple term component")
 }
