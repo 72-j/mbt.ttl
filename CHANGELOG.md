@@ -7,6 +7,27 @@
 
 ## 未发布
 
+## 0.4.0（2026-12-04）
+
+本版自 0.3.0 起主线 = 差分测试战役修役（对拍 rdflib/W3C 套件的真缺陷收口）+ 维护期工程面。
+
+### 语义修正
+
+- **序列化字面量合法化通道**（ADR-NQ-013）：跨方言管线（Turtle/TriG/N3 物化 →
+  N-Quads 序列化）此前把 Turtle 词法壳（`'''`/`"""` 长壳、`\'` 转义对、裸换行）
+  原样直进 N-Quads 线，产出文法非法输出；现序列化器对越域 span 最小重编码
+  （壳统一 `"`、raw `"`→`\"`、裸 LF/CR→转义、`\'`→`'`），合法 N-Quads span
+  零重编字节保真。差分对 rdflib 五罐全 MATCH。
+- **文档头 BOM 容忍**（ADR-NQ-014）：三格式引擎（N-Quads/Turtle 族/N3）接受
+  UTF-8 BOM（`EF BB BF`）文档头——位置 0 律（仅文档头；中部 U+FEFF 照旧走
+  原文法路径）。规范三面文法无 BOM 产生式=沉默，容忍属宽 intake（生态事实：
+  rdflib 收 BOM 头回归罐）。house 九罐补套件正例（W3C 官方套件无 BOM 罐）。
+
+### 新增
+
+- `bench/corpus_probe`：任意方言文件（nq/nt/ttl/trig/n3/n3v2）→ N-Quads 线 CLI
+  探针（语料差分役工具，五方言+套件对齐管线）。
+
 - **CI 维护期减负（评审档 2）**：GitHub Actions 收缩为维护期正形——static 四件
   （check --deny-warn / fmt --warn / .mbti 漂移 / CI-6 净检出）+ ubuntu 单腿
   wasm+native 双档（撤 macos/windows 矩阵）；撤活跃期独有八步（coverage/可达
