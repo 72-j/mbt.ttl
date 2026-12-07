@@ -12,7 +12,8 @@ import {
 } for "wbtest"
 
 options(
-  "is-main": false,
+  // "is-main": false 已删(0.1.20261207 起 deprecation 升格 Error [0027];
+  // false 本就是缺省,删线即同义)
   "native-stub": [ "lexerc_ffi.c" ],
   targets: {
     // C FFI 词法器仅 native；用到它的文件与白盒测试同样限制
