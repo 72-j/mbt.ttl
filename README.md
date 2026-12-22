@@ -211,6 +211,24 @@ moon run src/examples/trig
 相对 IRI 按 base 解析、**Turtle 方言**（禁图块区）、序列化旋钮（Strict/Drop）、`@` 风格指令。
 管线：`TrigEngine::from_bytes` → `TrigSliceParser` → `TrigMaterializer` → `TrigSerializer`。
 
+### 人读形 Turtle 序列化（`TurtlePrettySerializer`）
+
+`TrigSerializer` 是展开形（全 IRI、一行一三元组 = 规范交换形）；需要人读形
+（前缀缩写 + 主语分组 + bnode 内联 + 集合糖 + `a` 缩写）时用
+`TurtlePrettySerializer`：
+
+```moonbit
+let ser = @gen_trig.TurtlePrettySerializer::new(
+  prefixes=[("ex", "http://example/")],  // 调用方供表（零自动补）
+)
+let out = ser.serialize(quads)  // 版式契约见金罐；verify=true 开自检
+```
+
+版式契约（块间空行、4 空格缩进、全 IRI 码点序排序、字面量 verbatim、
+保守 local 校验不过即退全 IRI）由金罐逐字节钉死；`verify=true` 时产出
+过自家 parser 并做同构自检。安全条款：`a` 缩写限顶层非 bnode 宾位、
+集合糖限块内末谓词位、bnode 按文档级作用域分析。
+
 ### 解析 N3 文件（公式 / 规则 / 操作符 / `@keywords`）
 
 ```bash
@@ -225,9 +243,9 @@ moon run src/examples/n3
 ### 测试与验证
 
 ```bash
-moon test                     # 全模块：554/554（默认档）；--target native 569/569
+moon test                     # 全模块：575/575（默认档）；--target native 590/590
 moon test src/gen_nquads      # 183/183（W3C N-Quads 89/89、rdf12-nt 29/29、rdf12-nq 27/27、ntriples 72/72、c14n 41/41 + 41/41）
-moon test src/gen_trig        # 111/111（rdf-trig 357/357、rdf-turtle 316/316、rdf12 36/36 + 75/75）
+moon test src/gen_trig        # 123/123（rdf-trig 357/357、rdf-turtle 316/316、rdf12 36/36 + 75/75）
 moon test src/gen_n3v2        # 125/125（turtle 316/316、rdf12 75/75、N3Tests neg 23ok/0miss + pos+eval 205 clean）
 ```
 

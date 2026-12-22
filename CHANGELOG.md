@@ -7,6 +7,29 @@
 
 ## 未发布
 
+### 新 API
+
+- **Turtle 人读形序列化器 `TurtlePrettySerializer`**（gen_trig;ONT-1,役七十五,
+  moonowl 域递单）：前缀缩写 + 主语分组 + 谓词行（`;` 尾随 / 末行 `.`）+
+  bnode 内联（`[ … ]`，恰一次宾位 / 无环 / 深 ≤ 8）+ 集合糖 `( … )` +
+  `rdf:type` → `a`。与既有 `TrigSerializer`（展开形 = 规范交换形）并列的
+  **表现形**：两角不同、一门钉死（`rows_isomorphic` 往返同构）。旋钮：
+  `format`（Turtle/TriG）、`graph_policy`（Strict/Drop 同现役）、`prefixes`
+  （调用方供表，零自动补）、`order`（`Sorted` = T1 规范形 / `Input` =
+  首现序）、`inline_bnodes` / `collections` / `type_as_a` /
+  `literal_per_line`（列表含字面量 ⇒ 一物一行）、`emit_prefixes`
+  （All/Used/None）、`verify`（产出过自家 parser + 同构自检）。
+  版式契约（块间空行、4 空格缩进、全 IRI 码点序、保守 local 校验不过即退
+  全 IRI、字面量 verbatim 不回缩数字/布尔糖）由金罐 J1–J6 逐字节钉死，
+  **改版 = 次版本 + 迁移说明**。安全条款三条（J7 语料 674 件往返勘定）：
+  ① `rdf:type` 的 `a` 写法限**顶层非 bnode 宾位**（括号体内恒前缀/全
+  IRI 形）；② 集合糖限**块内末谓词位**（后随 `;` 续谓词的集合/内联宾位
+  一律降级标签块）；③ bnode 分析按**文档级**作用域（TriG 同标签跨图 =
+  同一节点）。W3C 语料往返：rdf-turtle 204 过 + 113 跳（parser 拒收件）
+  + 0 败 / 317 闭合计数；rdf-trig 225 + 132 + 0 / 357。确定性金罐：
+  输入乱序 50 轮同字节 + render∘parse∘render 不动点；变异检验三刀
+  （排序比较子 / local 校验 / 环检测各一，罐各必红）。
+
 ## 0.4.1（2026-12-04）
 
 本版 = rdf12 三元组词项两连修（拍a + reifier 收口），均为对拍战役咬出的真向量。

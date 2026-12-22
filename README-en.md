@@ -200,6 +200,25 @@ collections with nesting, relative IRIs resolved against the base, the **Turtle 
 blocks rejected), serializer knobs (Strict / Drop) and `@`-style directives. Pipeline:
 `TrigEngine::from_bytes` → `TrigSliceParser` → `TrigMaterializer` → `TrigSerializer`.
 
+### Pretty Turtle Serialization (`TurtlePrettySerializer`)
+
+`TrigSerializer` is the expanded form (full IRIs, one triple per line = the canonical
+exchange form). For human-readable output (prefix abbreviations, subject grouping, blank-node
+inlining, collection sugar, `a` abbreviation) use `TurtlePrettySerializer`:
+
+```moonbit
+let ser = @gen_trig.TurtlePrettySerializer::new(
+  prefixes=[("ex", "http://example/")],  // caller-supplied table (no implicit defaults)
+)
+let out = ser.serialize(quads)  // layout contract pinned by golden jars; verify=true enables self-check
+```
+
+The layout contract (blank line between subject blocks, 4-space indent, code-point order over
+full IRIs, verbatim literals, conservative local-part validation falling back to full IRIs) is
+pinned byte-for-byte by golden jars; `verify=true` re-parses the output and checks isomorphism.
+Safety clauses: `a` only at top level with non-blank-node objects, collection sugar only in
+statement-final predicate position, blank nodes analyzed with document-level scoping.
+
 ### Parse N3 Files (formulas / rules / operators / `@keywords`)
 
 ```bash

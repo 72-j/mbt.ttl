@@ -43,6 +43,12 @@ pub(all) enum PredKind {
 pub fn PredKind::equal(Self, Self) -> Bool
 pub fn PredKind::not_equal(Self, Self) -> Bool
 
+pub(all) enum PrefixEmit {
+  All
+  Used
+  None
+}
+
 pub(all) struct QuadSpan {
   s : (Int32, Int32)
   p : (Int32, Int32)
@@ -95,6 +101,11 @@ pub(all) enum SlotType {
   BnodeProp
   List
   Formula
+}
+
+pub(all) enum SortOrder {
+  Sorted
+  Input
 }
 
 pub(all) enum TrigActionError {
@@ -359,6 +370,21 @@ pub(all) enum TrigState {
   TrigListExpectElemOrEnd
   TrigListAfterElem
 }
+
+pub struct TurtlePrettySerializer {
+  format : SerializeFormat
+  graph_policy : GraphPolicy
+  prefixes : Array[(String, String)]
+  order : SortOrder
+  inline_bnodes : Bool
+  collections : Bool
+  type_as_a : Bool
+  literal_per_line : Bool
+  emit_prefixes : PrefixEmit
+  verify : Bool
+}
+pub fn TurtlePrettySerializer::new(format? : SerializeFormat, graph_policy? : GraphPolicy, prefixes? : Array[(String, String)], order? : SortOrder, inline_bnodes? : Bool, collections? : Bool, type_as_a? : Bool, literal_per_line? : Bool, emit_prefixes? : PrefixEmit, verify? : Bool) -> Self
+pub fn TurtlePrettySerializer::serialize(Self, Array[@gen_nquads.QuadEmit]) -> String raise @gen_nquads.ParseError
 
 // Type aliases
 pub using @gen_nquads {type Lexermoon}
