@@ -427,3 +427,397 @@ fn ont1_turtle_escape(s : String) -> String {
   }
   buf.to_string()
 }
+
+///|
+///手工 QuadEmit 构造(J9 防御面;词项视图 = 词法形字节)
+fn ont1_term_bytes(s : String) -> Array[Byte] {
+  let out : Array[Byte] = []
+  for b in @utf8.encode(s).to_array() {
+    out.push(b)
+  }
+  out
+}
+
+///|
+///手工 quad 装配(J9)
+fn ont1_mk_quad(
+  s_kind : @nquads.TermKind,
+  s_text : String,
+  p_text : String,
+  o_kind : @nquads.TermKind,
+  o_text : String,
+) -> @nquads.QuadEmit {
+  let sb = ont1_term_bytes(s_text)
+  let pb = ont1_term_bytes(p_text)
+  let ob = ont1_term_bytes(o_text)
+  {
+    s_kind,
+    s_view: sb[:],
+    predicate: pb[:],
+    o_kind,
+    o_view: ob[:],
+    g_kind: @nquads.TermKind::DefaultGraph,
+    g_view: pb[0:0],
+  }
+}
+
+///|
+test "ONT-1 J9: 防御拒臂全谱+壳 verbatim+Input 归组" {
+  let ser = TurtlePrettySerializer::new()
+  // 主语位六拒(Literal/PrefName/Variable/Formula/DefaultGraph)
+  let lit_subj = ont1_mk_quad(
+    @nquads.TermKind::Literal,
+    "\"x\"",
+    "<http://e/p>",
+    @nquads.TermKind::Iri,
+    "<http://e/o>",
+  )
+  let rejected = try {
+    let _ = ser.serialize([lit_subj])
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(rejected)
+  let pn_subj = ont1_mk_quad(
+    @nquads.TermKind::PrefName,
+    "ex:s",
+    "<http://e/p>",
+    @nquads.TermKind::Iri,
+    "<http://e/o>",
+  )
+  assert_true(
+    try {
+      let _ = ser.serialize([pn_subj])
+      false
+    } catch {
+      _ => true
+    },
+  )
+  let var_subj = ont1_mk_quad(
+    @nquads.TermKind::Variable,
+    "?x",
+    "<http://e/p>",
+    @nquads.TermKind::Iri,
+    "<http://e/o>",
+  )
+  assert_true(
+    try {
+      let _ = ser.serialize([var_subj])
+      false
+    } catch {
+      _ => true
+    },
+  )
+  let form_subj = ont1_mk_quad(
+    @nquads.TermKind::Formula,
+    "{ }",
+    "<http://e/p>",
+    @nquads.TermKind::Iri,
+    "<http://e/o>",
+  )
+  assert_true(
+    try {
+      let _ = ser.serialize([form_subj])
+      false
+    } catch {
+      _ => true
+    },
+  )
+  let dg_subj = ont1_mk_quad(
+    @nquads.TermKind::DefaultGraph,
+    "",
+    "<http://e/p>",
+    @nquads.TermKind::Iri,
+    "<http://e/o>",
+  )
+  assert_true(
+    try {
+      let _ = ser.serialize([dg_subj])
+      false
+    } catch {
+      _ => true
+    },
+  )
+  // 宾位拒(PrefName/Variable/Formula/DefaultGraph)
+  let pn_obj = ont1_mk_quad(
+    @nquads.TermKind::Iri,
+    "<http://e/s>",
+    "<http://e/p>",
+    @nquads.TermKind::PrefName,
+    "ex:o",
+  )
+  assert_true(
+    try {
+      let _ = ser.serialize([pn_obj])
+      false
+    } catch {
+      _ => true
+    },
+  )
+  let var_obj = ont1_mk_quad(
+    @nquads.TermKind::Iri,
+    "<http://e/s>",
+    "<http://e/p>",
+    @nquads.TermKind::Variable,
+    "?y",
+  )
+  assert_true(
+    try {
+      let _ = ser.serialize([var_obj])
+      false
+    } catch {
+      _ => true
+    },
+  )
+  let form_obj = ont1_mk_quad(
+    @nquads.TermKind::Iri,
+    "<http://e/s>",
+    "<http://e/p>",
+    @nquads.TermKind::Formula,
+    "{ }",
+  )
+  assert_true(
+    try {
+      let _ = ser.serialize([form_obj])
+      false
+    } catch {
+      _ => true
+    },
+  )
+  let dg_obj = ont1_mk_quad(
+    @nquads.TermKind::Iri,
+    "<http://e/s>",
+    "<http://e/p>",
+    @nquads.TermKind::DefaultGraph,
+    "",
+  )
+  assert_true(
+    try {
+      let _ = ser.serialize([dg_obj])
+      false
+    } catch {
+      _ => true
+    },
+  )
+  // 图位拒(Literal 图名)
+  let bad_g = ont1_mk_quad(
+    @nquads.TermKind::Iri,
+    "<http://e/s>",
+    "<http://e/p>",
+    @nquads.TermKind::Iri,
+    "<http://e/o>",
+  )
+  let gb = ont1_term_bytes("\"g\"")
+  let bad_g2 : @nquads.QuadEmit = {
+    s_kind: @nquads.TermKind::Iri,
+    s_view: ont1_term_bytes("<http://e/s>")[:],
+    predicate: ont1_term_bytes("<http://e/p>")[:],
+    o_kind: @nquads.TermKind::Iri,
+    o_view: ont1_term_bytes("<http://e/o>")[:],
+    g_kind: @nquads.TermKind::Literal,
+    g_view: gb[:],
+  }
+  assert_true(
+    try {
+      let _ = ser.serialize([bad_g, bad_g2])
+      false
+    } catch {
+      _ => true
+    },
+  )
+  // 谓词非尖括形(PrefName 残留拒臂,pred_of else 支)
+  let bad_pred : @nquads.QuadEmit = {
+    s_kind: @nquads.TermKind::Iri,
+    s_view: ont1_term_bytes("<http://e/s>")[:],
+    predicate: ont1_term_bytes("ex:p")[:],
+    o_kind: @nquads.TermKind::Iri,
+    o_view: ont1_term_bytes("<http://e/o>")[:],
+    g_kind: @nquads.TermKind::DefaultGraph,
+    g_view: ont1_term_bytes("<http://e/p>")[0:0],
+  }
+  assert_true(
+    try {
+      let _ = ser.serialize([bad_pred])
+      false
+    } catch {
+      _ => true
+    },
+  )
+  // 壳 verbatim(主语壳 + 宾语壳;has_tt ⇒ 关糖口径)+ TTT 类别秩
+  let tt = ont1_term_bytes("<< <http://a> <http://b> <http://c> >>")
+  let tt_subj : @nquads.QuadEmit = {
+    s_kind: @nquads.TermKind::TripleTerm,
+    s_view: tt[:],
+    predicate: ont1_term_bytes("<http://e/p>")[:],
+    o_kind: @nquads.TermKind::Iri,
+    o_view: ont1_term_bytes("<http://e/o>")[:],
+    g_kind: @nquads.TermKind::DefaultGraph,
+    g_view: ont1_term_bytes("<http://e/p>")[0:0],
+  }
+  let tt_obj : @nquads.QuadEmit = {
+    s_kind: @nquads.TermKind::Iri,
+    s_view: ont1_term_bytes("<http://e/s>")[:],
+    predicate: ont1_term_bytes("<http://e/p>")[:],
+    o_kind: @nquads.TermKind::TripleTerm,
+    o_view: tt[:],
+    g_kind: @nquads.TermKind::DefaultGraph,
+    g_view: ont1_term_bytes("<http://e/p>")[0:0],
+  }
+  let out_tt = ser.serialize([tt_obj, tt_subj]) catch {
+    _ => fail("J9 tt serialize failed")
+  }
+  assert_eq(
+    out_tt, "<http://e/s> <http://e/p> << <http://a> <http://b> <http://c> >> .\n\n<< <http://a> <http://b> <http://c> >> <http://e/p> <http://e/o> .\n",
+  )
+  // 壳图禁糖:壳在场时 bnode 不内联(J2 环回退的壳版)
+  let bn = ont1_term_bytes("_:b1")
+  let bn_quad : @nquads.QuadEmit = {
+    s_kind: @nquads.TermKind::Iri,
+    s_view: ont1_term_bytes("<http://e/s>")[:],
+    predicate: ont1_term_bytes("<http://e/p>")[:],
+    o_kind: @nquads.TermKind::BNode,
+    o_view: bn[:],
+    g_kind: @nquads.TermKind::DefaultGraph,
+    g_view: ont1_term_bytes("<http://e/p>")[0:0],
+  }
+  // 壳在场 ⇒ 关糖(R7):bnode 退标签形;同主语合块,宾序 = 类别秩(bnode 先于壳)
+  let out_ttb = ser.serialize([tt_obj, bn_quad]) catch {
+    _ => fail("J9 tt-bnode serialize failed")
+  }
+  assert_true(
+    ont1_count(
+      out_ttb, "<http://e/s> <http://e/p> _:b1, << <http://a> <http://b> <http://c> >> .",
+    ) ==
+    1,
+  )
+  assert_true(ont1_count(out_ttb, "[") == 0)
+  // Input 档归组(同主语多谓词 + 同谓词多宾语;blocks_input 合并支)
+  let ser_i = TurtlePrettySerializer::new(order=Input)
+  let (e2, er2) = mat_chain(
+    "<http://e/s> <http://e/q> <http://e/o1> .\n<http://e/s> <http://e/q> <http://e/o2> .\n<http://e/s> <http://e/p> <http://e/o3> .\n",
+  )
+  assert_eq(er2.length(), 0)
+  let out_i = ser_i.serialize(e2) catch {
+    _ => fail("J9 input serialize failed")
+  }
+  assert_eq(
+    out_i, "<http://e/s> <http://e/q> <http://e/o1>, <http://e/o2> ;\n    <http://e/p> <http://e/o3> .\n",
+  )
+  // key_starts 前缀长于 IRI(退全 IRI 支)
+  let ser_k = TurtlePrettySerializer::new(prefixes=[
+    ("e", "http://example/verylongprefix/"),
+  ])
+  let (e3, er3) = mat_chain("<http://e/x> <http://e/p> <http://e/y> .\n")
+  assert_eq(er3.length(), 0)
+  let out_k = ser_k.serialize(e3) catch {
+    _ => fail("J9 long-prefix serialize failed")
+  }
+  // All 档全发前缀行;IRI 缩写被 key_starts 前缀长判拒 ⇒ 全 IRI
+  assert_eq(
+    out_k, "@prefix e: <http://example/verylongprefix/> .\n\n<http://e/x> <http://e/p> <http://e/y> .\n",
+  )
+}
+
+///|
+test "ONT-1 J10: 括号表/Drop/TriG 自检/bnode 图名/续宾/链走查败臂" {
+  // 括号形调用方前缀(build_pfxs 剥括支 + 发射非 bare 支)
+  let ser_b = TurtlePrettySerializer::new(prefixes=[("e", "<http://e/>")])
+  let (eb, erb) = mat_chain("<http://e/x> <http://e/p> <http://e/y> .\n")
+  assert_eq(erb.length(), 0)
+  let out_b = ser_b.serialize(eb) catch { _ => fail("J10a serialize failed") }
+  // 括号形入表 = 剥括归一(build_pfxs),缩写照常
+  assert_eq(out_b, "@prefix e: <http://e/> .\n\ne:x e:p e:y .\n")
+  // Turtle + Drop:图名丢弃数据行不丢(与现役 nquads Drop 同规)
+  let ser_d = TurtlePrettySerializer::new(format=Turtle, graph_policy=Drop, prefixes=[
+    ("ex", "http://e/"),
+  ])
+  let (ed, erd) = mat_chain(
+    "@prefix ex: <http://e/> .\nex:g { ex:b ex:p 1 . }\nex:a { ex:c ex:p 2 . }\n",
+  )
+  assert_eq(erd.length(), 0)
+  let out_d = ser_d.serialize(ed) catch { _ => fail("J10b serialize failed") }
+  assert_eq(
+    out_d, "@prefix ex: <http://e/> .\n\nex:b ex:p \"1\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n\nex:c ex:p \"2\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n",
+  )
+  // TriG + verify 自检绿臂
+  let ser_v = TurtlePrettySerializer::new(
+    format=TriG,
+    prefixes=[("ex", "http://e/")],
+    verify=true,
+  )
+  let (ev, erv) = mat_chain(
+    "@prefix ex: <http://e/> .\nex:g { ex:s ex:p ex:o . }\n",
+  )
+  assert_eq(erv.length(), 0)
+  let out_v = ser_v.serialize(ev) catch {
+    e => {
+      debug("J10c err: \{e}")
+      fail("J10c serialize/verify failed")
+    }
+  }
+  assert_eq(
+    out_v, "@prefix ex: <http://e/> .\n\nex:g {\n    ex:s ex:p ex:o .\n}\n",
+  )
+  // bnode 图名(TriG)
+  let ser_g = TurtlePrettySerializer::new(format=TriG, prefixes=[
+    ("ex", "http://e/"),
+  ])
+  let (eg, erg) = mat_chain(
+    "@prefix ex: <http://e/> .\n_:g { ex:s ex:p ex:o . }\n",
+  )
+  assert_eq(erg.length(), 0)
+  let out_g = ser_g.serialize(eg) catch { _ => fail("J10d serialize failed") }
+  assert_true(ont1_count(out_g, "_:g {") == 1)
+  // 结构宾语后随余宾(R6b 折行支)
+  let ser_s = TurtlePrettySerializer::new(
+    prefixes=[("ex", "http://e/")],
+    verify=true,
+  )
+  let (es, ers) = mat_chain(
+    "@prefix ex: <http://e/> .\nex:s ex:p \"lit\" , [ ex:q ex:o ] .\n",
+  )
+  assert_eq(ers.length(), 0)
+  let out_s = ser_s.serialize(es) catch {
+    e => {
+      debug("J10e err: \{e}")
+      fail("J10e serialize/verify failed")
+    }
+  }
+  // 宾序 = 类别秩(bnode 1 < 字面量 2)⇒ 结构宾先、字面量后随 = R6b 折行支
+  assert_eq(
+    out_s, "@prefix ex: <http://e/> .\n\nex:s ex:p [\n    ex:q ex:o\n],\n    \"lit\" .\n",
+  )
+  // 链走查败臂三形:无块成员 / rest 字面量 / rest 非 cons
+  let ser_c = TurtlePrettySerializer::new(
+    prefixes=[("ex", "http://e/")],
+    verify=true,
+  )
+  let (ec, erc) = mat_chain(
+    "@prefix ex: <http://e/> .\n@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\nex:s ex:p _:c1 .\n_:c1 rdf:first 1 ; rdf:rest _:x .\nex:t ex:q _:c2 .\n_:c2 rdf:first 2 ; rdf:rest \"lit\" .\nex:u ex:r _:c3 .\n_:c3 rdf:first 3 ; rdf:rest _:y .\n_:y ex:q ex:z .\n",
+  )
+  if erc.length() > 0 {
+    let m0 = "\{erc[0]}"
+    fail("J10f parse0: \{m0} / n=\{erc.length()}")
+  }
+  let out_c = ser_c.serialize(ec) catch { _ => fail("J10f serialize failed") }
+  let nc = ont1_count(out_c, "( ")
+  if nc != 0 {
+    fail("J10f leaked n=\{nc} text=\{out_c}")
+  }
+  // 非 < > 词形 IRI 视图(防御直取支)
+  let ser_x = TurtlePrettySerializer::new()
+  let odd : @nquads.QuadEmit = {
+    s_kind: @nquads.TermKind::Iri,
+    s_view: ont1_term_bytes("http://e/bare")[:],
+    predicate: ont1_term_bytes("<http://e/p>")[:],
+    o_kind: @nquads.TermKind::Iri,
+    o_view: ont1_term_bytes("<http://e/o>")[:],
+    g_kind: @nquads.TermKind::DefaultGraph,
+    g_view: ont1_term_bytes("<http://e/p>")[0:0],
+  }
+  let out_odd = ser_x.serialize([odd]) catch {
+    _ => fail("J10g serialize failed")
+  }
+  assert_true(ont1_count(out_odd, "http://e/bare") == 1)
+}

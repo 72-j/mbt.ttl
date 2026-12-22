@@ -71,7 +71,9 @@ printf '%s' "$nv" | grep -q "failed: 0"; chk $? "native：$nv"
 
 echo "== 6. 发布路径（服务器验收 / 注册表槽位）=="
 out="$(moon publish --dry-run 2>&1 || true)"
-printf '%s\n' "$out" | grep -q "Dry run completed successfully"
+# 认文本不认退出码;新旧 moon 双形并收(2026-12-07 起 202 形 = "Server status: 202 Accepted",
+# 0.1.20260920 旧形 = "Dry run completed successfully")
+printf '%s\n' "$out" | grep -q -e "Dry run completed successfully" -e "Server status: 202 Accepted"
 chk $? "dry-run 服务器验收（认文本不认退出码）"
 slot="$(curl -s -m 20 "https://mooncakes.io/api/v0/search?kw=moonttl" 2>/dev/null | grep -o '"version":"[^"]*"' | head -3 | tr '\n' ' ')"
 [ -n "$slot" ] && ok "注册表查询可达：$slot" || bad "注册表查询不可达（网络/代理？）"

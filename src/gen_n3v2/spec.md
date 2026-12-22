@@ -300,9 +300,9 @@ A13/B0/C0 + 影子 strict-gap 13。R-01 专项：`grep -c "ctx.state = " actions
 
 ```sh
 # 现行径（2026-11-01 孵化迁移后：rdf 住 bitbang 主仓；行数真源 = 展开 dump）
-grep -c '^\[\[states\]\]' /home/thy/bitbang/rdf/n3gen/n3v2_base.toml        # 55 态
-grep -c '^\[\[events\]\]'  /home/thy/bitbang/rdf/n3gen/n3v2_base.toml        # 41 事件
-grep -c '^\[\[transitions\]\]' /home/thy/bitbang/rdf/fsm_out/n3_fsm.toml     # 391 转移行（展开）
+grep -c '^\[\[states\]\]' $BITBANG/rdf/n3gen/n3v2_base.toml        # 55 态
+grep -c '^\[\[events\]\]'  $BITBANG/rdf/n3gen/n3v2_base.toml        # 41 事件
+grep -c '^\[\[transitions\]\]' $BITBANG/rdf/fsm_out/n3_fsm.toml     # 391 转移行（展开）
 ```
 
 族分布（按状态名前缀归族；`from` 归族计行）：
@@ -327,14 +327,14 @@ R-14 子机化后 `[[submachines]]` 行在 base，展开真源 = `fsm_out/n3_fsm
 ```sh
 python3 - << 'EOF'
 import re, collections
-base = open('/home/thy/bitbang/rdf/n3gen/n3v2_base.toml', encoding='utf-8').read()
+base = open('$BITBANG/rdf/n3gen/n3v2_base.toml', encoding='utf-8').read()
 blocks = re.findall(r'^\[\[(states|events)\]\]\n(.*?)(?=^\[\[|\Z)', base, re.M | re.S)
 agg = collections.defaultdict(str)
 for t, c in blocks: agg[t] += c
 states = re.findall(r'name = "([A-Za-z]+)"', agg["states"])
 fam_order = ["Formula","Bnp","SubjTrail","Annot","Quant","Path","ListPath","List","ObjTrail"]
 fam = lambda n: next((f for f in fam_order if n.startswith(f)), "Core")
-dump = open('/home/thy/bitbang/rdf/fsm_out/n3_fsm.toml', encoding='utf-8').read()
+dump = open('$BITBANG/rdf/fsm_out/n3_fsm.toml', encoding='utf-8').read()
 cs, ct = collections.Counter(map(fam, states)), collections.Counter(map(fam, re.findall(r'^from = "(\w+)"', dump, re.M)))
 for f in fam_order + ["Core"]: print(f, cs[f], ct[f])
 print("TOTAL", sum(cs.values()), sum(ct.values()))

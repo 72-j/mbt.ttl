@@ -878,7 +878,8 @@ fn analyze(
     cand[i] = occ_obj[i] == 1 &&
       occ_graph[i] == 0 &&
       !on_cycle[i] &&
-      !forcelabel[i]
+      !forcelabel[i] &&
+      !has_tt
   }
   let depth : Array[Int32] = Array::make(n, 0)
   let seen : Array[Int32] = Array::make(n, 0)

@@ -243,9 +243,9 @@ moon run src/examples/n3
 ### 测试与验证
 
 ```bash
-moon test                     # 全模块：575/575（默认档）；--target native 590/590
+moon test                     # 全模块：576/576（默认档）；--target native 591/591
 moon test src/gen_nquads      # 183/183（W3C N-Quads 89/89、rdf12-nt 29/29、rdf12-nq 27/27、ntriples 72/72、c14n 41/41 + 41/41）
-moon test src/gen_trig        # 123/123（rdf-trig 357/357、rdf-turtle 316/316、rdf12 36/36 + 75/75）
+moon test src/gen_trig        # 124/124（rdf-trig 357/357、rdf-turtle 316/316、rdf12 36/36 + 75/75）
 moon test src/gen_n3v2        # 125/125（turtle 316/316、rdf12 75/75、N3Tests neg 23ok/0miss + pos+eval 205 clean）
 ```
 

@@ -40,6 +40,8 @@ rdf12-nt: 29/29 (failed 0)
 循环读文件: 72/72 (failed 0)
 性能数据
 [trig]
+ONT-1 J7 rdf-trig: pass=225 skip=132 fail=0 / 357
+ONT-1 J7 rdf-turtle: pass=204 skip=113 fail=0 / 317
 gen_trig 复杂语料（指令/图块/链式/字面量族/三元组词项/注解）
 gen_trig 简单语料（全 IRI 扁平三元组 + 具名图块）
 rdf-trig: 357/357 (failed 0)

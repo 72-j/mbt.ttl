@@ -78,8 +78,6 @@ src/gen_n3v2/ctx.md	:246	src/gen_n3v2/parser_slice.mbt	246	///   本地部：首
 src/gen_n3v2/ctx.md	:78	src/gen_n3v2/parser_slice.mbt	78	///|
 src/gen_n3v2/ctx.md	:67	src/gen_n3v2/parser_slice.mbt	67	/// 引擎结构错排空（役23 R-05：error_spans 累积 → 行号化 ParseError 转入
 src/gen_n3v2/ctx.md	materialize_n3.mbt:562	src/gen_n3v2/materialize_n3.mbt	562	pub fn N3Materializer::materialize_quad(
-src/gen_n3v2/ctx.md	:1007	src/gen_n3v2/materialize_n3.mbt	1007	quad.prefix_version,
-src/gen_n3v2/ctx.md	:1079	src/gen_n3v2/materialize_n3.mbt	1079	//   - IRI：scheme 嗅探 + @nquads.validate_iri_body
 src/gen_n3v2/ctx.md	gen_n3v2/rdf_suite_wbtest.mbt:117	src/gen_n3v2/rdf_suite_wbtest.mbt	117	// R-16 升格（2026-09-13）：主判定链改走**严格**组装校验（影子缺口已清零）
 src/gen_n3v2/ctx.md	n3tests_suite_wbtest.mbt:50	src/gen_n3v2/n3tests_suite_wbtest.mbt	50	debug("UNKNOWN-KIND \{path} kind=\{kind}")
 src/gen_n3v2/ctx.md	examples_wbtest.mbt:9	src/gen_n3v2/examples_wbtest.mbt	9	async test "examples sweep: bucket N3 sample files (pinned)"
@@ -119,7 +117,6 @@ src/gen_n3v2/spec.md	gen_n3v2/actions.mbt:560	src/gen_n3v2/actions.mbt	560	ctx.s
 src/gen_n3v2/spec.md	gen_n3v2/actions.mbt:750	src/gen_n3v2/actions.mbt	750	ctx.state = N3ExpectDotOrGraph
 src/gen_n3v2/spec.md	gen_n3v2/actions.mbt:172	src/gen_n3v2/actions.mbt	172	ctx.state = frame.ret_state
 src/gen_n3v2/spec.md	gen_n3v2/actions.mbt:1007	src/gen_n3v2/actions.mbt	1007	frame.ret_state = ret_state
-src/gen_n3v2/todo.md	materialize_n3.mbt:1109	src/gen_n3v2/materialize_n3.mbt	1109	}
 src/gen_nquads/const.md	src/gen_nquads/quicktest/runner.mbt:137	src/gen_nquads/quicktest/runner.mbt	137	///   分母 = `reachable_witness_paths()` 派生（起点初始态、边 = `valid`，
 src/gen_nquads/const.md	src/gen_n3v2/quicktest/metrics.mbt:417	src/gen_n3v2/quicktest/metrics.mbt	417	///   分母 = `reachable_witness_paths()` 派生（起点初始态、边 = `valid`，
 src/gen_nquads/ctx.md	nquads.mbt:152	src/gen_nquads/nquads.mbt	152	/// Actions trait：actions 提供逻辑，Self 携带运行时数据
@@ -130,8 +127,6 @@ src/gen_nquads/ctx.md	:140	src/gen_nquads/engine.mbt	140	pub fn NQuadsEngine::fr
 src/gen_nquads/ctx.md	gen_nquads/parser_slice.mbt:8	src/gen_nquads/parser_slice.mbt	8	rdf12 : Bool // 语法版本：true=RDF 1.2（langdir 等），false=1.1 严格契约
 src/gen_nquads/ctx.md	validate_helper.mbt:427	src/gen_nquads/validate_helper.mbt	427	is_alpha(lit[i + 1 + m]) ||
 src/gen_nquads/ctx.md	:564	src/gen_nquads/validate_helper.mbt	564	///   （\u 后 4 位 / \U 后 8 位十六进制）+ @lang 首字符为字母
-src/gen_nquads/ctx.md	lexer_mbt.mbt:244	src/gen_nquads/lexer_mbt.mbt	244	v.unsafe_get(p) != b'\n' &&
-src/gen_nquads/ctx.md	lexer_mbt.mbt:176	src/gen_nquads/lexer_mbt.mbt	176	fn utf8_name_advance(v : ArrayView[Byte], pos : Int32, l : I
 src/gen_nquads/ctx.md	lexerc.mbt:124	src/gen_nquads/lexerc.mbt	124	pub fn Lexerc::next(self : Lexerc) -> Token? {
 src/gen_nquads/error.mbt	gen_trig/types.mbt:125	src/gen_trig/types.mbt	125	///   open_span  = 开括号 token 自身 span——fresh bnode 身份（offset 
 src/gen_nquads/spec.md	nquads.mbt:13	src/gen_nquads/nquads.mbt	13	NQuadsPrefName(Span)
@@ -202,7 +197,6 @@ src/gen_trig/spec.md	gen_trig/rdf_suite_wbtest.mbt:108	src/gen_trig/rdf_suite_wb
 src/gen_trig/spec.md	gen_trig/rdf_suite_wbtest.mbt:115	src/gen_trig/rdf_suite_wbtest.mbt	115	pin=true,
 src/gen_trig/spec.md	gen_trig/rdf_suite_wbtest.mbt:123	src/gen_trig/rdf_suite_wbtest.mbt	123	pin=true,
 src/gen_trig/spec.md	gen_trig/rdf_suite_wbtest.mbt:131	src/gen_trig/rdf_suite_wbtest.mbt	131	"https://w3c.github.io/rdf-tests/rdf12/rdf-trig/syntax/",
-src/gen_trig/todo.md	materialize_trig.mbt:351	src/gen_trig/materialize_trig.mbt	351	let view = slice_span(self.data, sp)
 src/gen_trig/todo.md	trig.mbt:4	src/gen_trig/trig.mbt	4	// Generated at: 1788654011855
 src/gen_trig/todo.md	gen_trig/engine.mbt:404	src/gen_trig/engine.mbt	404	}
 src/gen_trig/todo.md	:587	src/gen_trig/engine.mbt	587	// 壳键守卫（役8 教训）：只改 pending 副本，**不动 ctx 旗**——bnp/集合内层
@@ -211,4 +205,9 @@ src/gen_trig/todo.md	gen_trig/engine.mbt:364	src/gen_trig/engine.mbt	364	fn[L : 
 src/gen_trig/todo.md	trig.mbt:223	src/gen_trig/trig.mbt	223	///|
 src/gen_trig/todo.md	gen_trig/engine.mbt:227	src/gen_trig/engine.mbt	227	///|
 src/gen_trig/todo.md	gen_trig/actions.mbt:9	src/gen_trig/actions.mbt	9	priv struct TrigActionsImpl {}
-src/gen_trig/todo.md	materialize_trig.mbt:1132	src/gen_trig/materialize_trig.mbt	1132	self.gate_iri(slice_span(self.arena[:], expanded)),
+src/gen_n3v2/ctx.md	:1007	src/gen_n3v2/materialize_n3.mbt	1007	for r in quad.reifiers {
+src/gen_n3v2/ctx.md	:1079	src/gen_n3v2/materialize_n3.mbt	1079	}
+src/gen_n3v2/todo.md	materialize_n3.mbt:1109	src/gen_n3v2/materialize_n3.mbt	1109	c == b'_'
+src/gen_nquads/ctx.md	:244	src/gen_nquads/lexer_mbt.mbt	244	return
+src/gen_nquads/ctx.md	:176	src/gen_nquads/lexer_mbt.mbt	176	return (
+src/gen_trig/todo.md	materialize_trig.mbt:1132	src/gen_trig/materialize_trig.mbt	1132	reifier_ok=false,
