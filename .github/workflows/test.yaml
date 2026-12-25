@@ -22,7 +22,7 @@
 #     static 的 `fmt --warn` 承担，CI 因此只在"提交形态"上判定。
 #   · 版本漂移可观测：CI 装的是最新工具链，static 作业与已知良好版本比对——链回退（旧于已知良好）才 warning，前行走 notice（2026-12-25 收窄，jsonld 97116ef 族先例）。
 #
-# 本地已知良好工具链：**moon 0.1.20261207**（2026-12-07 跟升——deprecation
+# 本地已知良好工具链：**moon 0.1.20261218**（2026-12-07 跟升——deprecation
 # `is-main: false` 升格 Error [0027]，gen_nquads/moon.pkg 删线同笔；周哨抓的
 # 即此：12-07 09:49Z 新链发布→11:49Z run 160 同 SHA 由绿转红；前史 20261117 =
 # 冻结件升钉 async 0.22.4 + fmt 尾逗号正典波；再前史 20261104 = fmt 新正典波；
@@ -79,7 +79,7 @@ jobs:
           # `is-main: false` deprecation 升格 Error [0027]（gen_nquads/moon.pkg
           # 删线同笔，2026-12-07 周哨抓获）。
           # 跟随口径：CI 取**最新**已知良好版（本地钉回旧版会制造口径分叉）。
-          known_good="0.1.20261207"
+          known_good="0.1.20261218"
           # 绊线语义（2026-12-25 收窄，jsonld 97116ef 族先例）：latest 通道本随
           # 官方前行，runner 装新版是常态而非漂移——仅「旧于已知良好」=链回退
           # 才 warning；前行走 notice（跟升跟红仍守 W18 同笔纪律）。
