@@ -9,8 +9,10 @@
 #     （C 产品面 lexerc_ffi.c 可移植性已由历史三 OS 全绿背书，维护期 C 面零改动）。
 #   · schedule 周检 = 环境漂移哨：维护期 push 稀疏，工具链月级演进（20260915→
 #     20260920→20261104→20261117→20261207）在 push 间隙静默积累——cron 让
-#     known_good 漂移 warning 定期开火，防"六周红"复发（2026-11-07 解蔽清账
-#     先例；2026-12-07 周哨抓获 is-main 升格错=哨役首胜）。
+#     latest 新链在真套件上定期实跑，真红由套件门自报（2026-11-07 解蔽清账
+#     先例；2026-12-07 周哨抓获 is-main 升格错=哨役首胜）。版本绊线已收窄
+#     （2026-12-25 族役承 jsonld 97116ef）：仅链回退才 warning，前行 notice
+#     ——版本面不再周周虚警，周哨本体（实跑）不撤。
 #   · 撤（活跃期独有；纪律不撤、只撤 CI 履行）：coverage/可达覆盖/TODO(P0) 三
 #     棘轮、suite/coverage/perf 三复核面、文档门、锚点漂移门——牙口保留在套件
 #     测试自身断言（缺口非零即 moon test 红）与本地收口笔（世界宪法 §6.5）；
@@ -18,7 +20,7 @@
 #     suite-review / coverage-review / perf-review）留史，不再被 CI 消费。
 #   · 不跑 `moon fmt`（写盘）——它会把"未格式化"悄悄改掉再宣布通过；格式门由
 #     static 的 `fmt --warn` 承担，CI 因此只在"提交形态"上判定。
-#   · 版本漂移可观测：CI 装的是最新工具链，static 作业与已知良好版本比对并打 warning。
+#   · 版本漂移可观测：CI 装的是最新工具链，static 作业与已知良好版本比对——链回退（旧于已知良好）才 warning，前行走 notice（2026-12-25 收窄，jsonld 97116ef 族先例）。
 #
 # 本地已知良好工具链：**moon 0.1.20261207**（2026-12-07 跟升——deprecation
 # `is-main: false` 升格 Error [0027]，gen_nquads/moon.pkg 删线同笔；周哨抓的
@@ -78,8 +80,18 @@ jobs:
           # 删线同笔，2026-12-07 周哨抓获）。
           # 跟随口径：CI 取**最新**已知良好版（本地钉回旧版会制造口径分叉）。
           known_good="0.1.20261207"
-          if [ "$installed" != "$known_good" ]; then
-            echo "::warning::MoonBit 工具链 $installed ≠ 本地已知良好 $known_good——先在本地复跑 check/test，再按需更新本文件"
+          # 绊线语义（2026-12-25 收窄，jsonld 97116ef 族先例）：latest 通道本随
+          # 官方前行，runner 装新版是常态而非漂移——仅「旧于已知良好」=链回退
+          # 才 warning；前行走 notice（跟升跟红仍守 W18 同笔纪律）。
+          if [ "$installed" = "$known_good" ]; then
+            echo "MoonBit = 已知良好 $known_good ✓"
+          else
+            oldest="$(printf '%s\n%s\n' "$installed" "$known_good" | sort -V | head -n 1)"
+            if [ "$oldest" = "$installed" ]; then
+              echo "::warning::MoonBit 工具链 $installed 旧于本地已知良好 $known_good——链回退报警：先在本地复跑 check/test，再按需更新本文件"
+            else
+              echo "::notice::MoonBit 工具链 $installed 已越过本地已知良好 $known_good——例常 latest 前行；跟升面按需复验后更新本值（跟升跟红 W18 同笔）"
+            fi
           fi
 
       - name: Moon update
