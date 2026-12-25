@@ -27,3 +27,6 @@ options(
     "house_bom_wbtest.mbt": [ "native", "wasm" ],
   },
 )
+
+// [0102] pub_struct_all_private——opaque 封装族形(N3Probe/TrigProbe pub 壳+私场;owl 家族区裁先例 2026-12-25),deny-warn 门单码降级
+warnings = "-102"
