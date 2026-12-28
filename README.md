@@ -37,7 +37,7 @@ name = "your_username/your_project"
 version = "0.1.0"
 
 import {
-  "thy1016/moonttl@0.5.0",
+  "thy1016/moonttl@0.6.0",
 }
 ```
 
