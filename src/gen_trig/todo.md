@@ -138,7 +138,7 @@ moon info && moon fmt        # .mbti diff 逐行审；fmt 幂等
 |---|---|
 | 范围 | `skelgen/codegen_effects.mbt`（队列模式 interpret 发射，数据驱动开关）+ `domain2/trig_base.toml`（`emit_queue` ctx 字段）+ `gen_trig/engine.mbt`（loop 纯化 + handler 接活） |
 | 交付 | `interpret` 唯一解释器；观测/容灾切面可挂；`emit_queue` 下沉 ctx（Sequence 多发不丢） |
-| 验收 | `moon test src/gen_trig` **80/80**（四套件 357/316/36/75 不变）；`moon test rdf` **21/21**（产物黄金门对新产物仍逐字节绿）；模块 329/329；锚点 `gen_trig/engine.mbt:404` + `:587/600/607/615/624` |
+| 验收 | `moon test src/gen_trig` **80/80**（四套件 357/316/36/75 不变）；`moon test rdf` **21/21**（产物黄金门对新产物仍逐字节绿）；模块 329/329；锚点 `gen_trig/engine.mbt:416` + `:599/600/607/615/624` |
 | 风险 | 图块双路由语义未动（ADR-TRIG-008）；Turtle 路径仍走数组旧口径（ADR-5） |
 | 待裁 | 题T1 = **A 落地** |
 
@@ -152,7 +152,7 @@ moon info && moon fmt        # .mbti diff 逐行审；fmt 幂等
 | 风险 | 数组函数路由侧零消费（留档，删除另役）；Turtle 方言语义（禁图块）仍由运行时开关裁决 |
 | 待裁 | 无（与 ADR-5 口径一致：v1 TOML 只服务 nquads） |
 
-- 范围：`trig.mbt:1138–1168`（trait）+ `:1172` 起（默认 impl）+ `gen_trig/engine.mbt:364`（`next`）。
+- 范围：`trig.mbt:1138–1168`（trait）+ `:1172` 起（默认 impl）+ `gen_trig/engine.mbt:376`（`next`）。
 - 交付：`TrigEffectHandler` 有 impl + 调用点；观测/容灾切面可挂；效果语义只有一份。
 - 验收：`rg "TrigEffectHandler"` 出现 impl 与调用点；80/80；四套件数字不变；门绿。
 - 风险：**trig 有图块**——收形不得动 `EnterGraph`/`ExitGraph` 双路由语义（ADR-TRIG-008）。

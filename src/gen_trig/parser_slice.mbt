@@ -161,7 +161,11 @@ fn validate_term(
     return None
   }
   if c0 == b'"' || c0 == b'\'' {
-    // 字面量：词法已配对定界（引号 + @lang/^^ 后缀并入单 span），深度校验在物化层
+    // 字面量壳：词法对未闭合宽容出词（吞到数据尾），闭定界在位 + 短串禁裸换行
+    // 在此轻验（check_literal_shell，绝对 span）；转义/langtag/数据类型深验在物化层
+    @nquads.check_literal_shell(data, span) catch {
+      e => return Some(e)
+    }
     return None
   }
   // 数值/布尔字面量（span 口径，轻量验证）：物化层展开 typed literal，无前缀依赖。

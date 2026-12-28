@@ -753,7 +753,7 @@ pub fn TrigMaterializer::materialize_quad(
       o_view = self.fresh_bnode(quad.o)
     } else if c0 == b'"' || c0 == b'\'' {
       let v = self.materialize_literal(quad.o, quad.prefix_version)
-      let v = self.gate_literal(v)
+      let v = self.gate_literal(v, span=quad.o)
       o_kind = @nquads.TermKind::Literal
       o_view = v
     } else if is_num {
@@ -1139,6 +1139,11 @@ fn TrigMaterializer::shell_term_view(
   } else if c0 == b'_' {
     (@nquads.TermKind::BNode, self.gate_bnode(slice_span(self.data, sp)))
   } else if c0 == b'"' || c0 == b'\'' {
+    // 壳内字面量原样零拷贝；壳形（闭定界 / 短串裸换行）按源 span 揭
+    //（深验不在此：`^^PrefName` 数据类型在壳内未展开，深验必误拒）
+    if self.deep_validate {
+      @nquads.check_literal_shell(self.data, sp)
+    }
     (@nquads.TermKind::Literal, slice_span(self.data, sp))
   } else if is_num {
     let nspan = self.expand_number(sp)
@@ -1417,11 +1422,17 @@ fn TrigMaterializer::gate_tt(
 }
 
 ///|
+/// 字面量深验门（深验开时校验，关时直通；成功原样返还 view）。
+/// span = view 的源 span：壳形（闭定界 / 短串裸换行）按源字节先揭，错误带
+/// 文档绝对位置——宽松档跳过组装层轻验后，未闭合字面量只能在此拦
+///（下句深验同拒，但 ValidationErr 无位置）
 fn TrigMaterializer::gate_literal(
   self : TrigMaterializer,
   view : ArrayView[Byte],
+  span~ : Span,
 ) -> ArrayView[Byte] raise ParseError {
   if self.deep_validate {
+    @nquads.check_literal_shell(self.data, span)
     deep_check_literal(view, self.rdf12)
     view
   } else {

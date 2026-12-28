@@ -881,6 +881,10 @@ fn lexer_test_battery() -> Array[(String, String)] {
     ("<<a>", "TripleTerm(0,4) EOF@4 "),
     ("<http://a", "Iri(0,9) EOF@9 "),
     ("\"abc", "Literal(0,4) EOF@4 "),
+    // 短串裸换行：词法照吞不拒（宽口径——拒收归字面量壳校验
+    // check_literal_shell / scan_string_body，双词法器同机械）
+    ("\"a\nb\"", "Literal(0,5) EOF@5 "),
+    ("\"abc .", "Literal(0,6) EOF@6 "),
     ("_ x", "Unknown PrefName(2,1) EOF@3 "),
     ("@x", "Unknown PrefName(1,1) EOF@2 "),
   ]

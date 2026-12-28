@@ -68,7 +68,7 @@ capabilities 14 项。生成面 2.2k 行、装配面约 5.2k 行、测试 116 �
 |---|---|---|---|---|---|
 | ① 语义落点 | `N3Actions`（48 方法） | `n3.mbt:301` | `actions.mbt` 全文 | 只写槽位/账本，返回意图；永不重置 ctx、拿不到数据视图 | 新语义优先扩 action，不动 Gen 枚举 |
 | ② 效果执行面 | `N3EffectHandler`（14 方法） | `n3.mbt:2045`（套装 `emit.mbt:1083` verbatim 定格） | **当前无实现**（`engine.next` 自建解释器，见 C-02） | **架构维度扩展位**（用户定案）：效果执行阶段的切面挂点；形态可简化 | 观测（emit 埋点）、容灾（效果降级/丢弃/改写）、审计 |
-| ③ 控制流面 | `N3Supervisor`（4 钩子；旧名 `N3LoopPolicy`，ADR-33） | `n3.mbt:282` | `gen_n3v2/engine.mbt:346/366/423/454` | **第三条业务面**（用户定案）：主循环领域钩子 | **Test & Fallback（容灾）+ Observability** 切面 |
+| ③ 控制流面 | `N3Supervisor`（4 钩子；旧名 `N3LoopPolicy`，ADR-33） | `n3.mbt:282` | `gen_n3v2/engine.mbt:357/366/423/454` | **第三条业务面**（用户定案）：主循环领域钩子 | **Test & Fallback（容灾）+ Observability** 切面 |
 
 切面挂点表（要挂什么 → 挂哪个面 → 现状能不能挂）：
 
@@ -94,7 +94,7 @@ capabilities 14 项。生成面 2.2k 行、装配面约 5.2k 行、测试 116 �
 | I-2 | arena append-only；早先取出的 view 永久有效 | 成立 |
 | I-3 | 正例 `emits.length == quads.length`（物化不丢项） | 成立（套件判据） |
 | I-4 | EOF 合法送达一次，其后 `None` = 枯竭 | 成立（`n3_wbtest` 钉） |
-| I-5 | 错误恢复只停 Dot → 归位 `ExpectSubject`，并清栈/清注解账 | 成立（`gen_n3v2/engine.mbt:366`） |
+| I-5 | 错误恢复只停 Dot → 归位 `ExpectSubject`，并清栈/清注解账 | 成立（`gen_n3v2/engine.mbt:377`） |
 | I-6 | **状态转移由转移表唯一管理** | **成立 + 2 登记破例**（役23 机制收敛：id 特例前移刻帧，pop 无条件读帧；path_end_nested/path_subj_end 链形异判以 [R-03-2/3] 锚登记，C-01 转设计） |
 | I-7 | 生成物禁手编；表变 → 再生 | 成立（G9 字节对拍 + 强幂等） |
 | I-8 | TOML 契约兼容演进（新键可选、未知键忽略、删键需同改手写文件） | 成立（AGENTS.md 宪法） |
@@ -212,7 +212,7 @@ validate_pred 白名单）/ **役34 集合谓位**（CG 定案 collections any p
 | 编号 | 事实（写实） | 证据锚点 | 后果 | 性质 |
 |---|---|---|---|---|
 | C-01 | 状态双权威：action 直写 `ctx.state`，与表 `to=` 并存。**役23 R-01 收敛**：3 处条件分叉 → 1 处无条件机制位（pop 读 `fr.ret_state`，id 特例前移刻帧）+ 2 处破例（链形异判，表静态行表达不了）；全部入册 §5.1 清单 | `gen_n3v2/actions.mbt:172/560/750`；清单 §5.1-A | 运行时数据依赖出表模型是 FSM 边界本质——破例恒可数、每条有"为何"，可达性分析按清单扣除 | [债]→**[设计]（役23 收敛后）** |
-| C-02 | 效果语义双实现：~~`engine.next` 手写解释器 vs 生成面 `interpret/handle_*`；`apply_scope` 与 `ctx.reset` 两写~~ **役22 接活**：`interpret` = 唯一解释器，`engine.next` 只做控制流，`apply_scope` 调用 `N3Context::reset`（`dispatch` 已删除） | `gen_n3v2/engine.mbt:577`↔`n3.mbt:2128`；`n3.mbt:2108`↔`n3.mbt:216` | ~~两处语义可漂移；② 面切点形同虚设~~ ② 面成真实挂点（观测/降级可挂） | [债]→**已收口（役22，ADR-22）** |
+| C-02 | 效果语义双实现：~~`engine.next` 手写解释器 vs 生成面 `interpret/handle_*`；`apply_scope` 与 `ctx.reset` 两写~~ **役22 接活**：`interpret` = 唯一解释器，`engine.next` 只做控制流，`apply_scope` 调用 `N3Context::reset`（`dispatch` 已删除） | `gen_n3v2/engine.mbt:588`↔`n3.mbt:2128`；`n3.mbt:2108`↔`n3.mbt:216` | ~~两处语义可漂移；② 面切点形同虚设~~ ② 面成真实挂点（观测/降级可挂） | [债]→**已收口（役22，ADR-22）** |
 | C-03 | 引擎归位点做词法/语法重分类：`KeywordA→PrefName` 依 `ctx.state`/台账改判；`this` 4 字节常量硬编码 | `gen_n3v2/engine.mbt:225/241`；清单 §5.1-B | **役23 写实修正**：原"关键词真相散在三处（含物化 bool_at）"系误诊——bool_at 是布尔字面量（C-15），三处实为正交分层（保留词/文档台账/消费行），各自单一数据源（§5.1-C） | [制度]（guard 只通 ctx 的下游；事件重分类出表模型） |
 | C-04 | 词法边界欠账：adapter 五处手术（`[]` 合并 / `?x` peek / `@kw:` 拆字 / `<-` 拆字 / langtag 拆）+ 引擎尾标点合成 `Dot/Comma/Semicolon` | `lexer_adapter.mbt` 头注台账（役29 单点化，六点地图 + 钉面清单）；`gen_n3v2/engine.mbt:84` | ~~一次词法口径变动须四处同步、补偿点散装无单~~ 台账单点 + 识别件 R-15 单点（役29）；长期方言感知词法器仍立案 | [债]→**短期已收口（役29）** |
 | C-05 | 错误通道二制：~~`last_error` 单槽~~ **役24 整改**：`error_spans` 累积数组 + BusinessFailed 复位续解 + drain 三点（入口/Some(Err)/终态）——多坏语句逐条落账且文件序 | `engine.mbt`（字段/recover_cleanup）；`parser_slice.mbt`（drain_engine_errors） | ~~多坏语句只报最后一条、业务错带病停机~~ 双通道语义对齐 | [债]→**已清偿（役24）** |

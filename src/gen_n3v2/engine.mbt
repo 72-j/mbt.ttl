@@ -310,12 +310,23 @@ pub fn N3Engine::from_bytes(
 }
 
 ///|
-/// 上下文当前覆盖范围（错误报告定位）
+/// 上下文当前覆盖范围（错误报告定位）：起点 = 主语槽（空则 0），终点 = 各已落槽
+/// 词项的最大终点。旧式"宾槽终点"在宾槽空时回落 0 ⇒ 负长度 span；终点不早于起点
 fn ctx_span(ctx : N3Context) -> Span {
   let subj = ctx.subject.unwrap_or((0, 0))
   let obj = ctx.object.unwrap_or((0, 0))
   let start = subj.0
-  let end = obj.0 + obj.1
+  let mut end = obj.0 + obj.1
+  match ctx.predicate {
+    Some((off, len)) => if off + len > end { end = off + len }
+    None => ()
+  }
+  if subj.0 + subj.1 > end {
+    end = subj.0 + subj.1
+  }
+  if end < start {
+    end = start
+  }
   (start, end - start)
 }
 

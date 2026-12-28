@@ -736,7 +736,7 @@ pub fn N3Materializer::materialize_quad(
       // N3 役10：verb ::= expression，主语位字面量合法——同宾语位口径
       //（物化 + 深验就地执行）
       let v = self.materialize_literal(quad.s, quad.prefix_version)
-      let v = self.gate_literal(v)
+      let v = self.gate_literal(v, span=quad.s)
       s_kind = @nquads.TermKind::Literal
       s_view = v
     } else if c0 == b'{' {
@@ -907,7 +907,7 @@ pub fn N3Materializer::materialize_quad(
       o_view = self.fresh_bnode(quad.o)
     } else if c0 == b'"' || c0 == b'\'' {
       let v = self.materialize_literal(quad.o, quad.prefix_version)
-      let v = self.gate_literal(v)
+      let v = self.gate_literal(v, span=quad.o)
       o_kind = @nquads.TermKind::Literal
       o_view = v
     } else if is_num {
@@ -1172,11 +1172,17 @@ fn N3Materializer::gate_tt(
 }
 
 ///|
+/// 字面量深验门（深验开时校验，关时直通；成功原样返还 view）。
+/// span = view 的源 span：壳形（闭定界 / 短串裸换行 / 数据类型 IRIREF 收口）
+/// 按源字节先揭，错误带文档绝对位置——宽松档跳过组装层轻验后，未闭合字面量
+/// 只能在此拦（下句深验同拒，但 ValidationErr 无位置）
 fn N3Materializer::gate_literal(
   self : N3Materializer,
   view : ArrayView[Byte],
+  span~ : Span,
 ) -> ArrayView[Byte] raise ParseError {
   if self.deep_validate {
+    @nquads.check_literal_shell(self.data, span)
     deep_check_literal(view, self.rdf12)
     view
   } else {
@@ -1493,6 +1499,11 @@ fn N3Materializer::shell_term_view(
     // N3 特有（ADR-004）：壳内变量任槽合法，只记身份
     (@nquads.TermKind::Variable, self.gate_variable(slice_span(self.data, sp)))
   } else if c0 == b'"' || c0 == b'\'' {
+    // 壳内字面量原样零拷贝；壳形（闭定界 / 短串裸换行）按源 span 揭
+    //（深验不在此：`^^PrefName` 数据类型在壳内未展开，深验必误拒）
+    if self.deep_validate {
+      @nquads.check_literal_shell(self.data, sp)
+    }
     (@nquads.TermKind::Literal, slice_span(self.data, sp))
   } else if is_num {
     let nspan = self.expand_number(sp)

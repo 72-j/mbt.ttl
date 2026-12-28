@@ -318,6 +318,7 @@ fn is_hex_byte(c : Byte) -> Bool {
 /// 扫 [start, len)：转义成对消费（\u 后 4 位 / \U 后 8 位十六进制、通用转义字符），
 /// 连续 quote_run 个引号 q 为闭定界，返回闭定界起点。
 /// quote_run=1 = 单引号串（N-Quads）；=3 = 三引号长串（TriG/Turtle，体内单个 " 合法）
+/// quote_run=1 另拒裸换行（#xA/#xD 不在短串字符域，定位到违例字节）
 pub fn scan_string_body(
   lit : ArrayView[Byte],
   base : Int32,
@@ -375,11 +376,99 @@ pub fn scan_string_body(
         return i
       }
       i = i + 1
+    } else if quote_run == 1 && (c == b'\n' || c == b'\r') {
+      // 短串禁裸换行：STRING_LITERAL_QUOTE / STRING_LITERAL_SINGLE_QUOTE 字符域
+      // 排除 #xA #xD（多行只能走三引号长串）——定位到违例字节本身
+      raise ParseError::SyntaxErr(
+        "Raw line break in short string literal",
+        (base + i, 1),
+      )
     } else {
       i = i + 1
     }
   }
   raise ParseError::SyntaxErr("Unterminated literal", (base, len))
+}
+
+///|
+/// 字面量壳轻校验（解析层职责；trig/n3v2 组装层 `validate_term` 与物化层
+/// `gate_literal` 共用）：只裁三项**壳形**事实——闭定界在位、短串无裸换行、
+/// `^^<` 数据类型 IRIREF 以 `>` 收口。词法器对未闭合字面量宽容出词（吞到
+/// 数据尾），尾句点被吞进词内又被引擎尾标点剥离回合成 Dot ⇒ 语句"完整"
+/// 发射，壳残缺只能由本件揭出；错误带**文档绝对 span**（两个调用层同一
+/// 口径 ⇒ 宽松档链路的位置不再丢）。
+/// 不在本件：转义字符集 / langtag / 数据类型深验（`scan_string_body` /
+/// `deep_check_literal`）——本件的 `\X` 只按转义对跳过，不裁字符合法性。
+pub fn check_literal_shell(
+  data : ArrayView[Byte],
+  span : Span,
+) -> Unit raise ParseError {
+  let (off, len) = span
+  if len < 1 || off < 0 || off + len > data.length() {
+    raise ParseError::SyntaxErr("Malformed string literal", span)
+  }
+  let q = data[off]
+  if q != b'"' && q != b'\'' {
+    raise ParseError::SyntaxErr("Literal must start with a quote", span)
+  }
+  let quote_run = if len >= 3 && data[off + 1] == q && data[off + 2] == q {
+    3
+  } else {
+    1
+  }
+  let end = off + len
+  let mut i = off + quote_run
+  let mut close_end = -1
+  while i < end {
+    let c = data[i]
+    if c == b'\\' {
+      // 转义对跳过；`\` 紧贴裸换行 = 短串在此断行（`\`+LF 非 ECHAR，深验另报）
+      if quote_run == 1 &&
+        i + 1 < end &&
+        (data[i + 1] == b'\n' || data[i + 1] == b'\r') {
+        raise ParseError::SyntaxErr(
+          "Raw line break in short string literal",
+          (i, 1),
+        )
+      }
+      i = i + 2
+    } else if c == q {
+      if quote_run == 1 {
+        close_end = i + 1
+        break
+      }
+      if i + 2 < end && data[i + 1] == q && data[i + 2] == q {
+        close_end = i + 3
+        break
+      }
+      i = i + 1
+    } else {
+      if quote_run == 1 && (c == b'\n' || c == b'\r') {
+        raise ParseError::SyntaxErr(
+          "Raw line break in short string literal",
+          (i, 1),
+        )
+      }
+      i = i + 1
+    }
+  }
+  if close_end < 0 {
+    let message = if quote_run == 3 {
+      "Unterminated long string literal"
+    } else {
+      "Unterminated string literal"
+    }
+    raise ParseError::SyntaxErr(message, span)
+  }
+  // 数据类型后缀壳：`^^<` 起头的 IRIREF 须以 `>` 收口（未闭合 = 词法吞到数据尾）
+  let dt = close_end + 2
+  if dt < end &&
+    data[close_end] == b'^' &&
+    data[close_end + 1] == b'^' &&
+    data[dt] == b'<' &&
+    data[end - 1] != b'>' {
+    raise ParseError::SyntaxErr("Unterminated datatype IRI", (dt, end - dt))
+  }
 }
 
 ///|

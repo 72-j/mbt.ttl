@@ -142,16 +142,28 @@ pub fn NQuadsEngine::from_bytes(data : Array[Byte]) -> NQuadsEngine[Lexermoon] {
 }
 
 ///|
-/// 上下文当前覆盖范围（参考手写: NQuadsPendingQuad::compute_span）
+/// 上下文当前覆盖范围（参考手写: NQuadsPendingQuad::compute_span）：
+/// 起点 = 主语槽（空则 0），终点 = 图名槽 / 宾槽 / 谓词槽的最大终点
+///（图名槽占位 (0,0) 视同空）；旧式"宾槽终点"在宾槽空时回落 0 ⇒ 负长度 span
 fn ctx_span(ctx : NQuadsContext) -> Span {
   let subj = ctx.subject.unwrap_or((0, 0))
   let obj = ctx.object.unwrap_or((0, 0))
   let graph = ctx.graph.unwrap_or((0, 0))
   let start = subj.0
-  let end = if graph.0 != 0 || graph.1 != 0 {
+  let mut end = if graph.0 != 0 || graph.1 != 0 {
     graph.0 + graph.1
   } else {
     obj.0 + obj.1
+  }
+  match ctx.predicate {
+    Some((off, len)) => if off + len > end { end = off + len }
+    None => ()
+  }
+  if subj.0 + subj.1 > end {
+    end = subj.0 + subj.1
+  }
+  if end < start {
+    end = start
   }
   (start, end - start)
 }
