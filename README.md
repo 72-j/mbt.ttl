@@ -138,58 +138,19 @@ N-Quads 是一种简洁的 RDF 四元组格式，每行一个语句：
 ## 示例代码
 
 ```moonbit
-let content = "<http://example.org/s> <http://example.org/p> <http://example.org/o> .\n"
-let data = @utf8.encode(content).to_array()
-
-let lexer = @lib.Lexer::Lexer(
-  @lib.RdfLexer::RdfLexer(@lib.RdfMode::NTriples, false, []),
-  data,
-  true,
-  @lib.MIN_BUFFER_SIZE,
-  @lib.MAX_BUFFER_SIZE,
-  Some(b"#"),
-  0,
-  0,
-)
-
-let logger = @lib.make_console_logger()
-
-let machine = @lib.NQuadsRecognizer::{
-  current_state: @lib.NQuadsState::ExpectSubject,
-  stack: [@lib.NQuadsState::ExpectSubject],
-  emit_quad: false,
-  temp_literal: None,
-  lenient: false,
-  debug_logger: logger,
-  last_range: @lib.Range::default(),
-  errors: [],
+// 门面（推荐）：五语法一站式，错误带 1 基行列
+let text = "<http://example.org/s> <http://example.org/p> <http://example.org/o> ."
+let quads = @moonttl.parse_nquads(text)
+for quad in quads {
+  println(quad.to_string())
 }
 
-let context = @lib.RdfContext::NQuadsRecognizerContext(@lib.NQuadsRecognizerContext::{
-  with_graph_name: true,
-  lexer_options: { base_iri: None },
-})
-
-let generic_machine = @lib.GenericStateMachine::GenericStateMachine(
-  machine,
-  context,
-  debug_logger=logger,
-)
-let parser = @lib.Parser::{
-  lexer,
-  engine: generic_machine,
-  context,
-  errors: [],
-}
-
-
-for ;; {
-  match parser.parse_next() {
-    Some(Ok(quad)) => println("Parsed: \{quad}")
-    Some(Err(e)) => println("Error: \{e}")
-    None => break
-  }
-}
+// 引擎层（需要细粒度控制时）：词法 → 状态机 → 物化，三段独立可用
+let data = @utf8.encode(text).to_array()
+let engine = @gen_nquads.NQuadsEngine::from_bytes(data)
+let slice = @gen_nquads.SliceParser::new(engine, data)
+let (quad_spans, parse_errors) = slice.parse_all()
+let (emits, mat_errors) = @gen_nquads.materialize_all(quad_spans)
 ```
 
 ## 用户文档（`guides/`）
@@ -210,11 +171,10 @@ src/
 ├── gen_n3v2/         # N3 解析器（同上；公式/规则/量化/路径/@keywords）
 ├── cmd/main/         # 命令行工具（`moon run src/cmd/main -- <file>`）
 ├── examples/         # 三方言可运行示例：nquads / trig / n3
-├── bench/            # 基准程序
-└── pbtgen/    # 快测机（表驱动的模型执行对照）
+└── bench/            # 基准程序
 ```
 
-每个方言包内并列五卷文档（`const.md` 红线 / `spec.md` 结构事实 / `adr.md` 决策 /
+各方言包内另有 `quicktest/`（快测机常驻门：表驱动模型执行对照）。每个方言包内并列五卷文档（`const.md` 红线 / `spec.md` 结构事实 / `adr.md` 决策 /
 `todo.md` 路线账本 / `ctx.md` 整改上下文；`gen_n3v2` 另有 `architecture.md` 一页导读）；
 生成面（表源/生成器）在主仓 `rdf`、`skelgen`。
 
@@ -233,14 +193,21 @@ moon run src/examples/nquads
 
 ```text
 Written N-Quads content to: ./example.nq
-Parsing N-Quads file...
-[1] Quad<http://example.org/s1, http://example.org/p1, http://example.org/o1>
-[2] Quad<http://example.org/s2, http://example.org/p2, http://example.org/o2>
-[3] Quad<http://example.org/s3, http://example.org/p3, http://example.org/o3>
-[4] Error: InvalidTurtleToken - Unexpected end of input turtle .
+
+=== Parsing N-Quads ===
+Parsed 3 quads
+
+=== Materializing ===
+Materialized 3 quads
+
+=== Serialized Output ===
+<http://ex.org/s1> <http://ex.org/p1> <http://ex.org/o1> .
+…
 
 === Summary ===
-Total quads parsed: 3
+Total quads: 3
+Parse errors: 0
+Materialize errors: 0
 ```
 
 
@@ -292,10 +259,10 @@ moon run src/examples/n3
 ### 测试与验证
 
 ```bash
-moon test                     # 全模块：576/576（默认档）；--target native 591/591
-moon test src/gen_nquads      # 183/183（W3C N-Quads 89/89、rdf12-nt 29/29、rdf12-nq 27/27、ntriples 72/72、c14n 41/41 + 41/41）
-moon test src/gen_trig        # 124/124（rdf-trig 357/357、rdf-turtle 316/316、rdf12 36/36 + 75/75）
-moon test src/gen_n3v2        # 125/125（turtle 316/316、rdf12 75/75、N3Tests neg 23ok/0miss + pos+eval 205 clean）
+moon test                     # 全模块：618/618（默认档）；--target native 633/633
+moon test src/gen_nquads      # 194/194（W3C N-Quads 89/89、rdf12-nt 29/29、rdf12-nq 27/27、ntriples 72/72、c14n 41/41 ×2）
+moon test src/gen_trig        # 133/133（rdf-trig 357/357、rdf-turtle 316/316、rdf12-trig 36/36、rdf12-turtle 75/75）
+moon test src/gen_n3v2        # 136/136（turtle 316/316、rdf12-turtle 75/75、N3Tests neg 23ok/0miss + pos+eval 205 clean）
 ```
 
 版本沿革见 `CHANGELOG.md`（对外）；变更日志口径：0.3.0 起 `QuadEmit` 为
@@ -356,38 +323,20 @@ moon test src/gen_n3v2        # 125/125（turtle 316/316、rdf12 75/75、N3Tests
    测试文件    1000 条 N-Quads (约 100KB)
 
   ### 性能对比
-  ```
-   实现                  解析时间    每秒解析     每条耗时
-  ━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━  ━━━━━━━━━━━  ━━━━━━━━━━━
-   MoonTTL (MoonBit)     0.56 ms     1,786,445    0.00056 ms
-  ────────────────────  ──────────  ───────────  ───────────
-   Oxigraph (Rust)       0.77 ms     1,294,934    0.00077 ms
-  ────────────────────  ──────────  ───────────  ───────────
-   rdflib (Python)       17.89 ms    55,900       0.0179 ms
-  ────────────────────  ──────────  ───────────  ───────────
-   Apache Jena (Java)    2,734 ms    36,576       0.0273 ms
-  ────────────────────  ──────────  ───────────  ───────────
-   no-brain-scan (C)     0.16 ms     6,250,000    0.0002 ms
 
-  ### MoonTTL 性能分析
-
-  === MoonBit 解析 test_1000.nq ===
-  文件: test_1000.nq
-  文件大小: 103670 bytes
-
-  === 性能数据 ===
-  Lexer:       515.532 µs (5000 tokens)
-  ParserE:     575.14 µs (1000 quads)
-  验证:        1448.353 µs (1000 quads, 0 errors)
-  物化:        310.314 µs (1000 quads, 0 errors)
-
-  === 总计 ===
-  总时间:      1.76 ms
-  三元组数量:  1000
-  每秒解析:    568,612
-  每三元组:    0.0018 ms
+  同机同档实测（2026-09-25，Ryzen 7 5700G，`--target native --release`，in-process 只量解析面；
+  复现条件与沿革见 `perf-review.txt`）：
 
   ```
+   实现                   每条耗时
+  ━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━
+   MoonTTL (MoonBit)     0.00057 ms
+  ────────────────────  ───────────
+   Oxigraph 0.5.11 (Rust) 0.00077 ms
+  ```
+
+  读法：对端**只解析**；本实现是**解析 + 四门深验 + 物化（不建图）**——做更多事仍更快（≈1.35×）。
+
   ### 运行基准测试
 
   ```bash
@@ -415,9 +364,9 @@ moon test src/gen_n3v2        # 125/125（turtle 316/316、rdf12 75/75、N3Tests
 
   ## 开发环境设置
 
-  # 克隆仓库
-  git clone https://github.com/thy1016/moonttl.git
-  cd moonttl
+# 克隆仓库
+git clone https://github.com/72-j/mbt.ttl.git
+cd mbt.ttl
 
   # 安装依赖
   moon update
@@ -431,17 +380,12 @@ moon test src/gen_n3v2        # 125/125（turtle 316/316、rdf12 75/75、N3Tests
 
 ## 许可证
 
-本项目采用以下许可证：
-
-* Apache License, Version 2.0, ([LICENSE-APACHE](../LICENSE-APACHE) or
-  `<http://www.apache.org/licenses/LICENSE-2.0>`)
-
-
-您可自行选择适用的许可证。
+本项目采用 Apache License 2.0（[LICENSE](./LICENSE) 或
+<http://www.apache.org/licenses/LICENSE-2.0>）。
 
 ## 贡献
 
-除非您另有明确声明，否则您有意提交给 MoonTTL 的任何贡献（按 Apache-2.0 许可证的定义）均应按上述方式双重许可，不附加任何其他条款或条件。
+除非您另有明确声明，否则您有意提交给 MoonTTL 的任何贡献均按 Apache-2.0 许可，不附加任何其他条款或条件。
 
 ## 性能实测（2026-09-23）与对端口径
 

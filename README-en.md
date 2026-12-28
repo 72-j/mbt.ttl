@@ -135,58 +135,19 @@ Examples:
 
 ## Example Code
 ```moonbit
-let content = "<http://example.org/s> <http://example.org/p> <http://example.org/o> .\n"
-let data = @utf8.encode(content).to_array()
-
-let lexer = @lib.Lexer::Lexer(
-  @lib.RdfLexer::RdfLexer(@lib.RdfMode::NTriples, false, []),
-  data,
-  true,
-  @lib.MIN_BUFFER_SIZE,
-  @lib.MAX_BUFFER_SIZE,
-  Some(b"#"),
-  0,
-  0,
-)
-
-let logger = @lib.make_console_logger()
-
-let machine = @lib.NQuadsRecognizer::{
-  current_state: @lib.NQuadsState::ExpectSubject,
-  stack: [@lib.NQuadsState::ExpectSubject],
-  emit_quad: false,
-  temp_literal: None,
-  lenient: false,
-  debug_logger: logger,
-  last_range: @lib.Range::default(),
-  errors: [],
+// Facade (recommended): one-stop entry for all five syntaxes, 1-based line/column in errors
+let text = "<http://example.org/s> <http://example.org/p> <http://example.org/o> ."
+let quads = @moonttl.parse_nquads(text)
+for quad in quads {
+  println(quad.to_string())
 }
 
-let context = @lib.RdfContext::NQuadsRecognizerContext(@lib.NQuadsRecognizerContext::{
-  with_graph_name: true,
-  lexer_options: { base_iri: None },
-})
-
-let generic_machine = @lib.GenericStateMachine::GenericStateMachine(
-  machine,
-  context,
-  debug_logger=logger,
-)
-let parser = @lib.Parser::{
-  lexer,
-  engine: generic_machine,
-  context,
-  errors: [],
-}
-
-
-for ;; {
-  match parser.parse_next() {
-    Some(Ok(quad)) => println("Parsed: \{quad}")
-    Some(Err(e)) => println("Error: \{e}")
-    None => break
-  }
-}
+// Engine level (for fine-grained control): lexer → state machine → materializer, three independent stages
+let data = @utf8.encode(text).to_array()
+let engine = @gen_nquads.NQuadsEngine::from_bytes(data)
+let slice = @gen_nquads.SliceParser::new(engine, data)
+let (quad_spans, parse_errors) = slice.parse_all()
+let (emits, mat_errors) = @gen_nquads.materialize_all(quad_spans)
 ```
 
 ## User Guides (`guides/`)
@@ -209,11 +170,11 @@ src/
 ├── gen_n3v2/         # N3 parser (same layout; formulas, rules, quantification, paths, @keywords)
 ├── cmd/main/         # Command line tool (`moon run src/cmd/main -- <file>`)
 ├── examples/         # Runnable examples for the three dialects: nquads / trig / n3
-├── bench/            # Benchmark programs
-└── pbtgen/    # Quick machine (table-driven model-execution cross-check)
+└── bench/            # Benchmark programs
 ```
 
-Each dialect package carries the same five-volume documentation set (`const.md` red lines /
+Each dialect package additionally hosts a `quicktest/` directory (a resident QuickMachine
+gate: table-driven model-execution cross-check). Each dialect package carries the same five-volume documentation set (`const.md` red lines /
 `spec.md` structural facts / `adr.md` decisions / `todo.md` roadmap / `ctx.md` working context;
 `gen_n3v2` additionally ships a one-page `architecture.md`). The generation surface lives in the
 outer repository under `rdf` and `skelgen`.
@@ -230,14 +191,21 @@ Sample output:
 
 ```text
 Written N-Quads content to: ./example.nq
-Parsing N-Quads file...
-[1] Quad<http://example.org/s1, http://example.org/p1, http://example.org/o1>
-[2] Quad<http://example.org/s2, http://example.org/p2, http://example.org/o2>
-[3] Quad<http://example.org/s3, http://example.org/p3, http://example.org/o3>
-[4] Error: InvalidTurtleToken - Unexpected end of input turtle .
+
+=== Parsing N-Quads ===
+Parsed 3 quads
+
+=== Materializing ===
+Materialized 3 quads
+
+=== Serialized Output ===
+<http://ex.org/s1> <http://ex.org/p1> <http://ex.org/o1> .
+…
 
 === Summary ===
-Total quads parsed: 3
+Total quads: 3
+Parse errors: 0
+Materialize errors: 0
 ```
 
 This example demonstrates:
@@ -291,10 +259,10 @@ Six cases cover: plain triples, `@prefix` + `@base`, **formulas `{ ... }` with r
 ### Tests and Verification
 
 ```bash
-moon test                     # whole module: 507/507 (default); --target native 521/521
-moon test src/gen_nquads      # 146/146 (W3C N-Quads 89/89, rdf12-nt 29/29, rdf12-nq 27/27, ntriples 72/72)
-moon test src/gen_trig        # 105/105 (rdf-trig 357/357, rdf-turtle 316/316, rdf12 36/36 + 75/75)
-moon test src/gen_n3v2        # 122/122 (turtle 316/316, rdf12 75/75, N3Tests neg 23ok/0miss + pos+eval 205 clean)
+moon test                     # whole module: 618/618 (default); --target native 633/633
+moon test src/gen_nquads      # 194/194 (W3C N-Quads 89/89, rdf12-nt 29/29, rdf12-nq 27/27, ntriples 72/72, c14n 41/41 ×2)
+moon test src/gen_trig        # 133/133 (rdf-trig 357/357, rdf-turtle 316/316, rdf12-trig 36/36, rdf12-turtle 75/75)
+moon test src/gen_n3v2        # 136/136 (turtle 316/316, rdf12-turtle 75/75, N3Tests neg 23ok/0miss + pos+eval 205 clean)
 ```
 
 Every dialect's **generated artifact** (`nquads.mbt` / `trig.mbt` / `n3.mbt`) is protected by a golden
@@ -309,7 +277,8 @@ with RDF 1.1/1.2 specifications.
 
 ### Test Suite Usage
 
-Test files are located in the tests/w3c/ directory, containing the following test categories:
+Test corpora are located in the `./.rdf-tests/**` directory (top-level dot directory: kept in the
+repository, excluded from the published package), containing the following test categories:
 
 - N-Quads tests: Verify correctness of N-Quads format parsing
 - Syntax tests: Test handling of various valid and invalid syntax
@@ -320,11 +289,8 @@ Test files are located in the tests/w3c/ directory, containing the following tes
 # Run all tests
 moon test
 
-# Run specific W3C tests
-moon test --filter w3c
-
-# Run N-Quads related tests
-moon test --filter nquads
+# Run one dialect package
+moon test src/gen_nquads
 
 ### License Declaration
 
@@ -384,36 +350,19 @@ Current W3C test suite coverage:
 
   ### Performance Comparison
 
-   Implementation        Parse Time    Parses/Second    Time/Quad
-  ━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━  ━━━━━━━━━━━━━━━  ━━━━━━━━━━━
-   MoonTTL (MoonBit)     1.76 ms       568,612          0.0018 ms
-  ────────────────────  ────────────  ───────────────  ───────────
-   Oxigraph (Rust)       2.00 ms       500,000          0.0020 ms
-  ────────────────────  ────────────  ───────────────  ───────────
-   rdflib (Python)       17.89 ms      55,900           0.0179 ms
-  ────────────────────  ────────────  ───────────────  ───────────
-   Apache Jena (Java)    2,734 ms      36,576           0.0273 ms
-  ────────────────────  ────────────  ───────────────  ───────────
-   no-brain-scan (C)     0.16 ms       6,250,000        0.0002 ms
+  Same machine, same profile (2026-09-25, Ryzen 7 5700G, `--target native --release`, in-process,
+  parsing face only; reproduction conditions and history in `perf-review.txt`):
 
-  ### MoonTTL Performance Analysis
+  ```
+   Implementation          Time/Quad
+  ━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━
+   MoonTTL (MoonBit)     0.00057 ms
+  ────────────────────  ───────────
+   Oxigraph 0.5.11 (Rust) 0.00077 ms
+  ```
 
-  === MoonBit Parsing test_1000.nq ===
-  File: test_1000.nq
-  File size: 103670 bytes
-
-  === Performance Data ===
-  Lexer:       515.532 µs (5000 tokens)
-  ParserE:     575.14 µs (1000 quads)
-  Validation:  1448.353 µs (1000 quads, 0 errors)
-  Materialize: 310.314 µs (1000 quads, 0 errors)
-
-  === Total ===
-  Total time:      1.76 ms
-  Quad count:      1000
-  Parses/sec:      568,612
-  Time/quad:       0.0018 ms
-
+  How to read it: the counterpart **only parses**; this implementation does **parsing + four-gate
+  deep validation + materialization (no graph building)** — more work, still faster (≈1.35×).
 
   ### Running Benchmark Tests
 
@@ -442,8 +391,8 @@ Contributions of code, bug reports, and suggestions are welcome!
 ## Development Environment Setup
 
 # Clone the repository
-git clone https://github.com/thy1016/moonttl.git
-cd moonttl
+git clone https://github.com/72-j/mbt.ttl.git
+cd mbt.ttl
 
 # Install dependencies
 moon update
@@ -456,22 +405,18 @@ moon build
 
 ## License
 
-This project is licensed under:
-
-- Apache License, Version 2.0 (../LICENSE-APACHE or
-  http://www.apache.org/licenses/LICENSE-2.0 (http://www.apache.org/licenses/LICENSE-2.0))
-
-You may choose which license to use.
+This project is licensed under the Apache License 2.0 ([LICENSE](./LICENSE) or
+<http://www.apache.org/licenses/LICENSE-2.0>).
 
 ## Contributions
 
-Unless you indicate otherwise, any contributions you intentionally submit for inclusion in MoonTTL (as defined
-under the Apache-2.0 license) shall be dual-licensed as above, without any additional terms or conditions.
+Unless you indicate otherwise, any contributions you intentionally submit for inclusion in MoonTTL
+shall be licensed under Apache-2.0, without any additional terms or conditions.
 
 ## Acknowledgments
 
-- Oxttl (https://github.com/vandalsoul/oxttl) - Excellent RDF library in the Rust ecosystem, providing important
-  design references for this project
+- Oxttl (part of https://github.com/oxigraph/oxigraph) - Excellent RDF library in the Rust ecosystem, providing
+  important design references for this project
 
 - W3C RDF Tests Community Group (https://github.com/w3c/rdf-tests) - Providing standard test cases
 - MoonBit (https://moonbitlang.cn/) - Providing excellent programming language and toolchain
@@ -483,9 +428,17 @@ under the Apache-2.0 license) shall be dual-licensed as above, without any addit
 - Turtle Specification (https://www.w3.org/TR/turtle/)
 - MoonBit Documentation (https://docs.moonbitlang.com)
 
-## 性能实测（2026-09-23）与对端口径
+## Measured Performance (2026-09-23) & Comparison Caveats
 
-- **本机实测**（口径 = `--target native --release` · 10k 语料）：**6.137 ms / 1.630M triples·s⁻¹**（0.000614 ms/三元）。
-- **对端为公开读数、非同口径**：Oxigraph 0.0020 ms/三元（本 README 上表；500k 语料、异机，且其建图而本实现解析 + 四门深验 + 物化不建图）⇒ **同量纲换算 ≈3.3× 量级参照**。
-- **单一声明源**：数字、判据体、复现条件（target / 冷缓存 / 命令 / 机器指纹）与沿革勘误一律见 `perf-review.txt`（面四）；本 README 只引用，不另立数字。
-  （沿革：旧账面"5–6×"系**预估投影**，非实测；自 2026-09-23 起以 `perf-review.txt` 为准。）
+- **Local measurement** (`--target native --release`, 10k corpus): **6.137 ms / 1.630M triples·s⁻¹**
+  (0.000614 ms/triple).
+- **Same machine, same profile (2026-09-25, Ryzen 7 5700G, in-process, parsing face only)**: this
+  implementation **0.00057 ms/triple** (5.697 ms @10k) vs **Oxigraph 0.5.11 0.00077 ms/triple**
+  (7.689 ms @10k) ⇒ **≈1.35×**. Reading matters: the counterpart only parses, while this
+  implementation parses + runs four-gate deep validation + materialization (no graph building) —
+  it does more and is still faster. The old "≈3.3×–3.5×" narrative was based on Oxigraph's
+  **published figure of 0.0020** (500k corpus, different machine); the local counterpart runs 2.6×
+  faster than that figure, so it no longer represents the counterpart. Reproduction conditions in
+  `perf-review.txt`.
+- **Single source of truth**: numbers, criteria and reproduction conditions (target / cold cache /
+  commands / machine fingerprint) live in `perf-review.txt`; this README only quotes them.
