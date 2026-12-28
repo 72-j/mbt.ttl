@@ -82,4 +82,4 @@ TriG 支持两种形式：
 
 - `TrigDialect` 决定是否接受图块。
 - `QuadSpan` 携带 `pk / pver / bver`，用于集合和前缀账本。
-- `materialize_trig.mbt` 负责集合展开和 BNode 标签生成。
+- `materialize.mbt` 负责集合展开和 BNode 标签生成。

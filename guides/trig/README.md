@@ -77,9 +77,9 @@
 | `lexer_adapter.mbt` / `lexer_mbt` 侧 | 词法层 | TriG / Turtle 词法实现与适配；生成 `TrigEvent`。 |
 | `parser_slice.mbt` | 加工层 | 将 `TrigPendingQuad` 的 span 视图组装成 `QuadSpan`，负责验证调度和行号统计。 |
 | `actions.mbt` | 业务热路径 | 处理槽位写入与副作用回调。 |
-| `materialize_trig.mbt` | 物化层 | `QuadSpan -> QuadEmit`；处理集合链、BNodeProp、图块与 RDF 1.2 引用三元组 / reifier 语义。 |
-| `serialize_trig.mbt` | 序列化层 | 展开形（规范交换形）回写 Turtle / TriG 文本。 |
-| `serialize_turtle_pretty.mbt` | 序列化层 | 人读形（前缀缩写 + 主语分组 + bnode 内联 + 集合糖；0.5.0 起）。 |
+| `materialize.mbt` | 物化层 | `QuadSpan -> QuadEmit`；处理集合链、BNodeProp、图块与 RDF 1.2 引用三元组 / reifier 语义。 |
+| `serialize.mbt` | 序列化层 | 展开形（规范交换形）回写 Turtle / TriG 文本。 |
+| `serialize_pretty.mbt` | 序列化层 | 人读形（前缀缩写 + 主语分组 + bnode 内联 + 集合糖；0.5.0 起）。 |
 
 ### 2.2 方言开关
 

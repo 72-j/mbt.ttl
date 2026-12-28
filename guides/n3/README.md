@@ -117,8 +117,8 @@ N3 实现层通常把公式视为“不直接断言为真但参与规则推理�
 | `parser_slice.mbt` | 加工层 | `N3PendingQuad -> QuadSpan` 组装；验证调度；行号统计。 |
 | `lexer_*.mbt` | 词法层 | 生成 `N3Event`。 |
 | `actions.mbt` | 业务热路径 | 槽位写入与副作用回调。 |
-| `materialize_n3.mbt` | 物化层 | 生成 `QuadSpan -> QuadEmit`；公式、集合、变量语义处理。 |
-| `serialize_n3.mbt` | 序列化层 | 当前仅输出 `N-Triples`；`Quad` / 原生 `N3` 语法糖均未实现，PrefName 不复写。 |
+| `materialize.mbt` | 物化层 | 生成 `QuadSpan -> QuadEmit`；公式、集合、变量语义处理。 |
+| `serialize.mbt` | 序列化层 | 当前仅输出 `N-Triples`；`Quad` / 原生 `N3` 语法糖均未实现，PrefName 不复写。 |
 
 ### 2.2 方言开关
 

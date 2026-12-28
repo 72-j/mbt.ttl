@@ -35,9 +35,9 @@ fn forked_names() -> Array[String] {
 fn n3_files() -> Array[String] {
   [
     "src/gen_n3v2/actions.mbt", "src/gen_n3v2/engine.mbt", "src/gen_n3v2/lexer_adapter.mbt",
-    "src/gen_n3v2/materialize_n3.mbt", "src/gen_n3v2/parser_slice.mbt", "src/gen_n3v2/serialize_n3.mbt",
+    "src/gen_n3v2/materialize.mbt", "src/gen_n3v2/parser_slice.mbt", "src/gen_n3v2/serialize.mbt",
     "src/gen_n3v2/types.mbt", "src/gen_n3v2/probe.mbt", "src/gen_n3v2/engine_wbtest.mbt",
-    "src/gen_n3v2/materialize_n3_wbtest.mbt", "src/gen_n3v2/examples_wbtest.mbt",
+    "src/gen_n3v2/materialize_wbtest.mbt", "src/gen_n3v2/examples_wbtest.mbt",
   ]
 }
 
@@ -45,17 +45,17 @@ fn n3_files() -> Array[String] {
 fn trig_files() -> Array[String] {
   [
     "src/gen_trig/actions.mbt", "src/gen_trig/engine.mbt", "src/gen_trig/lexer_adapter.mbt",
-    "src/gen_trig/materialize_trig.mbt", "src/gen_trig/parser_slice.mbt", "src/gen_trig/serialize_trig.mbt",
+    "src/gen_trig/materialize.mbt", "src/gen_trig/parser_slice.mbt", "src/gen_trig/serialize.mbt",
     "src/gen_trig/types.mbt", "src/gen_trig/probe.mbt", "src/gen_trig/trig_wbtest.mbt",
-    "src/gen_trig/materialize_trig_wbtest.mbt", "src/gen_trig/rdf_suite_wbtest.mbt",
+    "src/gen_trig/materialize_wbtest.mbt", "src/gen_trig/rdf_suite_wbtest.mbt",
   ]
 }
 
 ///|
 fn shared_files() -> Array[String] {
   [
-    "src/gen_shared/materialize_common.mbt", "src/gen_shared/lexer_common.mbt", "src/gen_shared/parse_common.mbt",
-    "src/gen_shared/types_common.mbt",
+    "src/gen_shared/materialize.mbt", "src/gen_shared/lexer.mbt", "src/gen_shared/parse.mbt",
+    "src/gen_shared/types.mbt",
   ]
 }
 

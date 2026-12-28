@@ -16,7 +16,7 @@ N3 解析包（模块 `thy1016/moonttl`，嵌套仓 `moonttl`）。生成状态�
 事件适配   lexer_adapter.mbt            Token → N3Event（?x/[] 合并、@prefix:/<- 拆字）
 状态机     n3.mbt（生成·G9 禁手编）      41 事件 × 55 状态 × 384 转移的 step；类型/ctx/业务面 trait
 装配层机械   engine.mbt + actions.mbt     主循环/效果解释/恢复 + 48 action 落槽/压栈/路径 desugar
-组装下游   parser_slice → materialize_n3 → serialize_n3
+组装下游   parser_slice → materialize → serialize
            QuadSpan（轻验）→ QuadEmit（四门深验）→ N-Triples 文本（拒 PrefName/图名残留）
 ```
 

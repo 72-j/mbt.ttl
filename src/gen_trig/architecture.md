@@ -23,7 +23,7 @@ TrigSliceParser            parser_slice.mbt：组装（帧携带返回态）+ �
       ↓ QuadSpan（含 pk/pver/bver 快照）
 TrigMaterializer           物化 + 深验四门（单遍；arena 只追加）
       ↓ QuadEmit
-serialize_trig.mbt         序列化：字节保真回写 + 图归并
+serialize.mbt         序列化：字节保真回写 + 图归并
 ```
 
 > **装配层共享件**：`../gen_shared/`（14 项纯函数，T17 / C-T8 抽件；包级 `using @gs` 引入，调用点零改写）。

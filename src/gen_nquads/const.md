@@ -23,8 +23,8 @@
 | parser_slice.mbt | 加工层 | 组装（PendingQuad → QuadSpan）+ 验证调度 + 行号统计（engine 不持 data） |
 | validate_helper.mbt | 验证层 | 语法对错全部在此裁决（span → view 切分后逐词项校验） |
 | actions.mbt | 业务热路径 | Hooks 单载体双 trait（NQuadsActions + NQuadsEffectHandler），引擎只持一个实例 |
-| materialize_quad.mbt | 物化层 | QuadSpan → QuadEmit |
-| serialize_nquads.mbt | 序列化层 | 只吃物化模型 QuadEmit，字节保真回写 |
+| materialize.mbt | 物化层 | QuadSpan → QuadEmit |
+| serialize.mbt | 序列化层 | 只吃物化模型 QuadEmit，字节保真回写 |
 
 ## 3 口径铁律
 
@@ -119,12 +119,12 @@
   | `src/gen_*/quicktest/`（三方言，带 `.hand-maintained`） | 标记实证 | ✅ 是（手维护层） |
   | `src/gen_*/{trig.mbt,nquads.mbt,n3.mbt}` + `quicktest/{model_exec,valid,state_machine,types,business,runner,system}.mbt` | 排除面清单（改走模板） | ❌ 禁 |
   | `parser_slice.mbt` / `materialize_*.mbt`（实现面） | 非生成通道产物 | ✅ 是（但**必须 fmt-clean**，全路径门） |
-  | `validate_helper.mbt` / `materialize_quad.mbt`（nquads） | **归属已定（2026-09-25 三轮取证）**：全仓检索（主仓 `src/**` 除 `_build` 外、含 `pbtgen/*.{mbt,toml}`）对这两个文件名**零命中**（仅账本提到）⇒ **无生成通道按名写盘证据** | ✅ **按可手改面对待**（须 fmt-clean；若某次再生真覆盖它，CI 的 fmt / `.mbti` 漂移 / 黄金门会抓到） |
+  | `validate_helper.mbt` / `materialize.mbt`（nquads） | **归属已定（2026-09-25 三轮取证）**：全仓检索（主仓 `src/**` 除 `_build` 外、含 `pbtgen/*.{mbt,toml}`）对这两个文件名**零命中**（仅账本提到）⇒ **无生成通道按名写盘证据** | ✅ **按可手改面对待**（须 fmt-clean；若某次再生真覆盖它，CI 的 fmt / `.mbti` 漂移 / 黄金门会抓到） |
 
 - **旧口径（保留作沿革）**：`todo.md` **§Q.3-F1** + **§W.2**
   （"再生件与手写件**分口径**：再生件走生成通道口径，手写件走仓库 fmt 口径；冲突按路径显式豁免并写理由"），
   **权威清单 = `.github/workflows/test.yaml` 的豁免路径表**（子仓 CI 内，非主仓；主仓那份已于 2026-09-19 N5 治本**清零**）。
-  实证规模：**n3v2 6 件**（§Q.3-F1 红名单）+ **nquads 5 件**（CI 报红名单：`engine.mbt` / `materialize_quad.mbt` /
+  实证规模：**n3v2 6 件**（§Q.3-F1 红名单）+ **nquads 5 件**（CI 报红名单：`engine.mbt` / `materialize.mbt` /
   `p2_bench_wbtest.mbt` / `validate_bench_wbtest.mbt` / `validate_helper.mbt`）⇒ **步①/② 动手前逐件对照此表**；
   否则会出现"手改被再生覆盖"的假绿（役6 清残余已踩过同类：生成物内锚只能走模板/改符号名）。
 - **bench 开关回卷记录**：B1 的 `--validate=light|deep` 原型因触发 1 例测试红 + 面三分母 +1 而**回卷**；

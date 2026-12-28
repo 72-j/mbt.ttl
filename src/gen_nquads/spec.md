@@ -26,7 +26,7 @@
 |---|---|---|
 | NQuadsPrefName | 不拆：N-Quads 无 prefixed name，全包**零表行**（仅 nquads.mbt:13 枚举声明），永远 UnexpectedEvent | grep 全包唯一命中 |
 | NQuadsBlankNode | 不拆：`_:` 定界固定 off+2 常量算术，无模糊性 | materialize / serialize 直写 label |
-| NQuadsLiteral | 不拆（有真分界，但归属 validate 单点）：闭引号 → `@lang` / `^^<dt>` 分界已由 `validate_literal`（validate_helper.mbt）单遍扫出（scan_string_body → close），裁决后即弃——**门卫不出槽位** | materialize_quad 零 lang/^^ 处理；调用点仅主门与嵌套内层两处 |
+| NQuadsLiteral | 不拆（有真分界，但归属 validate 单点）：闭引号 → `@lang` / `^^<dt>` 分界已由 `validate_literal`（validate_helper.mbt）单遍扫出（scan_string_body → close），裁决后即弃——**门卫不出槽位** | materialize 零 lang/^^ 处理；调用点仅主门与嵌套内层两处 |
 
 - 拆事件的代价面：`span_of_event` → normalize 归位 → 生成表 payload → QuadSpan →
   QuadEmit 五道签名穿透，违反「词法无脑扫 / 引擎尾点归位 / 组装后 validate_helper」
@@ -56,7 +56,7 @@ value / suffix span），下游从门卫结果取两段。
 ## 2 nquads 解析规则规格
 
 五层管线：Lexermoon/Lexerc（词）→ token_to_event（适配）→ `step()`（nquads.mbt 生成表）
-→ SliceParser（组装 + validate_helper 验证）→ materialize_quad（物化）→ serialize_nquads。
+→ SliceParser（组装 + validate_helper 验证）→ materialize（物化）→ serialize。
 
 ### 2.1 与 trig 的语法面差异（窄集）
 - **无指令**：无 @prefix/@base/PREFIX/BASE（N-Quads 无前缀机制），
@@ -96,9 +96,9 @@ value / suffix span），下游从门卫结果取两段。
 - `lenient` 开关跳过验证（链式调用场景）；`rdf12` 开关切 1.1 严格/1.2（langdir 等）。
 
 ### 2.5 物化与序列化
-- materialize_quad：QuadSpan → QuadEmit（批量 materialize_all 逐条搬错误收集）；
+- materialize：QuadSpan → QuadEmit（批量 materialize_all 逐条搬错误收集）；
   注：data 深验未接入（参数注释占位），与 trig 单遍四门口径对齐待做（§5）。
-- serialize_nquads：旋钮正交不混轴——format（Triple/Quad 图名写不写）×
+- serialize：旋钮正交不混轴——format（Triple/Quad 图名写不写）×
   graph_policy（Strict 报错阻断 / Drop 有损导出）× only_named_graph（行选择）。
   字节保真回写：**round-trip 不变量 serialize ∘ parse = 恒等**（Drop/行选择除外）。
 

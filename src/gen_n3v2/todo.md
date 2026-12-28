@@ -35,7 +35,7 @@ ADR 随役次（详见 `adr.md` 卷首）。原始底稿：2026-09-11 评审全�
 | A4 | 三成员契约面：`Actions` / `EffectHandler` / `Supervisor`（声明属 `Contract`，实现属 `Assembly`） | `spec.md` §2；`ctx.md` §2 |
 | A5 | 外部 oracle 齐备：turtle 316、rdf12-turtle 75、trig 357、rdf12-trig 36、nquads 124、N3Tests neg 23ok/0miss + pos+eval 205 clean、Moon/C 词法 parity | `spec.md` §9 |
 | A6 | 语义口径有钉：ADR-002 / 003a / 003b / 004 / 005 / 006 逐条有测试兜底 | `spec.md` §6；`adr.md` |
-| A7 | 深验单遍：四门（iri / bnode / tt / literal）在物化构词点就地执行，不做第二遍扫描 | `materialize_n3.mbt:1109` 起 |
+| A7 | 深验单遍：四门（iri / bnode / tt / literal）在物化构词点就地执行，不做第二遍扫描 | `gen_n3v2/materialize.mbt:1109` 起 |
 | A8 | 记录纪律：ADR 留账、skip 留账、套件桶闭合钉、表外入口锚点登记册（G13 防漂移） | `adr.md`；`n3v2_base.toml` `[[state_entries]]` |
 
 ---
@@ -176,7 +176,7 @@ moon info && moon fmt        # .mbti diff 逐行审（当前 166 行 / 29 pub）
 | 2026-09-11 | **役23** | R-01 表权威 + R-03 归位点清单 | 机制收敛（刻帧 + 无条件读帧）；直写恒 3 处入册 `spec.md` §5.1；111/111 | ADR-24；SetState 不立项（零可行实例） |
 | 2026-09-11 | **役24** | R-05 错误累积 + R-06 nil 验形 | `error_spans` 累积 + 复位续解 + drain 三点；nil 双门；五钉 +124 行；116/116 | ADR-25；题4 = A（API 不变） |
 | 2026-09-11 | **役26** | R-09 清账 + R-12 文档三件 | `moon check` **0 warning**（全模块 30 条清零）；`ARCHITECTURE.md` + guides 修正 + 役21 跨卷注记 | ADR-26 |
-| 2026-09-11 | **役27a** | R-11 测试归位 + `fr→frame` | 27 test 迁 `materialize_n3_wbtest.mbt`(538 行) / `serialize_n3_wbtest.mbt`(64 行)；`.mbti` 零 diff；116/116 | ADR-27；`mat_*` 组合收编 |
+| 2026-09-11 | **役27a** | R-11 测试归位 + `fr→frame` | 27 test 迁 `materialize_wbtest.mbt`(538 行) / `serialize_wbtest.mbt`(64 行)；`.mbti` 零 diff；116/116 | ADR-27；`mat_*` 组合收编 |
 | 2026-09-11 | **役28（含 27b）** | 改名 + R-08 收面 + R-13 组清 | `.mbti` pub 55→29 行；0 warning；329/329；trig 同笔 66 处 + 三层表源同笔 | ADR-28；题2 = B、题5 = A |
 | 2026-09-11 | **役29** | R-04 短期分点台账 + R-15 单一实现 | `gen_nquads/numeric.mbt` 单点（八消费点三面收编，`bool_at`×2 删）；parity 72 段零差；nquads 124；三套件不变 | ADR-29；长期方言感知词法器 [立案] |
 | 2026-09-12 | **役30a/30b** | R-14 量化基座 + 选型 | `spec.md` §10：55 态 / 384 行；交叉族 36 态（65%）/ 232 行（60%）；ADR-30 = A（B 三条硬理由否决） | — |

@@ -1,4 +1,4 @@
-// 白盒测试：materialize_n3.mbt 物化层（R-11 测试归位；
+// 白盒测试：materialize.mbt 物化层（R-11 测试归位；
 // 原 mat_* 辅助更名/收编——bytes_of、view_str 复用 engine_wbtest，见三件套注）
 
 // ===== 物化器测试辅助（_wbtest 包内命名空间；bytes_of/view_str 复用 engine_wbtest） =====

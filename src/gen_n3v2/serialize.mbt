@@ -1,7 +1,7 @@
 // ============================================================
 // N3 序列化器（分水岭下游：只吃物化模型 QuadEmit）
 // ------------------------------------------------------------
-// 与 trig serialize_trig.mbt 同构的简化版（trig 336 行原型砍图轴）：
+// 与 trig serialize.mbt 同构的简化版（trig 原型砍图轴）：
 //   - N3 无图块语法：无 format/graph_policy 旋钮（TrigSerializer 的
 //     SerializeFormat/GraphPolicy 两轴退役）；语句一律顶层三元组
 //   - 图名位出现即不变量破坏，报错钉住（与 "PrefName 残留报错" 同规：

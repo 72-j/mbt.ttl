@@ -19,7 +19,7 @@
 └── moonttl/src/gen_nquads/
     ├── nquads.mbt        ⚠ 生成物（禁手编）；入库形 = `moon fmt(生成器原始形)`
     ├── engine.mbt / actions.mbt / parser_slice.mbt / validate_helper.mbt
-    ├── materialize_quad.mbt / serialize_nquads.mbt / lexer_mbt.mbt / lexerc_ffi.c
+    ├── materialize.mbt / serialize.mbt / lexer_mbt.mbt / lexerc_ffi.c
     └── quicktest/        （独立包；`impl NQuadsActions for EngineActions` ⇒ `pub(open)` 的载荷面）
 ```
 
@@ -76,7 +76,7 @@
 - 背景：`adr.md` 更名时，旧 `todo.adr.md` 的 §2 规格 / §3 伪代码去向已登记为"待搬"
   （`adr.md` 卷首去向表）——现有 `spec.md` 只含数据面 / 词法事件槽位 / 演进位三节。
 - 动作：把旧 §2（五层管线规格、词法层表、适配层、引擎表、组装+轻验、物化+序列化）与
-  §3（loop `next` / `materialize_quad` 槽位路由 / TT 拆壳三段伪代码）按现有口径搬进 `spec.md`。
+  §3（loop `next` / `materialize` 槽位路由 / TT 拆壳三段伪代码）按现有口径搬进 `spec.md`。
 - 验收：`spec.md` 覆盖 2.0 前记录的全部结构事实；`adr.md` 卷首"待搬"字样删除。
 - 风险：纯文档机械搬移；行号锚点按当日实测刷新。
 
@@ -95,7 +95,7 @@
 | 契约三成员 | `nquads.mbt:152`（Actions，`pub(open)`）、`:251`（EffectHandler）、`:135`（LoopPolicy） |
 | 主循环 | `gen_nquads/engine.mbt:302`（`step` 调用）、`:320`（便捷入口 `rdf12?`）、`:140`（`from_bytes`） |
 | 校验层开关 | `gen_nquads/parser_slice.mbt:8/17`（`rdf12`）、`validate_helper.mbt:516/491`（langdir）、`:653`（`scalar_only`） |
-| 物化 / 序列化 | `materialize_quad.mbt`（构造与槽位路由）、`serialize_nquads.mbt`（旋钮 + round-trip） |
+| 物化 / 序列化 | `materialize.mbt`（构造与槽位路由）、`serialize.mbt`（旋钮 + round-trip） |
 | 跨包扩展点 | `quicktest/system.mbt:59-92`（`impl NQuadsActions for EngineActions`） |
 | 门 | `rdf/nquads_domain_toml_gen.mbt`（三腿 + **产物黄金门**）、`rdf/adr.md` ADR-9 |
 

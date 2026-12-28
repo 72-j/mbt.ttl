@@ -147,8 +147,8 @@ handle_list_step / handle_open_slot` + `snapshot` + `apply_scope` + `on_exit_gra
 #### R-T6 测试归位 `[建议]`（对齐 n3v2 役27a）
 
 - 目标：生产文件只剩实现。
-- 锚点：实现区见 `materialize_trig.mbt`（923 行）；**测试件已归位独立件**（役27a 同款）⇒ 本卷不再钉测试行号。
-- 动作：新建 `materialize_trig_wbtest.mbt` / `serialize_trig_wbtest.mbt`；辅助**去前缀并与 `trig_wbtest.mbt`
+- 锚点：实现区见 `materialize.mbt`（923 行）；**测试件已归位独立件**（役27a 同款）⇒ 本卷不再钉测试行号。
+- 动作：新建 `materialize_wbtest.mbt` / `serialize_wbtest.mbt`；辅助**去前缀并与 `trig_wbtest.mbt`
   既有 helper 去重**（同包 `_wbtest` 共命名空间，重名即编译错）。
 - 验收：`moon info` **零 diff**；测试计数不减（80）。
 - 依赖：无（可与 T10 并行）。
@@ -171,7 +171,7 @@ handle_list_step / handle_open_slot` + `snapshot` + `apply_scope` + `on_exit_gra
 
 #### R-T11 三引号规范化 `[立案]`
 
-- 锚点：`serialize_trig.mbt`（当前原样保真回写）。
+- 锚点：`serialize.mbt`（当前原样保真回写）。
 - 动作：先定规范化口径（是否归一到 `"""` 形态、换行/转义如何统一），再落实现 + round-trip 钉。
 - 验收：口径写进 `spec.md` §5.6；`I-3`（round-trip）在规范化域外仍成立。
 - 依赖：无。
@@ -278,8 +278,8 @@ handle_list_step / handle_open_slot` + `snapshot` + `apply_scope` + `on_exit_gra
 | Supervisor 四钩子 | `gen_trig/engine.mbt:312` / `:335` / `:409` / `:439`（`begin_record`/`recover`/`finish_at_end`/`on_business_failed`） |
 | 归位点 / 裁剪 | `gen_trig/engine.mbt:79`（`trim_trailing_dot`）、`:89`（`normalize_term_span`）、`:186`（`directive_ok`） |
 | 组装 / 轻验 | `gen_trig/parser_slice.mbt:115`（`validate_term`）、`:204`（`validate_prefname`）、`:405`（`parse_next`）、`:452`（`parse_all`） |
-| 物化 | `materialize_trig.mbt:36`（struct）、`:55`（new）、`:351`（`base_at`）；测试件已随役27a 归位独立件 |
-| 序列化 | `serialize_trig.mbt`（实现区）；round-trip 钉在 `trig_wbtest.mbt`（测试件独立，不钉行号） |
+| 物化 | `gen_trig/materialize.mbt:36`（struct）、`:55`（new）、`:351`（`base_at`）；测试件已随役27a 归位独立件 |
+| 序列化 | `serialize.mbt`（实现区）；round-trip 钉在 `trig_wbtest.mbt`（测试件独立，不钉行号） |
 | 生成链（IR 侧门） | `rdf/trig_domain_toml_gen.mbt:215/222`；人工对齐注释 `rdf/domain_to_ir.mbt:15/52/257/407/2717` |
 | 套件 runner | `gen_trig/rdf_suite_wbtest.mbt:47`（入口）、`:108/115/123/131`（四套） |
 | 双词法 bench | `trig_bench_wbtest.mbt` |

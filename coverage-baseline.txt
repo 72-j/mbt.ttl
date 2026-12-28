@@ -110,7 +110,7 @@ total_lines = 13659
   机件改造非补测试，分子分母同步膨胀；判据字段不动）。
   → P2 引擎勘役（2026-09-22：loop 热路径零分配 + P2 三段式剖析器落库，
   分子 10001 → **10002**、分母 11016 → **11022**，floor = **907 permille 不变**）。
-  → P3 物化扁平化（2026-09-22：materialize_quad 直构造 + 四 helper 死件删除，
+  → P3 物化扁平化（2026-09-22：materialize 直构造 + 四 helper 死件删除，
   分子 10002 → **9990**、分母 11022 → **11006**，floor = **907 permille 不变**）。
 
 → 2026-09-23 **P2 刀 a)** 复算（扫描器直产 Event：Token→Event 双装箱拆除
@@ -135,7 +135,7 @@ total_lines = 13659
   独立冷跑两读数一致）。期间该腿从未执行（7a4f64c 起 static 作业连红于更早腿，
   coverage 被遮），基线未随役记账属流程欠账；未覆盖增量集中 reifier 壳机械防御臂 /
   validate·c14n 错误通道 / quicktest 模型分支面（coverage analyze 定位：
-  materialize_n3 78 / vocab 64 / actions 54 / materialize_trig 47 /
+  materialize 78 / vocab 64 / actions 54 / materialize 47 /
   quicktest model_exec+business ≈128 行等），套件与 eval pin 全绿
   （gen_trig 111 含 turtle12-eval 29/29 + trig12 25/25），非主径退化。
   后续随役补测推回（防御臂负控补测为既有债面，各役 todo 在册）。

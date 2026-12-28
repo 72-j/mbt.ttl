@@ -1,6 +1,6 @@
 // ===== 装配层（Assembly）：N3 物化器（表下游：span 四元组 → 可序列化 QuadEmit） =====
 // 复用 @nquads 的 QuadEmit/Subject/Object/GraphName 模型与 Serializer 输出口；
-// view 保真路线（trig materialize_trig.mbt 同构：物化只搬运 + 标注）。
+// view 保真路线（trig materialize.mbt 同构：物化只搬运 + 标注）。
 // 深验单遍口径同 trig：校验经 gate_iri/gate_bnode/gate_tt/gate_literal 四门在
 // materialize_quad 词项构造点就地执行，不做第二遍扫描。
 // N3 特有（与 trig 的差异，均有据可查）：
@@ -1214,7 +1214,7 @@ fn N3Materializer::fresh_bnode(
 }
 
 // ============================================================
-// U5 官方律壳机械（trig materialize_trig 同律镜像；N3 特有变量臂 + 无图槽）：
+// U5 官方律壳机械（trig materialize 同律镜像；N3 特有变量臂 + 无图槽）：
 // 壳 span 判形 / 内体三成分 + reifier 扫描 / 成分槽位展开（含 R 化语境）/
 // 复合重编 `<<( … )>>` / R 节点解析 / reifies 谓词 / 裸壳 reifier 流。
 // `~` 为 reifier 引导（其后可选一词项至尾；空 ~ = fresh）。

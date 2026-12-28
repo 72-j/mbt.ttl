@@ -182,7 +182,7 @@ rdflib 侧（nquads 序列器）出 `"A"`。初判疑为**解析漏解码**；�
 1. **解码责任在规范形面，且已履责**。RDF 1.1 N-Triples/N-Quads 文法里 ECHAR/UCHAR 是**词法产生式**，
    字面量/IRI 的**值 = 解码后字符串**（定义性）；转义形与裸形是同一值的两拼写。值语义消费走
    `canonical_document` 即得解码值——引擎**没有**漏解码，span 层本就不承担解码。
-2. **表面直通是设计而非缺陷**。`serialize_nquads.mbt` 头部明言「序列化是字节保真回写……
+2. **表面直通是设计而非缺陷**。`serialize.mbt` 头部明言「序列化是字节保真回写……
    round-trip 不变量：serialize ∘ parse = 恒等」；转义原样回写在 N-Quads 线形**文法合法**（重读回解同值），
    数据无损。
 3. 两面合同此前只存在于两文件头部注释的**对偶**（canonical_serialize.mbt 头两行明言相对关系），
@@ -230,14 +230,14 @@ N-Quads 线**。
    字面量的 Turtle 输入会产出非法 N-Quads。
 
 **修向（2026-12-04 已落①，余案销）**：① Serializer 增**合法化通道**——**已实施**
-（serialize_nquads.mbt：`literal_needs_legalize` 触发探测 + `legalize_literal` 最小重编码 +
+（serialize.mbt：`literal_needs_legalize` 触发探测 + `legalize_literal` 最小重编码 +
 `append_literal` 发射位；触发律=壳首字节非 `"` / LONG2 三连 / 含 Turtle-only `\'` 对 / 含裸
 LF/CR；重编码律=壳统一 `"`、raw `"`→`\"`、裸 LF/CR→转义、`\'`→`'`，其余字节与转义对原样、
 后缀原样；合法 N-Quads span 零重编，字节保真不变）；② 物化器出口归一（否决——跨包改面大）；
 ③ 纯文档约束（否决——治标）。测试电池=serialize_legalize_wbtest.mbt（14 案表 + 往返幂等），
 gen_nquads 185/185、gen_trig 111/111、gen_n3v2 125/125 全绿；越狱族五罐（xml_literal 及
 variant-control/LONG2×2/LONG1）差分对 rdflib **全 MATCH**（xml_literal 逐字节收敛）。
-域外收口（拍a，2026-12-04）：rdf12 三元组词项 `<<( )>>` 内嵌字面量同律合法化——主/宾双臂改走 `append_triple_term`：拆分后逐内嵌词项过 `literal_needs_legalize`（触发律单一事实源；嵌套壳递归；残尾报错不丢料），全合法整段原样直通（原始空白保留，保真不变），任一越域拆解重编码 `<<( ` 归一形。实测双活向量（勘定役咬出，较原账「罕见复合位」更宽）：`"` 壳内 `\'` 转义对、`'` 单壳字面量——三引号壳族仍死于引擎侧壳拆分闸（materialize_trig.mbt:1063/parser_slice.mbt:151）不达。同笔 `tt_scan_term` 补 `'` 单壳臂（canonical 面同位可用性缺口一并收口）。相邻不并案：括号壳 `~` reifier 物化侧无声丢（materialize_trig.mbt:498 既有设计位，nq 引擎本拒此形，控制形重读干净）——已决：ADR-TRIG-021（2026-12-04，官方 WD [32] tripleTerm 无 reifier 位，括号壳 `~` 解析拒收口）。
+域外收口（拍a，2026-12-04）：rdf12 三元组词项 `<<( )>>` 内嵌字面量同律合法化——主/宾双臂改走 `append_triple_term`：拆分后逐内嵌词项过 `literal_needs_legalize`（触发律单一事实源；嵌套壳递归；残尾报错不丢料），全合法整段原样直通（原始空白保留，保真不变），任一越域拆解重编码 `<<( ` 归一形。实测双活向量（勘定役咬出，较原账「罕见复合位」更宽）：`"` 壳内 `\'` 转义对、`'` 单壳字面量——三引号壳族仍死于引擎侧壳拆分闸（gen_nquads/materialize.mbt:1063/parser_slice.mbt:151）不达。同笔 `tt_scan_term` 补 `'` 单壳臂（canonical 面同位可用性缺口一并收口）。相邻不并案：括号壳 `~` reifier 物化侧无声丢（gen_nquads/materialize.mbt:498 既有设计位，nq 引擎本拒此形，控制形重读干净）——已决：ADR-TRIG-021（2026-12-04，官方 WD [32] tripleTerm 无 reifier 位，括号壳 `~` 解析拒收口）。
 
 **后果**：差分审计 SET_DIFF 中 `'''`/`"""`/`'` 壳族改判**真缺陷**→**已修**；raw C0 控符经
 W3C 正例（literal_ascii_boundaries.nt 裸 NUL/VT/SO/DEL 在册）勘定为**文法合法**（N-Quads

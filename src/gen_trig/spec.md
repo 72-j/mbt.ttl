@@ -20,8 +20,8 @@
 | `engine.mbt` | 机械层 | 531 | loop 模板 `next` + `TrigLexerSource` + 词内尾点裁决 + Supervisor 四钩子实现 |
 | `lexer_adapter.mbt` | 适配层 | 333 | token→事件分类（结构/裸词/`@` 邻接） |
 | `parser_slice.mbt` | 加工层 | 603 | 组装（PendingQuad→QuadSpan）+ 轻验 + 行号统计 + TT 拆壳 |
-| `materialize_trig.mbt` | 物化层 | 1645 | span→QuadEmit + 深验四门（单遍） |
-| `serialize_trig.mbt` | 序列化层 | 375 | 只吃 QuadEmit，字节保真回写 + 图归并 |
+| `materialize.mbt` | 物化层 | 1645 | span→QuadEmit + 深验四门（单遍） |
+| `serialize.mbt` | 序列化层 | 375 | 只吃 QuadEmit，字节保真回写 + 图归并 |
 | `actions.mbt` | 契约实现层 | 417 | `Hooks` 单载体（`TrigActions` + `TrigEffectHandler`） |
 | `types.mbt` | 契约补充 | 160 | `Slot` / `SlotType` / `PredKind` 等装配侧类型 |
 | `trig_wbtest.mbt` / `trig_annotation_wbtest.mbt` / `trig_bench_wbtest.mbt` / `rdf_suite_wbtest.mbt` | 测试面 | 944 / 132 / 401 / 140 | 白盒钉 / 注解钉 / 双词法 bench / 四套件 runner |
@@ -75,11 +75,11 @@ cd moonttl && moon test src/gen_trig                          # 3) 子仓回归
 |---|---|---|
 | I-1 | **表是唯一转移权威**：除"pop 兑现帧携带的返回态"外，state 只由表行 `to=` 决定 | `const.md` §1.1；`ctx.md` 锚点 |
 | I-2 | **`emits.length == quads.length`**（正例）：每条 EmitQuad 恰产出一个 QuadSpan | 套件 357/316/36/75 全绿 |
-| I-3 | **字节保真**：`serialize ∘ parse = 恒等`（图归并/行选择旋钮除外） | `serialize_trig.mbt` round-trip 钉 |
+| I-3 | **字节保真**：`serialize ∘ parse = 恒等`（图归并/行选择旋钮除外） | `serialize.mbt` round-trip 钉 |
 | I-4 | **span 身份唯一**：fresh 节点身份 = 开括号 token 的 `offset`（全文档唯一）；集合链节点 = `Span(open.0, k+1)` | `types.mbt` `Slot`；T-★3 定案 |
 | I-5 | **双源不变量**：`data` 只读、`arena` 只追加；物化 span 可能指向 arena | `const.md` §3 |
 | I-6 | **图块区域封闭**：`TrigGraphExpect*` 无 `Lbrace` 出边 ⇒ 嵌套图块不可达（表即裁决者） | 表行；`bad-list`/`collection-graph-bad` 套件 |
-| I-7 | **单遍深验**：四门在物化构词点就地执行，不再有第二遍扫描 | `materialize_trig.mbt` 门函数 |
+| I-7 | **单遍深验**：四门在物化构词点就地执行，不再有第二遍扫描 | `materialize.mbt` 门函数 |
 | I-8 | **合成谓词即消费**：`ctx.pred_kind` 经 `snapshot` 读出即归 `Normal`，快照窗口外不得残留 | 表 `[[context.snapshot_extras]]` `pk` |
 
 ## 4 机械约束（改表/改引擎前必读）
@@ -142,7 +142,7 @@ cd moonttl && moon test src/gen_trig                          # 3) 子仓回归
   ⇒ 引擎先拒，到不了本层）。**本层放行 + 物化层严格**是**有意分层**（物化层按
   `DefaultPrefixIRI` 径展开，默认前缀未声明 ⇒ `Ok(None)` ⇒ 槽位错误面）——见 §7.2 与 ADR-TRIG-018。
 
-### 5.5 物化 + 深验（`materialize_trig.mbt`，单遍）
+### 5.5 物化 + 深验（`materialize.mbt`，单遍）
 
 - **槽位路由** `iri_term`：`<...>` → 绝对 / 相对（base memo：`base_memo : Map[Int, Iri]`，错误不 memo）；
   `_:` → BNode；prefname → `resolve_prefname`。
@@ -165,7 +165,7 @@ cd moonttl && moon test src/gen_trig                          # 3) 子仓回归
 - **深验四门**：`gate_iri` = scheme 嗅探（与 `parse_scheme` 同文法，digit 可起头）+ `validate_iri_body(view,0,1,len)`，
   不做全 parse；`gate_literal` = `deep_check_literal`（含 datatype 递归 `gate_iri`）。
 
-### 5.6 序列化（`serialize_trig.mbt`）
+### 5.6 序列化（`serialize.mbt`）
 
 - 旋钮正交：format（默认图/命名图写法）× 图归并（首次出现序）× 行选择；字节保真回写（I-3）。
 - 三引号目前**原样保真**（规范化未设计 → R-T11 [立案]）。
@@ -188,7 +188,7 @@ loop:
   lexer EOF -> supervisor.finish_at_end（判脏收尾）
 ```
 
-### 6.2 `materialize_quad` 槽位路由（单遍四门）
+### 6.2 `materialize` 槽位路由（单遍四门）
 
 ```
 for slot in [s, p, o, g]:
@@ -223,14 +223,14 @@ quad.o 形如 << ... >> 且语句无图名位:
 | C-T3 | ~~公共面过宽~~ **已收口（T12，2026-09-13）**：`internals_priv` 数据键 ⇒ 内部声明 `priv`（`Event`/`PendingQuad` 例外）+ 死面同收；`.mbti` **349→172 行 / 54→37 pub 行** | `pkg.generated.mbti`；`domain2/trig_base.toml`（`[meta] internals_priv`）；ADR-TRIG-016 / rdf ADR-11 | [债]→**已收口（T12）** |
 | C-T4 | ~~命名未回灌~~ **已收口（T13，2026-09-13）**：`TrigSupervisor`（数据键 `[meta] policy_trait_name`）+ `TrigActionsImpl`（`actions.mbt`）+ 字段 `actions`；产物已再生 | `trig.mbt`（trait 头）；`engine.mbt`；ADR-TRIG-015 / rdf ADR-10 | [债]→**已收口（T13）** |
 | C-T5 | 包内死件：5 个 `.bak`（`trig.mbt.bak` 36 KB、`engine.mbt.bak` 15 KB、`lexer_mbt*.bak` ×2、`nquads_test.mbt.bak`） | ~~`ls *.bak`~~ **实况：`ls src/gen_trig/*.bak` 无匹配（2026-09-20 复核）** | [债]→**已清（T15）** |
-| C-T6 | 测试位置：生产文件内联 21 个 test（`materialize_trig.mbt` 16 + `serialize_trig.mbt` 5） | ~~`grep -c '^test '` 两文件~~ **实况：两文件各 0 个 `test`（2026-09-20 复核）** | [债]→**已清（T14：迁 `_wbtest.mbt`）** |
+| C-T6 | 测试位置：生产文件内联 21 个 test（`materialize.mbt` 16 + `serialize.mbt` 5） | ~~`grep -c '^test '` 两文件~~ **实况：两文件各 0 个 `test`（2026-09-20 复核）** | [债]→**已清（T14：迁 `_wbtest.mbt`）** |
 | C-T7 | 卷面违规（**2026-09-12 已收口**）：`todo.md` 曾同时承载宪法（§1）与规格（§2） | 旧 `todo.md` §1/§2；`bangto/world/const.md` §5.2 | [债]→**已收口（T16）** |
 | C-T8 | 双包重复：与 gen_n3v2 装配层同名 helper 交集 20 个；装配层体量 ≈4064 vs ≈4381 行 | **裁定表 §7.1**；实现 = 新包 `src/gen_shared/`（14 项纯函数，≈445 行/包） | [债]→**已收口（T17，2026-09-20；ADR-TRIG-017 混合制：工具层抽件 + 语义层有意分叉）** |
 | C-T9 | `moon.pkg:1` 头注漂移：仍写"gen_nquads：…"（复制残留） | ~~`moon.pkg:1`~~ **实况：已写 `gen_trig`（2026-09-20 复核）** | [债]→**已修（R-T9）** |
 | C-T10 | `<< >>` 壳内 `^^datatype` 误拒：`triple_term_inner_terms` 按顶层空白切项，`^^xsd:date` 被拆成第 4 项 | `parser_slice.mbt`（`triple_term_inner_terms`）；bench 语料规避 | [债]（R-T10 [立案]） |
-| C-T11 | 三引号规范化未设计：serializer 原样保真回写 | `serialize_trig.mbt` | [设计]→R-T11 [立案] |
+| C-T11 | 三引号规范化未设计：serializer 原样保真回写 | `serialize.mbt` | [设计]→R-T11 [立案] |
 | C-T12 | MoonBit 词法落后 C 侧 2.3–2.6×（简单 4006 token：434 µs vs 1117 µs；复杂 9046：907 vs 2056） | `trig_bench_wbtest.mbt` | [债]（R-T12 [立案]） |
-| C-T13 | ~~`@keywords` 语义豁免未接~~ → **✅ 役35 收官（A1 + A2 + 35-B1）**：甲案 **N3 档**受理 `@keywords`（表行 `kw_begin`）+ **声明列表区**（`ExpectKeywordsList`：`Unknown`/`KeywordA`/`KeywordX` 三行申报 + `Dot` 收区）+ **listed 裸词 ⇒ `KeywordX`**（引擎台账命中改写，主/谓/宾 6 行）+ `a` 失效（判据载体 = 产物 `pk` 面；**台账在册即复活**，n3v2 同源）；TriG/Turtle 档维持拒（引擎档位门 + 表外无行） | `gen_trig/{trig,engine,types,actions,parser_slice,materialize_trig}.mbt` + 钉 1–12 | ✅ 2026-09-22（35-B1：表源 11 行 + 台账/合成 + 钉 8–12） |
+| C-T13 | ~~`@keywords` 语义豁免未接~~ → **✅ 役35 收官（A1 + A2 + 35-B1）**：甲案 **N3 档**受理 `@keywords`（表行 `kw_begin`）+ **声明列表区**（`ExpectKeywordsList`：`Unknown`/`KeywordA`/`KeywordX` 三行申报 + `Dot` 收区）+ **listed 裸词 ⇒ `KeywordX`**（引擎台账命中改写，主/谓/宾 6 行）+ `a` 失效（判据载体 = 产物 `pk` 面；**台账在册即复活**，n3v2 同源）；TriG/Turtle 档维持拒（引擎档位门 + 表外无行） | `gen_trig/{trig,engine,types,actions,parser_slice,materialize}.mbt` + 钉 1–12 | ✅ 2026-09-22（35-B1：表源 11 行 + 台账/合成 + 钉 8–12） |
 | C-T14 | 陈数已澄清：旧 `todo.md` §5 item 6 记 deferred 2/1/5/6（predates ★1/★3 收口）；实测四套件 deferred 全零 | 套件输出 357/316/36/75，failed 0 | [债]→**已澄清（T16）** |
 
 ### 7.1 T17 双包重复**裁定表**（2026-09-20；C-T8 收口依据）

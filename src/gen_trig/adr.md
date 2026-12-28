@@ -76,7 +76,7 @@
    `GraphExpectPredicate`；宾位 ret = `ExpectDotOrGraph` / `GraphExpectDotOrGraph` / `BnpAfterObject`。
 
 **后果**：`bad-list-01/02`、`collection-graph-bad`、`bad-list-03/04` 由表直接裁决（test 即规格）。
-**落点**：`spec.md` §5.3/§6.2；`materialize_trig.mbt` 的 `pk` 分派。
+**落点**：`spec.md` §5.3/§6.2；`materialize.mbt` 的 `pk` 分派。
 
 ## ADR-TRIG-005：`@base` per-quad 快照（★1）——✅ 2026-09-04
 
@@ -91,7 +91,7 @@ RFC 3986 §5.2 与累计值合并）；前缀账本同理加 `prefix_version` �
 **被否方案**：在组装层就把相对 IRI 解析成绝对（需要物化层文法，破坏"组装后轻验 / 物化才深验"分层）。
 
 **后果**：subm-27 ×2 出槽（rdf-trig 355/355、rdf-turtle 316/316）；`bver=0` 时零开销。
-**落点**：`spec.md` §5.5；`materialize_trig.mbt:351`（`base_at`）。
+**落点**：`spec.md` §5.5；`gen_trig/materialize.mbt:351`（`base_at`）。
 
 ## ADR-TRIG-006：手改面回灌生成管线（★8）——✅ 2026-09-04
 

@@ -290,13 +290,13 @@ G9 过 + fmt 幂等 + mbti 零差（impl 签名未变）；外层 9/9。
 
 **R-06 nil 验形门（C-06 收口）**：零长 span = 空集合 rdf:nil 的 in-band 标记
 （QuadSpan API 不变硬约束下的唯一通道），保留但**可验形化**——唯一构造点
-pop_bnode_prop（offset 恒指 `(` 开括号原文位），物化层 materialize_quad 入口
+pop_bnode_prop（offset 恒指 `(` 开括号原文位），物化层 materialize 入口
 双门：`len == 0 && data[offset] != '('` → ValidationErr（事故零长不再静默变
 rdf:nil）。边缘：data[0]=='(' 且事故 span=(0,0) 会误认（真根除需 out-of-band
 载体 = API 改，不取，登记）。
 
 **改动面**：engine.mbt（字段/record_error/recover 拆层/BusinessFailed 臂）、
-parser_slice.mbt（drain_engine_errors + parse_next 三点接入）、materialize_n3.mbt
+parser_slice.mbt（drain_engine_errors + parse_next 三点接入）、materialize.mbt
 （验形双门 +18 行）、actions.mbt（构造点注释升级）、engine_wbtest.mbt（五钉
 +124 行）。零生成链改动。
 
@@ -352,8 +352,8 @@ examples A13(gap13)——全套件数字不变；G9 n3gen 9/9（再生链走通�
 ## ADR-27：役27a 测试归位 + fr 改名（R-11 全落 + R-10 部分）——✅ 2026-09-11
 
 **范围**（勘察定案拆 27a/27b，本役只做零 API 抖动半）：`fr → frame`（actions.mbt 71 处词边界，
-勘察 72 系 grep -c 数行不数处）；27 个内联 test 迁双新件（`materialize_n3_wbtest.mbt` 538 行 /
-`serialize_n3_wbtest.mbt` 64 行），生产件 1396/101 行纯实现。
+勘察 72 系 grep -c 数行不数处）；27 个内联 test 迁双新件（`materialize_wbtest.mbt` 538 行 /
+`serialize_wbtest.mbt` 64 行），生产件 1396/101 行纯实现。
 
 **命名实落微调**（对勘察命名表的偏离，均 0-warning/语义门强制）：
 ①`mat_vs` 未直换 `view_str`——两者语义不同（decode_lossy vs 逐字节 to_char，多字节必烂）；
@@ -428,8 +428,8 @@ fmt 幂等。外层 `fsm` 存量 111 警告非本役（stash 对照 HEAD 同数�
    C 侧 2026-09-04 分歧口径已冻结，parity 电池不含分歧形态，扩容无收益。
 
 **改动面**：gen_nquads/numeric.mbt（新建）；n3v2 lexer_adapter（台账头注 + 收编 + 删
-本地件）/parser_slice/materialize_n3（删 bool_at）/engine（交叉引用）；trig lexer_adapter
-（收编 + 删本地件）/parser_slice/materialize_trig（删 bool_at）；nquads
+本地件）/parser_slice/materialize（删 bool_at）/engine（交叉引用）；trig lexer_adapter
+（收编 + 删本地件）/parser_slice/materialize（删 bool_at）；nquads
 pkg.generated.mbti +2 行（两 pub fn）。
 
 **验收**：`rg "has_digit" src` 全仓单点；parity 零差（对比 72 段 mismatch=0）；

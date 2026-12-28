@@ -28,7 +28,7 @@
 └── moonttl/                        （嵌套仓，独立 .git；下游包）
     └── src/gen_n3v2/
         ├── n3.mbt                  ⚠ 生成物，禁手编；改它 = 改表 + 再生
-        ├── engine.mbt / actions.mbt / lexer_adapter.mbt / parser_slice.mbt / materialize_n3.mbt / serialize_n3.mbt
+        ├── engine.mbt / actions.mbt / lexer_adapter.mbt / parser_slice.mbt / materialize.mbt / serialize.mbt
         └── const.md / spec.md / ctx.md / todo.md / adr.md / architecture.md
 ```
 
@@ -141,17 +141,17 @@
 | R-03 | 役23 | ADR-24 | 归位点分类清单（A 直写 / B 引擎归位 / C 关键词真相）；事件重分类出表模型 | `spec.md` §5.1；`gen_n3v2/engine.mbt:136/171/192` |
 | R-04 | 役29 | ADR-29 | 短期 = 补偿点单点台账（六点地图 + 钉面清单）；长期见 §4.2 | `lexer_adapter.mbt` 头注；`gen_n3v2/engine.mbt:84` |
 | R-05 | 役24 | ADR-25 | `error_spans` 累积 + recover 拆层 + drain 三点保文件序 | `gen_n3v2/parser_slice.mbt:70`；`gen_n3v2/engine.mbt:377` |
-| R-06 | 役24 | ADR-25 | 零长 span 带内通道保留 + 物化验形双门（唯一构造点 `pop_bnode_prop`） | `materialize_n3.mbt:562`；`gen_n3v2/actions.mbt:137` |
+| R-06 | 役24 | ADR-25 | 零长 span 带内通道保留 + 物化验形双门（唯一构造点 `pop_bnode_prop`） | `gen_n3v2/materialize.mbt:562`；`gen_n3v2/actions.mbt:137` |
 | R-07 | 役25 | ADR-23 | 三 runner 双判 + 绝对计数钉 + 桶闭合钉 | `gen_n3v2/rdf_suite_wbtest.mbt:117/118`；`n3tests_suite_wbtest.mbt:50` |
 | R-08 | 役28 | ADR-28 | 生成件与装配层机械降 `priv`；`.mbti` 只留入口 + 数据面（pub 55→29 行） | `emit.mbt`（模板 priv 化）；`pkg.generated.mbti` |
 | R-09 | 役26 | ADR-26 | 0 warning（全模块 30 条清零）；死字段先改表源再生 | `n3v2_base.toml`；`moon check` |
 | R-10 | 役27a/28 | ADR-27·28 | `prefix_version/base_version/iri_version`；`fr→frame`；`Hooks→N3ActionsImpl` | `types.mbt`；`actions.mbt`；trig 同笔 |
-| R-11 | 役27a | ADR-27 | 27 test 迁 `materialize_n3_wbtest.mbt` / `serialize_n3_wbtest.mbt`，生产件纯实现 | 两新件；`grep '^test '` = 0 |
+| R-11 | 役27a | ADR-27 | 27 test 迁 `materialize_wbtest.mbt` / `serialize_wbtest.mbt`，生产件纯实现 | 两新件；`grep '^test '` = 0 |
 | R-12 | 役26 | ADR-26 | `architecture.md` 一页 + guides 实名化 + 役21 跨卷注记 | `architecture.md`；`moonttl/guides/n3/*` |
 | R-13 | 役28 | ADR-28 | 组清方法：`clear_annotation`（四件套）/ `clear_path`（三槽）；keywords/directive 不立项 | `engine.mbt` ctx 方法区；`actions.mbt` |
 | R-14 | 役30 | ADR-30 | 交叉族全部改为**子机声明 + 构建期求积**；G10 装配门；声明面 schema 见 `spec.md` §10.6 | `compose.mbt:161`；`validate.mbt:687`；`n3v2_base.toml` |
 | R-15 | 役29 | ADR-29 | 识别件单点 `gen_nquads/numeric.mbt`（八消费点三面收编；展开件留各物化层） | `numeric.mbt`；`rg "has_digit" src` 单点 |
-| （口径对齐，非 R） | — | **ADR-32** | **RDF 1.2 单开关**：`scalar_only_escapes → rdf12`（构造默认 `true`=1.2，对齐 nquads）；一个开关门控转义代理 + 方向后缀 `--ltr/--rtl`（1.1 显式拒） | `materialize_n3.mbt:30/47/1230`；`gen_nquads/rdf_suite_wbtest.mbt:101`（rdf11 显式 `false`）；钉子 `materialize_n3_wbtest.mbt`（双向） |
+| （口径对齐，非 R） | — | **ADR-32** | **RDF 1.2 单开关**：`scalar_only_escapes → rdf12`（构造默认 `true`=1.2，对齐 nquads）；一个开关门控转义代理 + 方向后缀 `--ltr/--rtl`（1.1 显式拒） | `gen_n3v2/materialize.mbt:30/47/1230`；`gen_nquads/rdf_suite_wbtest.mbt:101`（rdf11 显式 `false`）；钉子 `materialize_wbtest.mbt`（双向） |
 
 ### 4.2 存活项上下文（[立案]，完整七字段）
 
@@ -261,7 +261,7 @@
 | 集合 / 帧 | `gen_n3v2/actions.mbt:137`（pop_bnode_prop）、`:1021`（list_top）、`:1033`（list_first） |
 | 倒装 / 等同 / 注解 | `gen_n3v2/actions.mbt:1146`（is_of）、`:1159`（set_inversion）、`:1173`（set_sameas）、`:1186` 起（annot_*） |
 | 组装 / 校验 | `gen_n3v2/parser_slice.mbt:317`（assemble）、`:128`（validate_term）、`:250`（validate_prefname）、`:78`（prefix_declared）、`:67`（drain_engine_errors） |
-| 物化门 | `materialize_n3.mbt:562`（materialize_quad）、`:1007`（materialize_all）、`:1079` 起（gate_iri 等四门） |
+| 物化门 | `gen_n3v2/materialize.mbt:562`（materialize）、`:1007`（materialize_all）、`:1079` 起（gate_iri 等四门） |
 | 生成链 | `compose.mbt:161`（n3gen_compose）、`emit.mbt:1273`（n3gen_build）、`validate.mbt:687`（G10 装配门）、`:567`（G11 可达性）、`:489`（可达性报告纯函数）、`:558`（`n3_g11_strict`） |
 | 生成门测试 | `rdf/n3gen/n3gen_test.mbt:31`（G1）→ `:209`（G9）→ `:234`（G12）→ `:284`（G13） |
 | 套件 runner | `gen_n3v2/rdf_suite_wbtest.mbt:117/118`、`n3tests_suite_wbtest.mbt:50`、`examples_wbtest.mbt:9` |

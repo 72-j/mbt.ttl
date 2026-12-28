@@ -109,8 +109,8 @@ _:b1 <http://example.org/p> "1"^^<http://example.org/dt> .
 | `parser_slice.mbt` | 加工层 | 将 `NQuadsPendingQuad` 的 span 视图组装成 `QuadSpan`，负责验证调度和行号统计。 |
 | `validate_helper.mbt` | 验证层 | 对主语、谓语、宾语、图名及字面量等进行约束校验（含跨包复用原语 `check_literal_shell` / `validate_iri_body`）。 |
 | `actions.mbt` | 业务热路径 | `Hooks` 单载体双 trait，处理槽位写入与副作用回调。 |
-| `materialize_quad.mbt` | 物化层 | `QuadSpan -> QuadEmit`，将字节范围转换成对外模型。 |
-| `serialize_nquads.mbt` | 序列化层 | 把物化后的四元组回写为 `N-Triples` 或 `N-Quads` 文本。 |
+| `materialize.mbt` | 物化层 | `QuadSpan -> QuadEmit`，将字节范围转换成对外模型。 |
+| `serialize.mbt` | 序列化层 | 把物化后的四元组回写为 `N-Triples` 或 `N-Quads` 文本。 |
 | `lexer_mbt.mbt` / `lexerc.mbt` / `engine_c.mbt` | 词法层 | `Lexermoon`（纯 MoonBit 词法器）与 `Lexerc`（C FFI 词法器）两种实现及其引擎接线。 |
 
 ### 2.2 双层词法设计
