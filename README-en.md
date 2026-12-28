@@ -7,6 +7,11 @@ semantic web data processing engine for the MoonBit ecosystem.
 
 ## Features
 
+- **One-stop facade** (root package `thy1016/moonttl`, since 0.6.0): structured terms
+  `Term` / `Triple` / `Quad` / `Literal` plus `parse_turtle` / `parse_trig` / `parse_ntriples`
+  / `parse_nquads` / `parse_n3`, `check` (all diagnostics sorted by offset) and `format`
+  (five syntaxes, expanded + pretty) — the default entry for "take the RDF data and go do
+  something else" (see Quick Start below).
 - **Multi-format Support**: Complete support for parsing and serialization of Turtle, TriG, N-Triples, N-Quads
 and N3. Three dialects are shipped today: **N-Quads/N-Triples** (`gen_nquads`), **TriG/Turtle**
 (`gen_trig`, Turtle enforced by a runtime dialect switch) and **N3** (`gen_n3v2`: formulas, rules,
@@ -26,19 +31,18 @@ never hand-edited and are protected by byte-for-byte golden gates.
 
 Make sure you have the MoonBit toolchain installed in your environment.
 
-Add the dependency to your `moon.mod.json`:
+Add the dependency to your `moon.mod` (TOML form):
 
-```json
-{
-  "name": "your_username/your_project",
-  "deps": [
-    "thy1016/moonttl"
-  ]
+```toml
+name = "your_username/your_project"
+version = "0.1.0"
+
+import {
+  "thy1016/moonttl@0.5.0",
 }
 ```
-Then run the following command to install the dependency:
 
-moon update
+Then run `moon update` to resolve the dependency.
 
 ## Quick Start: the Facade (root package `thy1016/moonttl`)
 

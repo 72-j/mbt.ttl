@@ -4,6 +4,10 @@ MoonTTL 是一个使用 MoonBit 语言编写的高性能 RDF 解析与序列化�
 
 ## 特性
 
+  - **门面一站入口**（根包 `thy1016/moonttl`，0.6.0 起）：结构化词项 `Term` / `Triple` / `Quad` /
+    `Literal` + `parse_turtle` / `parse_trig` / `parse_ntriples` / `parse_nquads` / `parse_n3`
+    / `check`（全部诊断按偏移排序）/ `format`（五语法，展开形 + 人读形）——「拿到 RDF 数据就去做
+    别的事」的默认入口（见下方「快速上手」）。
   - **多格式支持**：完整支持 Turtle, TriG, N-Triples, N-Quads 和 N3 格式的解析与序列化——
     现役三方言：**N-Quads/N-Triples**（`gen_nquads`）、**TriG/Turtle**（`gen_trig`，Turtle 由运行时方言开关裁决）、
     **N3**（`gen_n3v2`，含公式/规则/操作符谓词/集合/属性列表）。
@@ -33,13 +37,13 @@ name = "your_username/your_project"
 version = "0.1.0"
 
 import {
-  "thy1016/moonttl@0.3.0",
+  "thy1016/moonttl@0.5.0",
 }
 ```
 
 ### 平台与目标支持
 
-- **库本体**（`gen_nquads` / `gen_trig` / `gen_n3v2` / `ttl`）：native 与 wasm 双后端全支持，纯 MoonBit 零 FFI。
+- **库本体**（门面根包 `thy1016/moonttl` 与 `gen_nquads` / `gen_trig` / `gen_n3v2`）：native 与 wasm 双后端全支持，纯 MoonBit 零 FFI。
 - **读文件的可执行件**（`src/cmd` / `src/examples` / `src/bench` / quicktest 数据面）：依赖 `moonbitlang/async/fs`，而 js / wasm-gc 后端无文件 API——这些包声明 `supported_targets: "+native+wasm"`（js / wasm-gc 独排）。
 - CI（GitHub Actions `.github/workflows/test.yaml`）持续执行：static 门（`check --deny-warn` / `fmt` / `.mbti` 漂移 / 覆盖率棘轮 / 复核面）+ 三 OS 矩阵（Linux / macOS / Windows）× 双 target（wasm / native）全量测试。
 

@@ -4,6 +4,8 @@
 
 本文面向使用 `gen_nquads` 包解析、物化与序列化 N-Quads 数据的开发者与集成者。文档聚焦三件事：`N-Quads` 格式本身、`gen_nquads` 的实现架构，以及对外 API 的用法。
 
+> 只想「拿到 RDF 数据去做别的事」？先看仓根 `README.md` 的「快速上手：门面」——根包 `thy1016/moonttl` 的 `parse_ntriples` / `parse_nquads` / `check` / `format` 一站入口（结构化词项 + 1 基行列诊断）。本指南面向需要细粒度控制（宽松档 / RDF 1.2 开关 / span 级零拷贝）的集成者。
+
 ---
 
 ## 目录
@@ -63,6 +65,7 @@
 
 - 标准 `N-Triples` 写主语、谓语、宾语，以 `.` 结尾。
 - `N-Quads` 在此基础上增加可选的图名，形成 `subject predicate object graph .` 这一行式四元组。
+- **每行恰是一条完整语句**——`,` / `;` 谓词宾语续行是 Turtle 族的语法，不属于 N-Triples / N-Quads 文法（写了会被拒）。
 
 示例：
 
@@ -74,34 +77,22 @@ _:b1 <http://example.org/p> "中文"@zh .
 _:b1 <http://example.org/p> "1"^^<http://example.org/dt> .
 ```
 
-行尾 `.` 为一个完整 `quad` 的终止标记。超长、可重复的宾语链也可写在同一谓语下：
+行尾 `.` 为一个完整 `quad` 的终止标记；一条语句内部允许空白分隔（含换行续行），但谓词 / 宾语列表糖不存在。
 
-```text
-<http://example.org/s> <http://example.org/p> <http://example.org/o1> ,
-  <http://example.org/o2> ,
-  <http://example.org/o3> .
-```
-
-图名也可以通过 `;` 复用：
-
-```text
-<http://example.org/s> <http://example.org/p> <http://example.org/o1> ;
-  <http://example.org/p2> <http://example.org/o2> .
-```
-
-### 1.2 组成词项
+### 1.3 组成词项
 
 - `IRI`：形如 `<scheme:path>`，可以有更复杂的 URI 结构。
 - `Blank Node`：形如 `_:label`。
 - `Literal`：形如 `"string"`，可带语言标签 `"string"@lang` 或数据类型 `"string"^^<dt>`。
-- `Prefixed Name`（只用于 `RDF 1.1 N-Triples` / `N-Quads` 的某些解析上下文）：通常由外部前缀表驱动，否则按字面词法处理。
+- 前缀名**不属于** N-Triples / N-Quads 文法（管线词表里的 `PrefName` 供 Turtle 族内部复用，N-Quads 输入中不出现）。
 
-### 1.3 宽松与严格模式
+### 1.4 宽松与严格模式
 
-解析时接受 `lenient` 参数：
+解析器接受 `lenient` 参数，两层验证的分工是：
 
-- 严格模式下会校验 `IRI` 前缀、字面量语法、空白节点标签等。
-- 宽松模式下可以接收某些不严格语法，适合流式或容错导入场景。
+- **严格档（缺省）**：组装层轻验——IRI 包裹 / 字面量壳（闭定界、短串裸换行）/ 空白节点形态 / 词项类，错误带 **token 级 span**。
+- **宽松档**：跳过组装层轻验，语句照常组装；**深验不省**——转义序列 / langtag / 数据类型 / 相对 IRI 仍在物化层把关。
+- 容错导入（尽量多出数据、错误另收）用宽松档 + 物化层错误通道；要 W3C 口径的逐 token 拒收用严格档。
 
 ---
 
@@ -113,21 +104,21 @@ _:b1 <http://example.org/p> "1"^^<http://example.org/dt> .
 
 | 文件 | 分层 | 职责 |
 |---|---|---|
-| `engine.mbt` | 机械层 | 驱动 `step` 状态机；提供 `LexerSource` 抽象；处理尾点的归位与错误恢复。 |
+| `engine.mbt` | 机械层 | 驱动 `step` 状态机；引擎泛型 bound（包内部件，`Lexermoon` / `Lexerc` 双词法器共用）；处理尾点的归位与错误恢复。 |
 | `nquads.mbt` | 生成契约层 | FSM 生成器产物：`NQuadsEvent`、`NQuadsState`、`ResetScope`、`NQuadsContext`、`step()`、事件与副作用枚举。 |
 | `parser_slice.mbt` | 加工层 | 将 `NQuadsPendingQuad` 的 span 视图组装成 `QuadSpan`，负责验证调度和行号统计。 |
-| `validate_helper.mbt` | 验证层 | 对主语、谓语、宾语、图名及字面量等进行约束校验。 |
+| `validate_helper.mbt` | 验证层 | 对主语、谓语、宾语、图名及字面量等进行约束校验（含跨包复用原语 `check_literal_shell` / `validate_iri_body`）。 |
 | `actions.mbt` | 业务热路径 | `Hooks` 单载体双 trait，处理槽位写入与副作用回调。 |
 | `materialize_quad.mbt` | 物化层 | `QuadSpan -> QuadEmit`，将字节范围转换成对外模型。 |
 | `serialize_nquads.mbt` | 序列化层 | 把物化后的四元组回写为 `N-Triples` 或 `N-Quads` 文本。 |
-| `lexer_mbt.mbt` / `lexerc.mbt` | 词法层 | 提供 `Lexermoon`（纯 MoonBit 词法器）和 `Lexerc`（C FFI 词法器）两种实现。 |
+| `lexer_mbt.mbt` / `lexerc.mbt` / `engine_c.mbt` | 词法层 | `Lexermoon`（纯 MoonBit 词法器）与 `Lexerc`（C FFI 词法器）两种实现及其引擎接线。 |
 
 ### 2.2 双层词法设计
 
 - `Lexermoon`：纯 MoonBit，便于与构建链和跨平台编译保持一致。
 - `Lexerc`：`C FFI` 版本，作为同一状态机的兼容实现，适合本地原生构建或性能敏感场景。
 
-词法事件通过 `token_to_event` 统一映射，不再重复适配业务逻辑。引擎与切片解析都不依赖具体词法器。
+词法事件通过统一映射进 `NQuadsEvent`，不再重复适配业务逻辑。引擎与切片解析都不依赖具体词法器（词法器抽象 `LexerSource` 是**包内部件**，未对跨包开放实现）。
 
 ### 2.3 生成状态机核心
 
@@ -137,17 +128,17 @@ _:b1 <http://example.org/p> "1"^^<http://example.org/dt> .
 
 ### 2.4 切片组装与物化分工
 
-- 词法阶段只产出 `Span`，不负责类型语义；类型信息在 `QuanSpan` 中由验证层决定。
+- 词法阶段只产出 `Span`，不负责类型语义；类型信息在 `QuadSpan` 中由验证层决定。
 - 物化层从 `QuadSpan` 读取子类型，转换为 `QuadEmit` 的结构体表示。
 - 序列化层只接受 `QuadEmit`，能写文本，但不参与语法决策。
 
 ### 2.5 错误模型
 
-`ParseError` 结构化上报：
+`ParseError` 结构化上报（`to_span()` 给出文档绝对 (offset, len)，无位置变体返回 (0, 0)）：
 
 - `StructSyntaxErr(msg, line, span)`：带有行号的词法/结构错误。
 - `SyntaxErr(msg, span)`：纯偏移的结构错误。
-- `ValidationErr(msg)`：语义或约束检验失败。
+- `ValidationErr(msg)`：语义或约束检验失败（物化层深验错，无位置——门面层回落所属语句起点）。
 - `IriErr(...)`：`IRI` 解析错误。
 
 ---
@@ -163,7 +154,7 @@ let slice = @gen_nquads.SliceParser::new(engine, input[:])
 let (quad_spans, parse_errors) = slice.parse_all()
 ```
 
-一次性返回全部四元组和结构层面的语法错误。`quad_spans` 为 `Array[QuadSpan]`，`parse_errors` 为错误集合。
+一次性返回全部四元组和结构层面的语法错误。`quad_spans` 为 `Array[QuadSpan]`，`parse_errors` 为错误集合。`SliceParser::new` 另收 `rdf12?`（RDF 1.2 转义标量 + 方向性语言标签口径，缺省开）与 `mode?`（验证模式）。
 
 ### 3.2 逐条解析
 
@@ -183,22 +174,18 @@ match slice.parse_next() {
 let slice = @gen_nquads.SliceParser::new(engine, input[:], lenient=true)
 ```
 
-或
+宽松档跳过组装层轻验（§1.4 的两层分工），物化层深验照常把关。
+
+### 3.4 C FFI 词法入口（native 专属）
+
+`nquads_parser_c` 挂在 `engine_c.mbt`（按文件门 `native` 后端），wasm 面无此入口：
 
 ```moonbit
-let (quads, errors) = @gen_nquads.nquads_parser(input, lenient=true)
+let fa = @utf8.encode(text).to_fixedarray()
+let (quad_spans, parse_errors) = @gen_nquads.nquads_parser_c(fa, lenient=true)
 ```
 
-宽松模式下会跳过部分 `IRI` 验证，适合容错导入。
-
-### 3.4 C FFI 词法入口
-
-```moonbit
-let fa = @utf8.encode(input).to_fixedarray()
-let (quads, errors) = @gen_nquads.nquads_parser_c(fa, lenient=true)
-```
-
-词法器与词法事件口径保持同步，与纯 `MoonBit` 版本可做一致性断言。
+返回的是 `QuadSpan`（零拷贝视图），要 `QuadEmit` 再过一遍物化（§3.5）。词法器与词法事件口径保持同步，与纯 `MoonBit` 版本可做一致性断言。
 
 ### 3.5 物化
 
@@ -206,7 +193,7 @@ let (quads, errors) = @gen_nquads.nquads_parser_c(fa, lenient=true)
 let (emits, materialize_errors) = @gen_nquads.materialize_all(quad_spans)
 ```
 
-将 `QuadSpan` 转成 `QuadEmit`，期间可报告语义错误。
+将 `QuadSpan` 转成 `QuadEmit`，期间可报告语义错误（深验通道：转义 / langtag / 数据类型 / 相对 IRI）。
 
 ### 3.6 序列化
 
@@ -214,29 +201,23 @@ let (emits, materialize_errors) = @gen_nquads.materialize_all(quad_spans)
 |---|---|---|
 | `N-Triples` | `Serializer::new(format=Triple)` | 标准三元组输出，默认拒绝图名。 |
 | `N-Quads` | `Serializer::new(format=Quad)` | 输出四元组，含图名场。 |
-| 显式丢弃图名 | `Serializer::new(graph_policy=Drop)` | 导出时静默去掉图名。 |
+| 显式丢弃图名 | `Serializer::new(graph_policy=Drop)` | `Triple` 模式下导出时静默去掉图名。 |
 | 仅图名 | `Serializer::new(only_named_graph=true)` | 只输出带有图名的四元组。 |
+
+`serialize` / `serialize_all` 是 **raise 形**（错误域 `ParseError`），不是 `Result`：
 
 ```moonbit
 let s = @gen_nquads.Serializer::new(format=@gen_nquads.SerializeFormat::Quad)
-match s.serialize_all(emits) {
-  Ok(output) => ...
-  Err(err) => ...
-}
+let output = s.serialize_all(emits) catch { err => ... }
 ```
 
 序列化器以字节保真原则原样拷贝已验证输入，不重新编码。
 
-### 3.7 自定义词法器与钩子
+### 3.7 词法器选择与扩展点
 
-如需定制词法或增量输出，可以直接使用泛型引擎：
-
-```moonbit
-let engine : NQuadsEngine[MyLexer] = @gen_nquads.NQuadsEngine::new(my_lexer)
-let slice = @gen_nquads.SliceParser::new(engine, data[:])
-```
-
-通过提供不同的 `LexerSource` 实现或 `LoopPolicy`、`Actions`，可切换解析策略或追加副作用。
+- 双词法器选择即词法面定制：纯 MoonBit 走 `NQuadsEngine::from_bytes`，C FFI 走 `nquads_parser_c`（§3.4）。
+- 泛型引擎 `NQuadsEngine::new(lexer)` 与词法器抽象 `LexerSource` 是**包内部件**（trait 未开放跨包实现），外部不以此为扩展点。
+- FSM 侧的高级扩展面是 `pub(open)` 的 `NQuadsActions` 与 `NQuadsLoopPolicy`（槽位写入 / 副作用回调 / 循环策略）——属生成契约的深水区，动前先读包内 `spec.md`。
 
 ---
 
@@ -252,15 +233,20 @@ fn main {
     #|<http://example.org/s> <http://example.org/p> <http://example.org/o> .
     #|<http://example.org/s> <http://example.org/p> <http://example.org/o> <http://example.org/g> .
   let data = @utf8.encode(content).to_array()
-  let (quads, errors) = @gen_nquads.nquads_parser(data)
-  println("parsed \{quads.length()} quads, \{errors.length()} errors")
+  let engine = @gen_nquads.NQuadsEngine::from_bytes(data)
+  let slice = @gen_nquads.SliceParser::new(engine, data[:])
+  let (spans, errors) = slice.parse_all()
+  let (emits, mat_errors) = @gen_nquads.materialize_all(spans)
+  println(
+    "parsed \{emits.length()} quads, \{errors.length() + mat_errors.length()} errors",
+  )
 }
 ```
 
 说明：
 
-- `nquads_parser` 接受原始字节，可再用 `lenient=true` 忽略部分校验错误。
-- 解析结果先用 `QuadSpan` 的 `view` 字段保留零拷贝字节视图，必要时再转字符串。
+- 解析结果 `QuadSpan` 的 `subj/pred/obj/graph` 字段保留零拷贝字节视图，必要时再转字符串。
+- 错误两通道（组装层 `parse_all` / 物化层 `materialize_all`）分别对应 §1.4 的两层验证。
 
 ### 4.2 解析
 
@@ -271,7 +257,9 @@ let content =
   #|<http://example.org/s> <http://example.org/p> <http://example.org/o> .
   #|<http://example.org/s> <http://example.org/p> <http://example.org/o> <http://example.org/g> .
 let data = @utf8.encode(content).to_array()
-let (quads, errors) = @gen_nquads.nquads_parser(data)
+let engine = @gen_nquads.NQuadsEngine::from_bytes(data)
+let slice = @gen_nquads.SliceParser::new(engine, data[:])
+let (spans, errors) = slice.parse_all()
 ```
 
 **逐条解析**
@@ -289,17 +277,17 @@ match slice.parse_next() {
 **宽松模式**
 
 ```moonbit
-let (quads, errors) = @gen_nquads.nquads_parser(data, lenient=true)
+let slice = @gen_nquads.SliceParser::new(engine, data[:], lenient=true)
 ```
 
-宽松模式下会跳过部分 `IRI` 和词法验证，适合容错导入。
+宽松档跳过组装层轻验，物化层深验照常把关（§1.4）。
 
 ### 4.3 物化
 
 解析得到 `QuadSpan` 后，可批量物化为 `QuadEmit`：
 
 ```moonbit
-let (emits, materialize_errors) = @gen_nquads.materialize_all(quads)
+let (emits, materialize_errors) = @gen_nquads.materialize_all(spans)
 ```
 
 物化阶段会检查词项子类型、主语合法性、图名类型，并在语义不合法时收集错误。
@@ -310,12 +298,9 @@ let (emits, materialize_errors) = @gen_nquads.materialize_all(quads)
 
 ```moonbit
 let s = @gen_nquads.Serializer::new(
-  format=@gen_nquads.SerializeFormat::Quad
+  format=@gen_nquads.SerializeFormat::Quad,
 )
-match s.serialize_all(emits) {
-  Ok(output) => ...
-  Err(err) => ...
-}
+let output = s.serialize_all(emits) catch { err => ... }
 ```
 
 常见格式选项：
@@ -329,32 +314,26 @@ match s.serialize_all(emits) {
 
 ### 4.5 C FFI 词法
 
-原生场景下可切换为 `C FFI` 词法：
+native 场景下可切换为 `C FFI` 词法（`engine_c.mbt` 按文件门 native；wasm 面无此入口）：
 
 ```moonbit
-let fa = @utf8.encode(input).to_fixedarray()
-let (quads, errors) = @gen_nquads.nquads_parser_c(fa, lenient=true)
+let fa = @utf8.encode(text).to_fixedarray()
+let (spans, errors) = @gen_nquads.nquads_parser_c(fa, lenient=true)
 ```
 
-`Lexerc` 与 `Lexermoon` 词法事件口径对齐，可互相替换。
+`Lexerc` 与 `Lexermoon` 词法事件口径对齐，可互相替换；返回 `QuadSpan`，物化同 §4.3。
 
-### 4.6 自定义词法器与钩子
+### 4.6 词法器选择与扩展点
 
-如需定制词法或增量输出，可直接使用泛型引擎：
-
-```moonbit
-let engine : NQuadsEngine[MyLexer] = @gen_nquads.NQuadsEngine::new(my_lexer)
-let slice = @gen_nquads.SliceParser::new(engine, data[:])
-```
-
-通过提供不同的 `LexerSource`、`LoopPolicy` 或 `Actions`，可切换解析策略或追加副作用。
+同 §3.7——双词法器选择即词法面定制；`LexerSource` 泛型 bound 为包内部件；FSM 高级扩展面是 `NQuadsActions` / `NQuadsLoopPolicy`。
 
 ### 4.7 只输出带图名内容
 
 ```moonbit
 let s = @gen_nquads.Serializer::new(
   format=@gen_nquads.SerializeFormat::Quad,
-  only_named_graph=true)
+  only_named_graph=true,
+)
 ```
 
 ---
@@ -369,7 +348,7 @@ let s = @gen_nquads.Serializer::new(
 
 ## 6. 约定与稳定性说明
 
-- 词法器和状态机对外保持稳定接口：`LexerSource`、`NQuadsEvent`、`NQuadsEffect`。
+- 词法器和状态机对外保持稳定接口：`Lexermoon` / `Lexerc`、`NQuadsEvent`、`NQuadsEffect`（词法器抽象 `LexerSource` 为包内部件）。
 - 物化和序列化层的访问点建议按文档中的公共 API 使用，避免直接依赖生成器与内部 `step()`。
 - `NQuadsEngine`、`SliceParser`、`Hooks` 等数据结构已在测试中验证 `W3C` 与内部回归用例；接口预示为 `pub` 或 `pub(all)` 时才适合对外调用。
 
@@ -378,10 +357,10 @@ let s = @gen_nquads.Serializer::new(
 ## 7. FAQ
 
 1. 解析结果无法直接用字符串比较？  
-   答案是使用 `QuadSpan` 的 `subj/pred/obj/graph` 等 `view` 字段访问原始 `UTF-8` 字节视图。若需字符串，可以用 `@utf8.decode_lossy(...)` 转换。
+   答案是使用 `QuadSpan` 的 `subj/pred/obj/graph` 等 view 字段访问原始 `UTF-8` 字节视图。若需字符串，可以用 `@utf8.decode_lossy(...)` 转换。
 
 2. 如何处理错误行？  
-   `parse_all` 返回 `quads` 与 `parse_errors`，后者保留失败记录的行号与偏移，方便提示或后续修复。
+   `parse_all` 返回 `spans` 与 `parse_errors`，后者保留失败记录的行号与偏移（`to_span()`），方便提示或后续修复；物化层错误另走 `materialize_all` 的第二返回值。
 
 3. 如何切换词法实现？  
-   通过 `@gen_nquads.nquads_parser` 使用纯 `MoonBit` 词法，或 `@gen_nquads.nquads_parser_c` 使用 `C FFI` 词法。行为一致时，可互相替换。
+   纯 `MoonBit` 走 `NQuadsEngine::from_bytes` + `SliceParser`；`C FFI` 走 `nquads_parser_c`（收 `FixedArray[Byte]`、返回 `QuadSpan`）。行为一致时，可互相替换。
