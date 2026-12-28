@@ -50,6 +50,13 @@
 
 - 覆盖率 12307/13659 = **901‰**（900 同笔推高）；house 罐族 +7（壳拆项单元 3 +
   壳后缀 4）+ 门面黑盒 17；`gen_guard` 分叉名单 9 → 8（`ErrOut` 撤回分叉）。
+- **文件命名统一（abc2midi 同形对照，纯内部重命名零 API 漂移）**：物化/序列化层件
+  去方言缀（`materialize_trig`/`materialize_n3`/`materialize_quad` → 各包 `materialize`；
+  `serialize_trig`/`serialize_n3`/`serialize_nquads` → 各包 `serialize`；
+  `serialize_turtle_pretty` → `serialize_pretty`），`gen_shared` 冗余 `common` 缀五件退
+  （`parse`/`lexer`/`materialize`/`types`）；死根 `moon.pkg` 删（`source="src"` 下不入构建图）。
+- **注释缩减（abc2midi 口径）**：手写件战役沿革/日期/役次注出代码（86 件 −582 行）；
+  `///` API doc、判据注、spec 口径引用保留。
 
 ## 0.5.0（2026-12-22）
 
