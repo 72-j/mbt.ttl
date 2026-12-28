@@ -1,4 +1,4 @@
-// B2 Light 档探针（白盒，2026-09-25）：合成语料 + **同进程交替 A/B**（A=Deep、B=Light），
+// B2 Light 档探针（白盒）：合成语料 + **同进程交替 A/B**（A=Deep、B=Light），
 // 只量 `parse_all + materialize_all`（不含建库/进程启动）。判据见 `../gen_nquads/const.md` §X：
 // **带不交叠才下结论**，交叠记"无结论"（禁硬编差距）。
 

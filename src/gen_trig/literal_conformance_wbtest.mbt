@@ -10,7 +10,7 @@
 // (https://github.com/w3c/rdf-tests). Copyright (c) 2026 World Wide Web Consortium.
 // https://www.w3.org/copyright/software-license-2023/
 //
-// ===== datatype 实现评估（2026-09-27 literal 役，随抽取定案）=====
+// ===== datatype 实现评估（随抽取定案）=====
 // ① 裸词合成：integer/decimal/double → is_numeric_span 全词形裁决 + expand_number
 //    可信构造（词形已验免深验）；lexical 保真（bareword_double "1E0" 原样出，
 //    double_lower_case_e "1e0" 原样出——大小写 e 不归一）。

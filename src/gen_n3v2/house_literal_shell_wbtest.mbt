@@ -1,7 +1,7 @@
-// ===== house 字面量壳负罐（拍 2026-12-28）=====
+// ===== house 字面量壳负罐 =====
 // 同 gen_trig/house_literal_shell_wbtest.mbt 头注（缺口面 / 判据 / 内联罐体理由）。
 // n3v2 侧落点：组装层 validate_term（严格档）与物化层 N3Materializer::gate_literal
-// （宽松档）共用 @nquads.check_literal_shell；N3 主语位字面量合法（役10）同受壳校验。
+// （宽松档）共用 @nquads.check_literal_shell；N3 主语位字面量合法，同受壳校验。
 // 罐体全内联：裸换行 / 无尾换行形走语料文件会撞 git EOL 归一，故不入 .rdf-tests。
 
 ///|

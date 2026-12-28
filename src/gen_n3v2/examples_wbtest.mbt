@@ -17,10 +17,10 @@ async test "examples sweep: bucket N3 sample files (pinned)" {
     let data = @fs.read_file("\{dir}/\{file}").binary().to_array()
     let sec = data[:]
     let engine = N3Engine::from_bytes(data)
-    // R-16 升格（2026-09-13）：主判定链 = 严格组装校验
+    // R-16 升格：主判定链 = 严格组装校验
     let slice = N3SliceParser::new(engine, sec)
     let (quads, perrs) = slice.parse_all()
-    // 影子扫描（役25 R-07 双判·题6=A）：严格组装校验重跑，桶口径不变
+    // 影子扫描（R-07 双判）：严格组装校验重跑，桶口径不变
     if perrs.length() == 0 {
       let slice_s = N3SliceParser::new(
         N3Engine::from_bytes(data),
@@ -63,7 +63,7 @@ async test "examples sweep: bucket N3 sample files (pinned)" {
       debug("  M: \{err}")
     }
   }
-  // 役25 桶闭合钉：清单冻结 + 三桶计数基线（首扫 2026-09-11：13 全 A-full）
+  // 桶闭合钉：清单冻结 + 三桶计数基线（13 全 A-full）
   assert_eq(a_full + b_mat + c_parse, files.length())
   assert_eq(a_full, 13)
   assert_eq(b_mat, 0)
@@ -71,7 +71,7 @@ async test "examples sweep: bucket N3 sample files (pinned)" {
   debug(
     "=== examples: A=\{a_full} B=\{b_mat} C=\{c_parse} strict-gap=\{strict_gap} ===",
   )
-  // 影子基线钉（役25 双判·2026-09-11）：13/13 全翻 = cwm 例程内建前缀
+  // 影子基线钉（双判）：13/13 全翻 = cwm 例程内建前缀
   //（log:/list:/string:/time:）不声明即用——同 N3Tests 影子族，待预绑定修口役
   assert_eq(strict_gap, 0) // R-16 修口后清零（2026-09-13）
 }

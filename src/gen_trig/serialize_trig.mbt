@@ -24,16 +24,14 @@ pub(all) enum TrigFormat {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TrigFormat with Eq::{equal, not_equal}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TrigFormat with @moonbitlang/core/debug.Debug::{to_repr}
 
 // 图名策略 `GraphPolicy`（Strict = 图名存在即报错 / Drop = 有损丢弃；仅 format=Turtle 时生效）
 // 单源于 @nquads（types.mbt `pub using` 再导出）——两包各立一份同名同义枚举 = 跨包消费方的
-// 类型分裂，2026-12-28 门面役归一。
+// 类型分裂，门面役归一。
 
 ///|
 pub struct TrigSerializer {

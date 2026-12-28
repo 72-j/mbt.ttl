@@ -64,7 +64,7 @@ fn[L] N3SliceParser::line_before(
 }
 
 ///|
-/// 引擎结构错排空（役23 R-05：error_spans 累积 → 行号化 ParseError 转入
+/// 引擎结构错排空（R-05：error_spans 累积 → 行号化 ParseError 转入
 /// errors 数组后清空——drain 点 = 每次 parse_next 入口 + 终态清尾，多坏
 /// 语句逐条落账不再只报最后一条）
 fn[L] N3SliceParser::drain_engine_errors(self : N3SliceParser[L]) -> Unit {
@@ -205,7 +205,7 @@ fn validate_term(
   }
   if c0 == b'[' || c0 == b'(' || c0 == b'!' || c0 == b'^' {
     // fresh 结构词：`[`/`(` 开括号 token 自身 span 作 fresh 身份（`[]`/集合
-    // 单一 BNode/nil 标记）；`!`/`^` 路径操作符 span = 中间节点身份（役3，
+    // 单一 BNode/nil 标记）；`!`/`^` 路径操作符 span = 中间节点身份（
     // 引擎铸 identities，用户文本不可达此形）。语法闭合由引擎表保证
     //（栈判脏在 EOF 收尾），此处只认形态
     return None
@@ -220,7 +220,7 @@ fn validate_term(
   }
   // 数值/布尔字面量（span 口径，轻量验证）：物化层展开 typed literal，无前缀依赖。
   // 数值族（含前导点/符号/指数）统一交 is_numeric_span 复核（词法同口径）；
-  // 布尔词同源（役29 R-15：识别件独此一份，gen_nquads/numeric.mbt）
+  // 布尔词同源（R-15：识别件独此一份，gen_nquads/numeric.mbt）
   if c0 == b'.' || c0 == b'+' || c0 == b'-' || (c0 >= b'0' && c0 <= b'9') {
     if @nquads.is_numeric_span(data, span.0, span.1) {
       return None
@@ -479,7 +479,7 @@ fn[L] N3SliceParser::tt_shell_terms(
 pub fn[L : N3LexerSource] N3SliceParser::parse_next(
   self : N3SliceParser[L],
 ) -> Result[QuadSpan, ParseError]? {
-  // 役23 R-05：上一轮积累的引擎结构错先转报（错误序 = 语句序，drain 后清）
+  // R-05：上一轮积累的引擎结构错先转报（错误序 = 语句序，drain 后清）
   self.drain_engine_errors()
   match self.engine.next() {
     None => {
@@ -488,7 +488,7 @@ pub fn[L : N3LexerSource] N3SliceParser::parse_next(
       None
     }
     Some(Err(e)) => {
-      // 役23 R-05：业务错上报前先转报其前积累的结构错（跨型错误也保文件序）
+      // R-05：业务错上报前先转报其前积累的结构错（跨型错误也保文件序）
       self.drain_engine_errors()
       Some(Err(e))
     }

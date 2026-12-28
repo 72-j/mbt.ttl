@@ -1,6 +1,6 @@
 ///|
 test "词法口径一致性: Lexermoon ≡ Lexerc（同输入同事件流，C 侧经 token_to_event 同分母）" {
-  // 分歧口径（2026-09-04）：字面量后缀门收紧后，`"text".` 形态 moon 出
+  // 分歧口径：字面量后缀门收紧后，`"text".` 形态 moon 出
   // Literal+Dot、C 版（FFI 冻结）仍吞点——该形态已移出共享电池，生产引擎
   // 只走 Lexermoon（from_bytes），C 版仅存于本对照测试
   for pair in lexer_test_battery() {

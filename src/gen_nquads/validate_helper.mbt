@@ -109,7 +109,7 @@ fn[L] SliceParser::validate(
 ///   2 = 反斜杠（UCHAR 转义慢路径）
 ///   3 = 冒号（scheme 终结符；body 内合法）
 ///   4 = body-only（scheme 非法、body 合法：/ # @ ~ ! $ & ' ( ) * , ; = ? % 等）
-/// 剖析依据（validate_bench_wbtest，2026-09-22）：10k 全 IRI 语料四门净开销 1.6ms，
+/// 剖析依据（validate_bench_wbtest）：10k 全 IRI 语料四门净开销 1.6ms，
 /// scheme 循环 ~5 比较/字节 + body 扫描 ~9 比较/字节 ⇒ 表驱动 1 load + branch。
 let iri_cls : FixedArray[Byte] = {
   let t : FixedArray[Byte] = FixedArray::make(256, 4)

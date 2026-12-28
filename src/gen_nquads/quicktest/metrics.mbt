@@ -160,7 +160,7 @@ fn reachable_witness_paths() -> Array[(String, Array[Command])] {
 ///|
 /// 可达命令名（分母）：由 `reachable_witness_paths()` 派生。
 /// 旧口径是"任意状态有出边"——那会把引擎**到不了**的命令名算进分母（第二个口径来源），
-/// 2026-09-19 按"分母同源"纪律退役。
+/// 按"分母同源"纪律退役。
 fn reachable_command_names() -> Array[String] {
   reachable_witness_paths().map(fn(pair) { pair.0 })
 }

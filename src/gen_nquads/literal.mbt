@@ -10,19 +10,15 @@ pub(all) enum BaseDirection {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend BaseDirection with ToJson::{to_json}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend BaseDirection with Hash::{hash, hash_combine}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend BaseDirection with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend BaseDirection with Eq::{equal, not_equal}
 
 ///|
@@ -37,7 +33,6 @@ pub impl Show for BaseDirection with fn output(
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend BaseDirection with Show::{output, to_string}
 
 ///|
@@ -48,15 +43,12 @@ pub(all) struct NamedNodeRef {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend NamedNodeRef with Hash::{hash, hash_combine}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend NamedNodeRef with Eq::{equal, not_equal}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend NamedNodeRef with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
@@ -65,11 +57,9 @@ pub impl Show for NamedNodeRef with fn output(self, logger) {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend NamedNodeRef with Show::{to_string}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend NamedNodeRef with Show::{output}
 
 ///|
@@ -84,15 +74,12 @@ pub fn NamedNodeRef::new_unchecked(iri : StringView) -> NamedNodeRef {
 pub(all) struct LiteralRef(LiteralRefContent)
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LiteralRef with Hash::{hash, hash_combine}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LiteralRef with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LiteralRef with Eq::{equal, not_equal}
 
 ///|
@@ -110,15 +97,12 @@ pub(all) enum LiteralRefContent {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LiteralRefContent with Hash::{hash, hash_combine}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LiteralRefContent with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LiteralRefContent with Eq::{equal, not_equal}
 
 ///|
@@ -310,11 +294,9 @@ pub impl Show for LiteralRef with fn to_string(self) {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LiteralRef with Show::{to_string}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LiteralRef with Show::{output}
 
 ///|

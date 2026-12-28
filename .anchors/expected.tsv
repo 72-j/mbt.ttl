@@ -16,7 +16,7 @@ src/gen_n3v2/ctx.md	n3.mbt:2105	src/gen_n3v2/n3.mbt	2105	priv trait N3EffectHand
 src/gen_n3v2/ctx.md	n3.mbt:2203	src/gen_n3v2/n3.mbt	2203	impl N3EffectHandler with fn interpret(self, ctx, effect) {
 src/gen_n3v2/ctx.md	n3.mbt:2169	src/gen_n3v2/n3.mbt	2169	priv enum N3EffectOutcome {
 src/gen_n3v2/ctx.md	gen_n3v2/engine.mbt:606	src/gen_n3v2/engine.mbt	606	pub fn[L : N3LexerSource] N3Engine::next(
-src/gen_n3v2/ctx.md	gen_n3v2/engine.mbt:528	src/gen_n3v2/engine.mbt	528	/// 组清·路径账（役28 R-13）：路径三槽一组回收（src/tail/pend）。方向位
+src/gen_n3v2/ctx.md	gen_n3v2/engine.mbt:528	src/gen_n3v2/engine.mbt	528	/// 组清·路径账：路径三槽一组回收（src/tail/pend）。方向位
 src/gen_n3v2/ctx.md	n3.mbt:2177	src/gen_n3v2/n3.mbt	2177	impl N3EffectHandler with fn apply_scope(_self, ctx, scope) 
 src/gen_n3v2/ctx.md	n3.mbt:228	src/gen_n3v2/n3.mbt	228	fn N3Context::reset(self : N3Context, scope : ResetScope) ->
 src/gen_n3v2/ctx.md	n3.mbt:309	src/gen_n3v2/n3.mbt	309	priv trait N3Supervisor {
@@ -36,7 +36,7 @@ src/gen_n3v2/ctx.md	gen_n3v2/parser_slice.mbt:70	src/gen_n3v2/parser_slice.mbt	7
 src/gen_n3v2/ctx.md	gen_n3v2/engine.mbt:377	src/gen_n3v2/engine.mbt	377	impl[L : N3LexerSource] N3Supervisor for N3Engine[L] with fn
 src/gen_n3v2/ctx.md	materialize_n3.mbt:562	src/gen_n3v2/materialize_n3.mbt	562	pub fn N3Materializer::materialize_quad(
 src/gen_n3v2/ctx.md	gen_n3v2/actions.mbt:137	src/gen_n3v2/actions.mbt	137	impl N3Actions for N3ActionsImpl with fn pop_bnode_prop(
-src/gen_n3v2/ctx.md	gen_n3v2/rdf_suite_wbtest.mbt:117	src/gen_n3v2/rdf_suite_wbtest.mbt	117	// R-16 升格（2026-09-13）：主判定链改走**严格**组装校验（影子缺口已清零）
+src/gen_n3v2/ctx.md	gen_n3v2/rdf_suite_wbtest.mbt:117	src/gen_n3v2/rdf_suite_wbtest.mbt	117	// R-16 升格：主判定链改走**严格**组装校验（影子缺口已清零）
 src/gen_n3v2/ctx.md	n3tests_suite_wbtest.mbt:50	src/gen_n3v2/n3tests_suite_wbtest.mbt	50	debug("UNKNOWN-KIND \{path} kind=\{kind}")
 src/gen_n3v2/ctx.md	materialize_n3.mbt:30	src/gen_n3v2/materialize_n3.mbt	30	prefixes : Array[(Span, Span)] // (name, iri) 声明账本（与 ctx.pre
 src/gen_n3v2/ctx.md	gen_nquads/rdf_suite_wbtest.mbt:101	src/gen_nquads/rdf_suite_wbtest.mbt	101	let content_start = e + 1
@@ -50,7 +50,7 @@ src/gen_n3v2/ctx.md	:327	src/gen_n3v2/n3.mbt	327	priv trait N3Actions {
 src/gen_n3v2/ctx.md	:2105	src/gen_n3v2/n3.mbt	2105	priv trait N3EffectHandler {
 src/gen_n3v2/ctx.md	n3.mbt:2128	src/gen_n3v2/n3.mbt	2128	fn interpret(Self, ctx : N3Context, effect : N3Effect) -> N3
 src/gen_n3v2/ctx.md	n3.mbt:148	src/gen_n3v2/n3.mbt	148	///|
-src/gen_n3v2/ctx.md	gen_n3v2/engine.mbt:528	src/gen_n3v2/engine.mbt	528	/// 组清·路径账（役28 R-13）：路径三槽一组回收（src/tail/pend）。方向位
+src/gen_n3v2/ctx.md	gen_n3v2/engine.mbt:528	src/gen_n3v2/engine.mbt	528	/// 组清·路径账：路径三槽一组回收（src/tail/pend）。方向位
 src/gen_n3v2/ctx.md	gen_n3v2/engine.mbt:606	src/gen_n3v2/engine.mbt	606	pub fn[L : N3LexerSource] N3Engine::next(
 src/gen_n3v2/ctx.md	:347	src/gen_n3v2/engine.mbt	347	fn N3Context::under_formula(self : N3Context) -> Bool {
 src/gen_n3v2/ctx.md	:399	src/gen_n3v2/engine.mbt	399	fn N3Context::recover_cleanup_half(self : N3Context) -> Unit
@@ -76,16 +76,14 @@ src/gen_n3v2/ctx.md	gen_n3v2/parser_slice.mbt:317	src/gen_n3v2/parser_slice.mbt	
 src/gen_n3v2/ctx.md	:128	src/gen_n3v2/parser_slice.mbt	128	}
 src/gen_n3v2/ctx.md	:250	src/gen_n3v2/parser_slice.mbt	250	///   本地部：首字符不许 '.'/'-'（PN_LOCAL 首字符集）
 src/gen_n3v2/ctx.md	:78	src/gen_n3v2/parser_slice.mbt	78	///|
-src/gen_n3v2/ctx.md	:67	src/gen_n3v2/parser_slice.mbt	67	/// 引擎结构错排空（役23 R-05：error_spans 累积 → 行号化 ParseError 转入
+src/gen_n3v2/ctx.md	:67	src/gen_n3v2/parser_slice.mbt	67	/// 引擎结构错排空（R-05：error_spans 累积 → 行号化 ParseError 转入
 src/gen_n3v2/ctx.md	materialize_n3.mbt:562	src/gen_n3v2/materialize_n3.mbt	562	pub fn N3Materializer::materialize_quad(
 src/gen_n3v2/ctx.md	:1007	src/gen_n3v2/materialize_n3.mbt	1007	for r in quad.reifiers {
 src/gen_n3v2/ctx.md	:1079	src/gen_n3v2/materialize_n3.mbt	1079	}
-src/gen_n3v2/ctx.md	gen_n3v2/rdf_suite_wbtest.mbt:117	src/gen_n3v2/rdf_suite_wbtest.mbt	117	// R-16 升格（2026-09-13）：主判定链改走**严格**组装校验（影子缺口已清零）
+src/gen_n3v2/ctx.md	gen_n3v2/rdf_suite_wbtest.mbt:117	src/gen_n3v2/rdf_suite_wbtest.mbt	117	// R-16 升格：主判定链改走**严格**组装校验（影子缺口已清零）
 src/gen_n3v2/ctx.md	n3tests_suite_wbtest.mbt:50	src/gen_n3v2/n3tests_suite_wbtest.mbt	50	debug("UNKNOWN-KIND \{path} kind=\{kind}")
 src/gen_n3v2/ctx.md	examples_wbtest.mbt:9	src/gen_n3v2/examples_wbtest.mbt	9	async test "examples sweep: bucket N3 sample files (pinned)"
 src/gen_n3v2/quicktest/anchors.mbt	n3.mbt:201	src/gen_n3v2/n3.mbt	201	slot_stack: [],
-src/gen_n3v2/quicktest/metrics.mbt	gen_n3v2/actions.mbt:439	src/gen_n3v2/actions.mbt	439	ctx.path_fwd = true
-src/gen_n3v2/quicktest/metrics.mbt	:462	src/gen_n3v2/actions.mbt	462	ctx.path_fwd = false
 src/gen_n3v2/spec.md	n3.mbt:301	src/gen_n3v2/n3.mbt	301	reifiers,
 src/gen_n3v2/spec.md	n3.mbt:2045	src/gen_n3v2/n3.mbt	2045	(N3AnnotExpectEnd, N3Semicolon) => {
 src/gen_n3v2/spec.md	n3.mbt:282	src/gen_n3v2/n3.mbt	282	/// 发射槽位快照：ctx → 发射边界载荷（loop 模板发射点调用，字段映射随 ctx 生成）
@@ -109,7 +107,7 @@ src/gen_n3v2/spec.md	gen_n3v2/engine.mbt:84	src/gen_n3v2/engine.mbt	84	fn[L : N3
 src/gen_n3v2/spec.md	gen_n3v2/rdf_suite_wbtest.mbt:116	src/gen_n3v2/rdf_suite_wbtest.mbt	116	let engine = N3Engine::from_bytes(data)
 src/gen_n3v2/spec.md	n3tests_suite_wbtest.mbt:50	src/gen_n3v2/n3tests_suite_wbtest.mbt	50	debug("UNKNOWN-KIND \{path} kind=\{kind}")
 src/gen_n3v2/spec.md	examples_wbtest.mbt:9	src/gen_n3v2/examples_wbtest.mbt	9	async test "examples sweep: bucket N3 sample files (pinned)"
-src/gen_n3v2/spec.md	gen_n3v2/types.mbt:50	src/gen_n3v2/types.mbt	50	/// 谓词来源标记（管线同源快照槽，随 quad 带出）。
+src/gen_n3v2/spec.md	gen_n3v2/types.mbt:50	src/gen_n3v2/types.mbt	50	/// N3 按 ADR-003a：集合语法 ( ... ) 展开为单一 BNode，无合成链——恒 Normal；
 src/gen_n3v2/spec.md	gen_n3v2/actions.mbt:14	src/gen_n3v2/actions.mbt	14	struct N3ActionsImpl {}
 src/gen_n3v2/spec.md	n3.mbt:140	src/gen_n3v2/n3.mbt	140	Reset(ResetScope)
 src/gen_n3v2/spec.md	:440	src/gen_n3v2/n3.mbt	440	(N3ExpectSubject, N3Iri(payload)) => {
@@ -124,20 +122,19 @@ src/gen_nquads/adr.md	canonical_serialize.mbt:206	src/gen_nquads/canonical_seria
 src/gen_nquads/adr.md	materialize_trig.mbt:1063	src/gen_trig/materialize_trig.mbt	1063	if !reifier_ok {
 src/gen_nquads/adr.md	materialize_trig.mbt:498	src/gen_trig/materialize_trig.mbt	498	///   · 括号壳 `<<( s p o )>>` 词项 → 剥壳展开重编（词项本尊；`~` 拒——官方
 src/gen_nquads/const.md	src/gen_nquads/quicktest/runner.mbt:137	src/gen_nquads/quicktest/runner.mbt	137	///   分母 = `reachable_witness_paths()` 派生（起点初始态、边 = `valid`，
-src/gen_nquads/const.md	src/gen_n3v2/quicktest/metrics.mbt:417	src/gen_n3v2/quicktest/metrics.mbt	417	///   分母 = `reachable_witness_paths()` 派生（起点初始态、边 = `valid`，
+src/gen_nquads/const.md	src/gen_n3v2/quicktest/metrics.mbt:417	src/gen_n3v2/quicktest/metrics.mbt	417	}
 src/gen_nquads/ctx.md	nquads.mbt:152	src/gen_nquads/nquads.mbt	152	/// Actions trait：actions 提供逻辑，Self 携带运行时数据
 src/gen_nquads/ctx.md	:251	src/gen_nquads/nquads.mbt	251	/// handle_* 模板方法默认 Ok(())；dispatch 默认解构意图并分发
 src/gen_nquads/ctx.md	:135	src/gen_nquads/nquads.mbt	135	/// 循环骨架是固定模板（engine：入口/终止 → step 步进 → Effect 分发 → 错误降级），
-src/gen_nquads/ctx.md	gen_nquads/engine.mbt:302	src/gen_nquads/engine.mbt	302	synth_dot = false // 恢复消费整行，待发 Dot 一并作废
-src/gen_nquads/ctx.md	:320	src/gen_nquads/engine.mbt	320	rdf12~ : Bool = true,
-src/gen_nquads/ctx.md	:140	src/gen_nquads/engine.mbt	140	pub fn NQuadsEngine::from_bytes(data : Array[Byte]) -> NQuad
+src/gen_nquads/ctx.md	gen_nquads/engine.mbt:302	src/gen_nquads/engine.mbt	302	let span = span_of_event(event)
+src/gen_nquads/ctx.md	:320	src/gen_nquads/engine.mbt	320	) -> (Array[QuadSpan], Array[ParseError]) {
+src/gen_nquads/ctx.md	:140	src/gen_nquads/engine.mbt	140	NQuadsEngine::new(Lexermoon::new(data[:]))
 src/gen_nquads/ctx.md	gen_nquads/parser_slice.mbt:8	src/gen_nquads/parser_slice.mbt	8	rdf12 : Bool // 语法版本：true=RDF 1.2（langdir 等），false=1.1 严格契约
 src/gen_nquads/ctx.md	validate_helper.mbt:516	src/gen_nquads/validate_helper.mbt	516	is_alpha(lit[i + 1 + m]) ||
 src/gen_nquads/ctx.md	:653	src/gen_nquads/validate_helper.mbt	653	///   （\u 后 4 位 / \U 后 8 位十六进制）+ @lang 首字符为字母
 src/gen_nquads/ctx.md	lexer_mbt.mbt:244	src/gen_nquads/lexer_mbt.mbt	244	return
 src/gen_nquads/ctx.md	lexer_mbt.mbt:176	src/gen_nquads/lexer_mbt.mbt	176	return (
 src/gen_nquads/ctx.md	lexerc.mbt:124	src/gen_nquads/lexerc.mbt	124	pub fn Lexerc::next(self : Lexerc) -> Token? {
-src/gen_nquads/error.mbt	gen_trig/types.mbt:127	src/gen_trig/types.mbt	127	///   open_span  = 开括号 token 自身 span——fresh bnode 身份（offset 
 src/gen_nquads/spec.md	nquads.mbt:13	src/gen_nquads/nquads.mbt	13	NQuadsPrefName(Span)
 src/gen_nquads/todo.md	validate_helper.mbt:653	src/gen_nquads/validate_helper.mbt	653	///   （\u 后 4 位 / \U 后 8 位十六进制）+ @lang 首字符为字母
 src/gen_trig/adr.md	materialize_trig.mbt:351	src/gen_trig/materialize_trig.mbt	351	let view = slice_span(self.data, sp)
@@ -145,7 +142,7 @@ src/gen_trig/adr.md	trig.mbt:223	src/gen_trig/trig.mbt	223	///|
 src/gen_trig/adr.md	gen_trig/engine.mbt:227	src/gen_trig/engine.mbt	227	///|
 src/gen_trig/adr.md	gen_trig/actions.mbt:9	src/gen_trig/actions.mbt	9	priv struct TrigActionsImpl {}
 src/gen_trig/adr.md	gen_trig/engine.mbt:416	src/gen_trig/engine.mbt	416	}
-src/gen_trig/adr.md	:599	src/gen_trig/engine.mbt	599	// 壳键守卫（役8 教训）：只改 pending 副本，**不动 ctx 旗**——bnp/集合内层
+src/gen_trig/adr.md	:599	src/gen_trig/engine.mbt	599	// 壳键守卫：只改 pending 副本，**不动 ctx 旗**——bnp/集合内层
 src/gen_trig/architecture.md	trig.mbt:4	src/gen_trig/trig.mbt	4	// Generated at: 1788654011855
 src/gen_trig/architecture.md	trig.mbt:240	src/gen_trig/trig.mbt	240	let reifiers = self.reifiers
 src/gen_trig/architecture.md	trig.mbt:1201	src/gen_trig/trig.mbt	1201	(TrigExpectKeywordsList, TrigKeywordA(payload)) => {
@@ -163,8 +160,8 @@ src/gen_trig/ctx.md	:1424	src/gen_trig/trig.mbt	1424	match effect {
 src/gen_trig/ctx.md	trig.mbt:1201	src/gen_trig/trig.mbt	1201	(TrigExpectKeywordsList, TrigKeywordA(payload)) => {
 src/gen_trig/ctx.md	gen_trig/engine.mbt:240	src/gen_trig/engine.mbt	240	///|
 src/gen_trig/ctx.md	gen_trig/actions.mbt:9	src/gen_trig/actions.mbt	9	priv struct TrigActionsImpl {}
-src/gen_trig/ctx.md	gen_trig/engine.mbt:527	src/gen_trig/engine.mbt	527	// 役35 **35-B1**（R-T13/C-T13，甲案门控）：`@keywords` 的**受理**是 **N3
-src/gen_trig/ctx.md	:599	src/gen_trig/engine.mbt	599	// 壳键守卫（役8 教训）：只改 pending 副本，**不动 ctx 旗**——bnp/集合内层
+src/gen_trig/ctx.md	gen_trig/engine.mbt:527	src/gen_trig/engine.mbt	527	// `@keywords` 的**受理**是 **N3 档专有**（甲案门控）。
+src/gen_trig/ctx.md	:599	src/gen_trig/engine.mbt	599	// 壳键守卫：只改 pending 副本，**不动 ctx 旗**——bnp/集合内层
 src/gen_trig/ctx.md	trig.mbt:1138	src/gen_trig/trig.mbt	1138	actions.list_next(ctx, payload)
 src/gen_trig/ctx.md	:1172	src/gen_trig/trig.mbt	1172	}
 src/gen_trig/ctx.md	:1166	src/gen_trig/trig.mbt	1166	ctx.state = TrigListAfterElem
@@ -209,7 +206,7 @@ src/gen_trig/spec.md	gen_trig/rdf_suite_wbtest.mbt:131	src/gen_trig/rdf_suite_wb
 src/gen_trig/todo.md	materialize_trig.mbt:351	src/gen_trig/materialize_trig.mbt	351	let view = slice_span(self.data, sp)
 src/gen_trig/todo.md	trig.mbt:4	src/gen_trig/trig.mbt	4	// Generated at: 1788654011855
 src/gen_trig/todo.md	gen_trig/engine.mbt:416	src/gen_trig/engine.mbt	416	}
-src/gen_trig/todo.md	:599	src/gen_trig/engine.mbt	599	// 壳键守卫（役8 教训）：只改 pending 副本，**不动 ctx 旗**——bnp/集合内层
+src/gen_trig/todo.md	:599	src/gen_trig/engine.mbt	599	// 壳键守卫：只改 pending 副本，**不动 ctx 旗**——bnp/集合内层
 src/gen_trig/todo.md	trig.mbt:1138	src/gen_trig/trig.mbt	1138	actions.list_next(ctx, payload)
 src/gen_trig/todo.md	gen_trig/engine.mbt:376	src/gen_trig/engine.mbt	376	fn[L : TrigLexerSource] TrigEngine::consume_to_recover_point
 src/gen_trig/todo.md	trig.mbt:223	src/gen_trig/trig.mbt	223	///|

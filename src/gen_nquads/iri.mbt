@@ -13,15 +13,12 @@ pub(all) struct Iri {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend Iri with Default::{default}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend Iri with Eq::{equal, not_equal}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend Iri with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
@@ -50,10 +47,9 @@ struct IriSpan {
 }
 
 ///|
-// 2026-11-06 [0027] 波收编役：derive(Default) × 元组别名字段（Span=(Int32,Int32)）
-// 触 moonc 65efd5b93 ICE（native 链接 Machine_error "unbound scalar" /
-// wasm Key_not_found Tuple2::Default::default）——手写 impl 绕开。
-// 真解 = moonc 修复后换回 derive(Default)（探针 h 验，AGENTS 坑账在册）。
+// 工具链坑：derive(Default) × 元组别名字段（Span=(Int32,Int32)）触 moonc ICE
+// （native Machine_error "unbound scalar" / wasm Key_not_found Tuple2::Default::default）
+// ——手写 impl 绕开；moonc 修复后可换回 derive(Default)。
 pub impl Default for IriSpan with fn default() {
   {
     scheme: (0, 0),
@@ -67,11 +63,9 @@ pub impl Default for IriSpan with fn default() {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend IriSpan with Default::{default}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend IriSpan with Eq::{equal, not_equal}
 
 // ============================================================
@@ -514,7 +508,7 @@ fn parse_iri(data : BytesView, start : Int32) -> IriSpan {
   span.parse_fragment(data)
 
   if span.query is None && span.fragment is None && span.pos < len {
-    // 兜底**精确化**（2026-09-27）：剩余里若含 '#' / '?' 就按**最左者**切，只有都没有才整体并 path。
+    // 兜底精确化：剩余里若含 '#' / '?' 就按**最左者**切，只有都没有才整体并 path。
     // （原实现"剩余全并 path"会在任何扫描提前停下时吞掉 '#'/'?'——非 ASCII 路径曾因此吞 fragment。）
     let mut hash = -1
     let mut qm = -1

@@ -1,13 +1,13 @@
 // ===== 装配层补充（Assembly）：N3 主循环引擎（薄机械层，trig engine.mbt 同模板） =====
 // 职责切分（与 trig/nquads engine.mbt 同宪法）：
 //   - 本文件只做状态机机械：取事件（synth 回灌 / EOF 判脏收尾）→ step →
-//     效果交 interpret 解释上抛（役22 接活·题1=A：解释器 = n3.mbt 套装
+//     效果交 interpret 解释上抛（解释器 = n3.mbt 套装
 //     默认体，本文件只兑现 loop 控制流 KeepGoing/YieldQuad/Stop）、错误恢复。
 //   - 切片组装/验证/物化全部上移 SliceParser；层间只传 span 快照（N3PendingQuad）。
 //   - 与 trig 模板的差异点（均有据可查）：
 //     1) 无图块/注解/VERSION 族：recover 只停 Dot（N3 无 Rbrace 前界语义，
 //        Rbrace 无表行）；无 directive_ok（无版本字面量状态）。
-//     2) **扩 Comma/Semicolon 合成**（2026-09-05 定案）：Lexermoon 吞边界口径
+//     2) **扩 Comma/Semicolon 合成**：Lexermoon 吞边界口径
 //        下 langtag/数值零空格后随 `,`/`.`/`;` 字节入 span 且标点事件丢失
 //        （词法自测 747 行钉死；trig 只 trim dot，N3 objectList/predicateObjectList
 //        必踩）——trim_trailing_punct 三瓣裁决 + synth 事件回灌转移表。
@@ -42,19 +42,19 @@ fn span_of_event(event : N3Event) -> Span {
     N3Anon(span) => span
     N3Lparen(span) => span
     N3Lbrace(span) => span
-    N3Bang(span) => span // 路径操作符 span = 中间节点 fresh 身份（役3）
+    N3Bang(span) => span // 路径操作符 span = 中间节点 fresh 身份
     N3Caret(span) => span
-    N3Implies(span) => span // 规则操作符 span = 规则谓词身份（役4）
+    N3Implies(span) => span // 规则操作符 span = 规则谓词身份
     N3ImpliedBy(span) => span
-    N3Equals(span) => span // 役7：= token span 占谓词槽（pk=SameAs 身份）
+    N3Equals(span) => span // = token span 占谓词槽（pk=SameAs 身份）
     N3Is
-    // 役6 倒装引导符（bare，错误兜底位置由词法位置回填）；Has 役11 同款 bare
+    // 倒装引导符（bare，错误兜底位置由词法位置回填）；Has 同款 bare
     | N3Of
     | N3Has
     | N3Id
-    // 役16 B 桶：id 引导符（bare）
+    // id 引导符（bare）
     | N3Invert
-    // 役16 A 桶：`<-` 倒装引导符（bare）
+    // `<-` 倒装引导符（bare）
     | N3At
     | N3PrefixKw
     | N3BaseKw
@@ -131,7 +131,7 @@ fn[L : N3LexerSource] is_version_lit_form(
 }
 
 ///|
-/// 役5 台账命中：候选词与台账某条目字节全等（@keywords listed 词判定）。
+/// 台账命中：候选词与台账某条目字节全等（@keywords listed 词判定）。
 /// 纯机械比对——词性决策仍在表行（KeywordX 行 / 兜底 UnexpectedEvent 同径）。
 fn[L : N3LexerSource] N3Engine::kw_ledger_hits(
   self : N3Engine[L],
@@ -164,7 +164,7 @@ fn[L : N3LexerSource] N3Engine::kw_ledger_hits(
 }
 
 ///|
-/// 役20 负例收口：`this` 为套件 deprecated 关键词（manifest "'this' keyword
+/// 负例收口：`this` 为套件 deprecated 关键词（manifest "'this' keyword
 /// is deprecated - negative test"）——@keywords 台账命中也拒绝晋升，永远保
 /// Unknown（无表行 → UnexpectedEvent，错误落使用点）。正例 ref 文件全用
 /// @forAll，裸 `this` 零出现，零涟漪。
@@ -188,7 +188,7 @@ fn[L : N3LexerSource] is_deprecated_this(lexer : L, span : Span) -> Bool {
 /// 吞边界口径的引擎层修正：七类带 payload 术语事件做尾标点三瓣裁决，
 /// 其余事件原样直通（结构 token 词法干净，无吞并口径）。
 /// 返回 (修正后事件, 待合成事件?)——待合成事件由 loop 在本事件处理完后喂表。
-/// （补偿点台账⑥：全单见 lexer_adapter.mbt 头注，役29 R-04。）
+/// （补偿点台账⑥：全单见 lexer_adapter.mbt 头注。）
 fn[L : N3LexerSource] N3Engine::normalize_term_span(
   self : N3Engine[L],
   event : N3Event,
@@ -224,7 +224,7 @@ fn[L : N3LexerSource] N3Engine::normalize_term_span(
     }
     N3KeywordA(span) => {
       let (s2, synth) = trim_trailing_punct(self.lexer, span)
-      // 役5：a 失效——@keywords 声明后未列出 → 裸名降 PrefName（物化层按
+      // a 失效——@keywords 声明后未列出 → 裸名降 PrefName（物化层按
       // DefaultPrefixIRI 展开）。声明列表区内不重裁定（收词原样入账）
       if !(self.ctx.state is N3State::N3ExpectKeywordsList) &&
         self.ctx.kw_directive_seen &&
@@ -240,10 +240,10 @@ fn[L : N3LexerSource] N3Engine::normalize_term_span(
     }
     N3Unknown(span) => {
       let (s2, synth) = trim_trailing_punct(self.lexer, span)
-      // 役5：listed 裸词再分类——台账命中即 KeywordX（词性 = 词，决策仍在表
+      // listed 裸词再分类——台账命中即 KeywordX（词性 = 词，决策仍在表
       // 行；未列入台账保 Unknown 兜底，bad-*-05 口径不变）
       self.ctx.kw_a_live = false
-      // 役20：`this` 已 deprecated（manifest 判负口径），台账命中也不晋升
+      // `this` 已 deprecated（manifest 判负口径），台账命中也不晋升
       if self.kw_ledger_hits(s2) && !is_deprecated_this(self.lexer, s2) {
         (N3KeywordX(s2), synth)
       } else {
@@ -331,7 +331,7 @@ fn ctx_span(ctx : N3Context) -> Span {
 }
 
 ///|
-/// 记录错误位置（役23 R-05 累积化：结构错逐条 push，错误序 = 产生序 = 语句序；
+/// 记录错误位置（结构错逐条 push，错误序 = 产生序 = 语句序；
 /// 行号不在此统计：engine 不持有 data，由 SliceParser 计）
 fn[L] N3Engine::record_error(self : N3Engine[L], span : Span) -> Unit {
   self.error_spans.push(span)
@@ -340,7 +340,7 @@ fn[L] N3Engine::record_error(self : N3Engine[L], span : Span) -> Unit {
 ///|
 
 ///|
-/// ADR-002 引擎不变量（役22 下沉 ctx 级）：slot_stack 存在 Formula 帧 =
+/// ADR-002 引擎不变量：slot_stack 存在 Formula 帧 =
 /// 处在公式内容区。罩内 EmitQuad 意图降级为纯收拾（interpret 的压制位）——
 /// 公式状态自身零 EmitQuad 行（决策在表），此为共享区域行（Bnp/集合收口
 /// Sequence、Comma/Semicolon 穿罩复用）的单点压制位。
@@ -383,7 +383,7 @@ impl[L : N3LexerSource] N3Supervisor for N3Engine[L] with fn recover(
 }
 
 ///|
-/// 恢复清理半边（役23 R-05：BusinessFailed 臂同走——业务错经 return 通道
+/// 恢复清理半边（BusinessFailed 臂同走——业务错经 return 通道
 /// 报出，不入 error_spans；复位后 parse_all 可继续解析后续语句，引擎不再
 /// 带病停机）。UnexpectedEvent 与 BusinessFailed 的恢复语义自此同径。
 fn[L : N3LexerSource] N3Engine::recover_cleanup(self : N3Engine[L]) -> Unit {
@@ -392,7 +392,7 @@ fn[L : N3LexerSource] N3Engine::recover_cleanup(self : N3Engine[L]) -> Unit {
 }
 
 ///|
-/// **恢复清理半边（唯一实现）**：R-19 役 2b 抽件——driver（`recover_cleanup`）与
+/// **恢复清理半边（唯一实现）**：driver（`recover_cleanup`）与
 /// 探针面（`N3Probe::step_all` 恢复窗）共用，防两处各写一份恢复语义。
 /// 字段面 = `slot_stack`（模型侧映射 `frames`）/ `pred_kind`（模型无位）/
 /// `is_src`（模型有位）/ 注解四件套（模型无位）；**不调 `clear_path`**（路径账不随错回收）。
@@ -406,7 +406,7 @@ fn N3Context::recover_cleanup_half(self : N3Context) -> Unit {
 ///|
 /// **恢复消费单步（唯一实现）**：吃一个事件，返 `true` = 恢复道就此结束
 /// （`Dot` ⇒ `ExpectSubject` + `reset(All)`；`EOF`/枯竭 ⇒ `ExpectSubject` + `reset(SPO)`），
-/// 返 `false` = 该事件被吞、继续等下一个（**不经转移表**）。R-19 役 2b 抽件：
+/// 返 `false` = 该事件被吞、继续等下一个（**不经转移表**）。
 /// lexer 主循环与探针面共用**同一判据**（D2「同扩」的接缝；非两处各写一份）。
 fn N3Context::recover_consume(self : N3Context, event : N3Event) -> Bool {
   match event {
@@ -501,7 +501,7 @@ extend N3Engine with N3Supervisor::{
 }
 
 ///|
-/// is/of 倒装清账半边（役6；役22 下沉 ctx 级）：非 Object 粒度且槽深与登记
+/// is/of 倒装清账半边：非 Object 粒度且槽深与登记
 /// 时齐平 = 语句级推进（分号续谓词 / Dot 收口 / 罩内同层收拾）——交换键归零；
 /// 嵌套内层发射（槽深更深）不动外层账，倒装宾位的嵌套结构出账后外层照常互换。
 fn N3Context::settle_inversion(self : N3Context, scope : ResetScope) -> Unit {
@@ -525,7 +525,7 @@ fn N3Context::clear_annotation(self : N3Context) -> Unit {
 }
 
 ///|
-/// 组清·路径账（役28 R-13）：路径三槽一组回收（src/tail/pend）。方向位
+/// 组清·路径账：路径三槽一组回收（src/tail/pend）。方向位
 /// path_fwd 不入组——单点翻转语义（方向判定用），非路径残留。消费点：
 /// 集合链收口 / 多跳路径落位的发射点（EmitQuad/Sequence 前）。
 fn N3Context::clear_path(self : N3Context) -> Unit {
@@ -535,11 +535,11 @@ fn N3Context::clear_path(self : N3Context) -> Unit {
 }
 
 ///|
-/// 注解壳账收口半边（役8 旧律）已退役：U5 官方律收口兑现 = AnnotPop 效果
+/// 注解壳账收口半边已退役：U5 官方律收口兑现 = AnnotPop 效果
 /// → annot_pop_frame（actions.mbt），发射快照不含清理副作用。
 
 ///|
-/// 发射出账机械（役6 收口；役22 下沉 ctx 级 take_pending，interpret 与引擎
+/// 发射出账机械（take_pending 下沉 ctx 级，interpret 与引擎
 /// 共用同一入口）：快照打包槽位 span；U5 壳键守卫（copy 形）+ 倒装交换；
 /// 随后按 scope 粒度重置。
 fn N3Context::take_pending(
@@ -548,7 +548,7 @@ fn N3Context::take_pending(
 ) -> N3PendingQuad {
   let pending = self.snapshot()
   // U5 壳键守卫（copy 形，trig 同律）：壳旗在场且挂起主语非锚主语（嵌套
-  // bnp/集合内层 fresh 主语，役6 同款错键）→ 只清 pending 旗，ctx 镜面不动
+  // bnp/集合内层 fresh 主语，同款错键）→ 只清 pending 旗，ctx 镜面不动
   //（annotation-02 块内 bnp 后体行全裸）
   let pending = if pending.subj_shell && pending.subj != self.annot_s {
     { ..pending, subj_shell: false, }
@@ -566,7 +566,7 @@ fn N3Context::take_pending(
 }
 
 ///|
-/// 役22 接活：引擎 handler 覆盖——PopBnp 意图兑现机械在 action（弹栈恢复，
+/// 引擎 handler 覆盖——PopBnp 意图兑现机械在 action（弹栈恢复，
 /// 帧携带返回状态），经 on_* 注入位进 interpret；其余成员全用套装默认
 ///（handle_* 无操作观测、apply_scope 归位 ctx、interpret 唯一解释器）
 impl[L] N3EffectHandler for N3Engine[L] with fn on_pop_bnp(
@@ -600,13 +600,13 @@ impl[L] N3EffectHandler for N3Engine[L] with fn on_annot_pop(
 }
 
 ///|
-/// 主循环（役22 接活·题1=A 全控 = 纯控制流）：取事件（synth 回灌 / EOF 判脏
+/// 主循环（纯控制流）：取事件（synth 回灌 / EOF 判脏
 /// 收尾）→ step 步进 → interpret 解释上抛 → 错误降级。效果语义全数移驻
 /// interpret（n3.mbt 套装默认体），此处零领域逻辑。
 pub fn[L : N3LexerSource] N3Engine::next(
   self : N3Engine[L],
 ) -> Result[N3PendingQuad, ParseError]? {
-  // 发射队列优先排空：Sequence 多发（役18 path_obj_close 三发）时 interpret
+  // 发射队列优先排空：Sequence 多发（path_obj_close 三发）时 interpret
   // 入队队首即返，余者逐次 next() 顶部续取（emit_queue 下沉 ctx）
   if self.ctx.emit_queue.length() > 0 {
     return Some(Ok(self.ctx.emit_queue.remove(0)))
@@ -629,7 +629,7 @@ pub fn[L : N3LexerSource] N3Engine::next(
     }
     match step(self.ctx, event, self.actions) {
       Ok(effect) =>
-        // 役22：解释在 interpret（套装默认体），此处只兑现 loop 控制流
+        // 解释在 interpret（套装默认体），此处只兑现 loop 控制流
         match N3EffectHandler::interpret(self, self.ctx, effect) {
           KeepGoing => continue
           YieldQuad(quad) => return Some(Ok(quad))
@@ -644,7 +644,7 @@ pub fn[L : N3LexerSource] N3Engine::next(
         continue
       }
       Err(N3ActionError::BusinessFailed(message)) => {
-        // 役23 R-05：业务错经 return 通道报出后，恢复清理（同 UnexpectedEvent
+        // 业务错经 return 通道报出后，恢复清理（同 UnexpectedEvent
         // 的 skip-to-Dot 复位径）——parse_all 继续解析后续语句，引擎不再
         // 带病停机；错误本身不入 error_spans（不与 return 通道重复）
         let err = self.on_business_failed(message)

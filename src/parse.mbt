@@ -30,7 +30,6 @@ pub impl Show for MoonttlError with fn output(
 }
 
 ///|
-// W18（工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend MoonttlError with Show::{output, to_string}
 
 ///|

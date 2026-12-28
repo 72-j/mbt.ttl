@@ -1,4 +1,4 @@
-// ===== house 字面量壳负罐（拍 2026-12-28）=====
+// ===== house 字面量壳负罐 =====
 // 同 gen_trig/house_literal_shell_wbtest.mbt 头注（缺口面 / 内联罐体理由）。
 // nquads 侧落点：组装后验证 SliceParser::validate → validate_literal →
 // scan_string_body（短串禁裸换行在原语内；未闭合原本即在此层揭、带绝对 span）。

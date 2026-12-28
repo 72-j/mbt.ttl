@@ -68,9 +68,9 @@ test "骨架: 'a' 缩写走谓词位" {
 }
 
 ///|
-/// **役35 @keywords 钉族（R-T13/C-T13）**：`@keywords` = **N3 档专有**（甲案），
+/// **@keywords 钉族（R-T13/C-T13）**：`@keywords` = **N3 档专有**（甲案），
 /// `a` 失效边界 = **仅 N3 档 ∧ `@keywords` 已受理后**（未声明/其余档恒为 turtle `rdf:type` 简写）。
-/// **判据载体逐条分开**（用户 2026-09-22 要求，见 `todo.md` §AS.4）：
+/// **判据载体逐条分开**：
 /// 钉 1 = `pk` ∧ 物化 IRI；钉 2/3/6 = `pk` / 物化展开面；钉 5 = 错误面（W3C 档回归）。
 ///
 /// **35-B1 改口径（§AS.8 钉 12：A1/A2 原钉在同笔改口径后仍绿）**：
@@ -671,8 +671,8 @@ test "方言守卫: Turtle 禁图块区（裸 { } / <g> { }），TriG 默认放�
 /// N3 预埋分类 pin：适配层发出新事件（表未接走兜底，不进任何 quad）。
 /// 量化指令要求 @ 邻接精确拼写；适配层无跨 token 状态，
 /// @keywords 模式下 'a' 仍出 KeywordA（语义豁免归表/物化层，将来接表再定）。
-/// W18（2026-09-21）：原 `extend TrigLexerAdapter with TrigLexerSource::{next}` 已归位到
-/// 主文件 `lexer_adapter.mbt`（`pub extend`）——wbtest 里重复声明会撞车（[4056]）。
+/// 原 `extend TrigLexerAdapter with TrigLexerSource::{next}` 已归位到主文件
+/// `lexer_adapter.mbt`（`pub extend`）——wbtest 里重复声明会撞车（[4056]）。
 test "N3 预埋: ! ^ => <= 与 @forAll/@forSome/@keywords 分类" {
   let input = "! ^ => <=\n@forAll :x .\n@forSome :y .\n@keywords a.\n"
   let data = bytes_of(input)

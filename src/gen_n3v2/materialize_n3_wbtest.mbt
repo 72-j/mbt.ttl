@@ -1,4 +1,4 @@
-// 白盒测试：materialize_n3.mbt 物化层（役27a 自生产文件迁入，R-11 测试归位；
+// 白盒测试：materialize_n3.mbt 物化层（R-11 测试归位；
 // 原 mat_* 辅助更名/收编——bytes_of、view_str 复用 engine_wbtest，见三件套注）
 
 // ===== 物化器测试辅助（_wbtest 包内命名空间；bytes_of/view_str 复用 engine_wbtest） =====
@@ -46,9 +46,9 @@ fn emit_subject(e : @nquads.QuadEmit) -> String {
     @nquads.TermKind::Iri => view_str(e.s_view, (0, e.s_view.length()))
     @nquads.TermKind::BNode => view_str(e.s_view, (0, e.s_view.length()))
     @nquads.TermKind::PrefName => view_str(e.s_view, (0, e.s_view.length()))
-    // 役8 注解壳主语（<<s p o>> arena 合成）走 TT 臂
+    // 注解壳主语（<<s p o>> arena 合成）走 TT 臂
     @nquads.TermKind::TripleTerm => view_str(e.s_view, (0, e.s_view.length()))
-    // 役17 字面量主语臂（span 干净后字面量可居主位）
+    // 字面量主语臂（span 干净后字面量可居主位）
     @nquads.TermKind::Literal => view_str(e.s_view, (0, e.s_view.length()))
     _ => ""
   }
@@ -250,7 +250,7 @@ test "役3: 主位路径官方形——! 跳附节点，真谓词收口（cwm pa
   assert_eq(emit_subject(emits[1]), g1)
   assert_eq(emit_predicate(emits[1]), "<http://ex/q>")
   assert_eq(emit_object(emits[1]), "<http://ex/o>")
-  // 旧役3"直连 ≡ S P O"教义已翻案（ADR-011）：无真谓词的直连形官方非法 → 拒绝
+  // "直连 ≡ S P O"教义已翻案（ADR-011）：无真谓词的直连形官方非法 → 拒绝
   let (emits2, errors2) = parse_materialize(
     "<http://ex/s> !<http://ex/p> <http://ex/o> .\n",
   )
@@ -584,7 +584,7 @@ test "深验: rdf12 语法版本开关——方向后缀 1.2 放行 / 1.1 拒 + 
 }
 
 ///|
-/// reifier 物化侧无声丢收口（2026-12-04 役，trig 同律镜像）：官方 WD 文法
+/// reifier 物化侧无声丢收口（trig 同律镜像）：官方 WD 文法
 /// tripleTerm [32] 无 reifier 位——括号壳+`~` 一律拒（层无论解析/物化，
 /// emits 恒 0——拒形不丢单词）；裸壳流（R+reifies 行）与无 `~` 括号壳照常。
 test "reifier 括号壳拒（物化侧无声丢收口）" {

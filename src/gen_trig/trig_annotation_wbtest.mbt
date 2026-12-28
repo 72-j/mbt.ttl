@@ -1,4 +1,4 @@
-// ===== U3b 注解钉（役9 钉子的三 span 直传律改写）=====
+// ===== U3b 注解钉：三 span 直传律 =====
 // 引擎 span 级（trig_parser lenient=true，跨前缀无关）；物化级（mat_chain，
 // @prefix 必带——物化层要展开）。
 // U3b 律：①体行主语 = 锚行主语 span（真词项，非合并锚文）；TT 三成分走

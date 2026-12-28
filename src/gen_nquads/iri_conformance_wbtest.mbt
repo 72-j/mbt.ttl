@@ -4,7 +4,7 @@
 //   ③ Oxigraph（SPDX: MIT OR Apache-2.0；仅 literal/datatype 形态参考）。
 
 ///|
-// iri.mbt 一致性钉（2026-09-27 评审役）：RFC 3986 官方口径 + 六处分叉/缺口收口
+// iri.mbt 一致性钉：RFC 3986 官方口径 + 六处分叉/缺口收口
 fn conf_iri(s : String) -> Iri {
   parse(@utf8.encode(s)[:])
 }

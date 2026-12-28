@@ -4,7 +4,7 @@
 //   (N3 engine has no graph states at all; the table has no edges for graph blocks
 //   so they reject naturally). is_bad = name contains "-bad" only -- the 3 trig
 //   graph-position exceptions do not apply (turtle suite has no graph-position cases).
-//   役6 豁免：turtle 负例、N3 方言正例（n3_suite_n3_legal）——verdict 反转为
+//   豁免：turtle 负例、N3 方言正例（n3_suite_n3_legal）——verdict 反转为
 //   good（零错 + emits==quads），全量闭包不动。
 //   bad  -> must error somewhere on the chain (parse or materialize, incl. deep gates)
 //   good -> zero errors AND emits.length == quads.length (every parsed quad survives)
@@ -18,23 +18,23 @@ fn n3_suite_is_bad(name : String) -> Bool {
 }
 
 ///|
-/// Turtle 负例、N3 方言正例豁免（役6）：W3C turtle 负例清单里混着 N3 扩展
-/// 语法——对 TURTLE 非法，对 gen_n3 的 N3 方言合法。倒装 `is..of` 役6 起
-/// 正解出账（此前靠 of 无行 recover 撞进负例契约，属误收编的副产物）。
+/// Turtle 负例、N3 方言正例豁免：W3C turtle 负例清单里混着 N3 扩展
+/// 语法——对 TURTLE 非法，对 gen_n3 的 N3 方言合法。倒装 `is..of`
+/// 正解出账。
 /// 命中者 verdict 反转为 good（零错 + emits==quads），套件全量闭包不动。
 fn n3_suite_n3_legal(name : String) -> Bool {
-  // :z is :p of :x . ≡ (:x,:p,:z)——倒装役6
+  // :z is :p of :x . ≡ (:x,:p,:z)——倒装
   name == "turtle-syntax-bad-n3-extras-05.ttl" ||
-  // :x^ns:p :p :z .（N3 路径）——役14 主位尾随正形：主语 = 路径节点
+  // :x^ns:p :p :z .（N3 路径）——主位尾随正形：主语 = 路径节点
   // `:x^ns:p`，真谓词 `:p`，宾语 `:z`（Turtle 非法、N3 合法）
   name == "turtle-syntax-bad-n3-extras-04.ttl" ||
-  // :a = :b . ≡ (:a, owl:sameAs, :b)——等同役7
+  // :a = :b . ≡ (:a, owl:sameAs, :b)——等同
   name == "turtle-syntax-bad-n3-extras-02.ttl" ||
   // <s> = <o> .（文件自注 "Turtle is not N3"）——同一语义的全 IRI 版
   name == "turtle-syntax-bad-struct-02.ttl" ||
-  // 役10 词位扩展：N3 grammar verb ::= expression，官方 bad-preds-* 翻案
+  // 词位扩展：N3 grammar verb ::= expression，官方 bad-preds-* 翻案
   // PositiveSyntax——以下 Turtle 非法、N3 合法（ADR-001 单向超集），verdict
-  // 反转 good（零错 + emits==quads，物化臂随役10 就位）：
+  // 反转 good（零错 + emits==quads，物化臂就位）：
   // true 作主语/谓词（词法折 Literal 事件）
   name == "turtle-syntax-bad-kw-05.ttl" ||
   // 字面量作谓词（mat raw 臂原文保真）
@@ -46,10 +46,10 @@ fn n3_suite_n3_legal(name : String) -> Bool {
   // `:x .` 零谓词语句链（收口行零发射，emits==quads==1 白得过）
   name == "turtle-syntax-bad-n3-extras-03.ttl" ||
   name == "turtle-syntax-bad-n3-extras-06.ttl" ||
-  // @forSome/@forAll 量化指令（役13：指令头接表）——Turtle 非法、N3 正典
+  // @forSome/@forAll 量化指令（指令头接表）——Turtle 非法、N3 正典
   name == "turtle-syntax-bad-n3-extras-11.ttl" ||
   name == "turtle-syntax-bad-n3-extras-12.ttl" ||
-  // 役17 物化臂就位（verdict 全净反转，mat_deferred 桶清零退役）：
+  // 物化臂就位（verdict 全净反转，mat_deferred 桶清零退役）：
   // "hello"/"abc" 字面量主语（主语位 expression 臂）
   name == "turtle-syntax-bad-struct-04.ttl" ||
   name == "turtle-syntax-bad-struct-14.ttl" ||
@@ -61,7 +61,7 @@ fn n3_suite_n3_legal(name : String) -> Bool {
   name == "turtle-syntax-bad-kw-04.ttl" ||
   // :s => :o . 规则蕴含谓词（升格自 mat_deferred：`=` raw 臂就位）
   name == "turtle-syntax-bad-n3-extras-09.ttl" ||
-  // 役17 隐式空前缀绑定：`:a :b :c .` 无 @prefix : 声明——Turtle 非法、
+  // 隐式空前缀绑定：`:a :b :c .` 无 @prefix : 声明——Turtle 非法、
   // cwm 传统 N3 合法（Team Submission "behaves as though there were a
   // @prefix : <#> just before the file"）
   name == "turtle-syntax-bad-prefix-01.ttl" ||
@@ -79,7 +79,7 @@ fn n3_suite_verdict(
   merrs : Array[ParseError],
   quad_count : Int32,
 ) -> Bool {
-  // 役17：mat_deferred 两档豁免退役（桶清零，成员全数升格 n3_legal），二元裁定
+  // mat_deferred 两档豁免退役（桶清零，成员全数升格 n3_legal），二元裁定
   if is_bad {
     perr_count + merrs.length() > 0
   } else {
@@ -114,10 +114,10 @@ async fn run_n3_suite(
     let data = @fs.read_file("\{test_dir}/\{file}").binary().to_array()
     let sec = data[:]
     let engine = N3Engine::from_bytes(data)
-    // R-16 升格（2026-09-13）：主判定链改走**严格**组装校验（影子缺口已清零）
+    // R-16 升格：主判定链改走**严格**组装校验（影子缺口已清零）
     let slice = N3SliceParser::new(engine, sec)
     let (quads, perrs) = slice.parse_all()
-    // 影子扫描（役25 R-07 双判·题6=A）：lenient=false 严格组装校验同文件重跑。
+    // 影子扫描（R-07 双判）：lenient=false 严格组装校验同文件重跑。
     // 主判定链仍走宽容口径（套件数字不变硬约束）；影子只暴露被 lenient 掩盖
     // 的校验层缺口（mat 层四门不受 lenient 影响，影子面恒在 parse 层）——
     // 基线钉冻结，真缺口清零后把 expect_strict_gap 升 0 并考虑升格主判定
@@ -171,7 +171,7 @@ async fn run_n3_suite(
     assert_eq(failed, 0)
     assert_eq(passed + failed, files.length())
   }
-  // 役25 绝对计数钉：closure 钉是自洽恒真式（新增 good 文件不红），清单冻结
+  // 绝对计数钉：closure 钉是自洽恒真式（新增 good 文件不红），清单冻结
   // 靠绝对数——加文件/删文件/翻面全部立即红
   if expect_pass >= 0 {
     assert_eq(passed, expect_pass)

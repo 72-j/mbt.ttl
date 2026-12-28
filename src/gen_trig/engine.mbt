@@ -12,7 +12,7 @@
 //        顶层回 TrigExpectSubject。停在不消费的 Rbrace 前界，下一轮表格闭合图块。
 //     4) EOF 判脏自排水：finish_at_end 报错后自清 ctx，防 parse_all 无限重报
 //        （nquads 靠 begin_record 复位，trig 无 per-next 反向复位点，自清）。
-//     5) Enter/ExitGraph 双语义收口（2026-09-02 定案：维持现状，文档收口，不引入
+//     5) Enter/ExitGraph 双语义收口（维持现状，文档收口，不引入
 //        action_args 机制保持 TOML 表简洁）：ExitGraph 有两条路由——
 //        a) 动作路径：TrigActions::exit_graph 直接返回该 effect → dispatch →
 //           handle_exit_graph（`}` 前省点无待发射时）；
@@ -128,7 +128,7 @@ fn[L : TrigLexerSource] TrigEngine::normalize_term_span(
     }
     TrigKeywordA(span) => {
       let (s2, synth) = trim_trailing_punct(self.lexer, span)
-      // 役35 **35-B1**（R-T13/C-T13，照 n3v2 `kw_a_live` 支逐字同源）：**N3 档**下，
+      // `@keywords` 受理（照 n3v2 `kw_a_live` 支逐字同源）：**N3 档**下，
       // `@keywords` **已受理**后 `a` **失效** —— 改写为 `TrigPrefName`（物化层按默认
       // 前缀展开），不再走 turtle 的 `a` = `rdf:type` 简写。三处边界：
       //   ① 未声明档位/未受理 ⇒ 恒为 `rdf:type` 简写（负例钉钉这个）；
@@ -146,7 +146,7 @@ fn[L : TrigLexerSource] TrigEngine::normalize_term_span(
     }
     TrigUnknown(span) => {
       let (s2, synth) = trim_trailing_punct(self.lexer, span)
-      // 役35 **35-B1**：**listed 裸词再分类**（照 n3v2 `N3Unknown` 支）——台账命中即
+      // **listed 裸词再分类**（照 n3v2 `N3Unknown` 支）——台账命中即
       // `TrigKeywordX`（词性 = 词；**决策仍在表行**，本处只做归位点形态改写）。
       // 未列入台账 ⇒ 保 `TrigUnknown` 兜底：表上无词位行 ⇒ `UnexpectedEvent` 同径
       //（"未列表裸词仍拒"口径不变）。TriG/Turtle 档台账恒空 ⇒ 天然不触发。
@@ -161,7 +161,7 @@ fn[L : TrigLexerSource] TrigEngine::normalize_term_span(
 }
 
 ///|
-/// 役35 **35-B1**：`@keywords` 台账命中判定（n3v2 `N3Engine::kw_ledger_hits` 逐字同源）。
+/// `@keywords` 台账命中判定（n3v2 `N3Engine::kw_ledger_hits` 逐字同源）。
 /// 纯机械字节比对——**词性决策仍在表行**（`KeywordX` 词位行 / 兜底 `UnexpectedEvent` 同径）。
 fn[L : TrigLexerSource] TrigEngine::kw_ledger_hits(
   self : TrigEngine[L],
@@ -238,7 +238,7 @@ fn[L : TrigLexerSource] TrigEngine::pull(self : TrigEngine[L]) -> TrigEvent? {
 }
 
 ///|
-/// **谓词候选态**（役35 A1）：表上 `KeywordA` 有行的那 12 个状态——即"这一位可以出现谓词"。
+/// **谓词候选态**：表上 `KeywordA` 有行的那 12 个状态——即"这一位可以出现谓词"。
 /// 引擎用**表管的 state** 判定"本事件是否落在谓词位"，据此归属 `pk`（`a` ⇒ `KwA`，其余 ⇒ `Normal`）。
 /// 名单**与表源逐名对照**（表源增删 `KeywordA` 行时本名单须同笔跟）。
 fn predicate_state(state : TrigState) -> Bool {
@@ -271,7 +271,7 @@ pub struct TrigEngine[L] {
   priv mut pending : TrigEvent? // 恢复推回的单 token（"停 Rbrace 前界"的兑现机制）
   // T22 谓词形态载体：逗号续行的 `a` 形态沿用（回放点 = snapshot 覆盖体）
   priv mut pk_carry : PredKind
-  // 役35 **35-B1**：`@keywords` 的**受理旗与台账**已**收编入 ctx**（表源 `kw_ledger` /
+  // `@keywords` 的**受理旗与台账**已收编入 ctx（表源 `kw_ledger` /
   // `kw_directive_seen` + 表行 `kw_begin` / `declare_keyword`）——A1/A2 的引擎私有旗
   //（`kw_directive_seen` 引擎位 + `kw_list_mode`）**已退役**，同一语义不再两处判。
 }
@@ -357,7 +357,7 @@ impl[L : TrigLexerSource] TrigSupervisor for TrigEngine[L] with fn recover(
   self.record_error(span)
   self.ctx.slot_stack.clear()
   self.ctx.pred_kind = Normal
-  // 役9/U3b：注解壳账随错回收（带病续跑不出幽灵壳——镜面/栈/链全清）
+  // 注解壳账随错回收（带病续跑不出幽灵壳——镜面/栈/链全清）
   self.ctx.subj_shell = false
   self.ctx.annot_s = None
   self.ctx.annot_p = None
@@ -489,7 +489,7 @@ pub fn[L : TrigLexerSource] TrigEngine::next(
 ) -> Result[TrigPendingQuad, ParseError]? {
   // 发射队列优先排空：Sequence 内多条 EmitQuad 逐条回吐（parse_next 再进 next()
   // 时从队列续取，事件流不丢不重）
-  // 役11（T11）：队列下沉 ctx（与 n3v2 役22 同构）
+  // 队列下沉 ctx（与 n3v2 同构）
   if self.ctx.emit_queue.length() > 0 {
     return Some(Ok(self.ctx.emit_queue.remove(0)))
   }
@@ -524,11 +524,11 @@ pub fn[L : TrigLexerSource] TrigEngine::next(
       self.recover(span_of_event(event))
       continue
     }
-    // 役35 **35-B1**（R-T13/C-T13，甲案门控）：`@keywords` 的**受理**是 **N3 档专有**。
+    // `@keywords` 的**受理**是 **N3 档专有**（甲案门控）。
     //   表行对三档同源（`ExpectDirectiveKind + KeywordsKw → kw_begin`），故非 N3 档在此
     //   **门槛挡住**：事件不进表 ⇒ 同径恢复 ⇒ W3C `bad-n3-extras-07/13` 负例口径不变
     //（照 Turtle 禁图块区同款"引擎档守卫"先例）。
-    //   **沿革**：A1/A2 的"吞事件 + 列表区"守卫**已退役**——同一语义收编入表
+    //   A1/A2 的"吞事件 + 列表区"守卫已退役——同一语义收编入表
     //（受理行 / 列表申报 3 行 / 收区行），本处只剩这一道档位门（禁双判）。
     if !(self.dialect is N3) && event is TrigEvent::TrigKeywordsKw {
       synth = None
@@ -536,7 +536,7 @@ pub fn[L : TrigLexerSource] TrigEngine::next(
       self.recover(if span == (0, 0) { (self.lexer.pos(), 0) } else { span })
       continue
     }
-    // 役35 A1（R-T13/C-T13）：**谓词位 `pk` 归属**（与语义决策同层；零表源改动）。
+    // **谓词位 `pk` 归属**（与语义决策同层；零表源改动）。
     // 判据：**位置由表管状态给**（`predicate_state`），本事件若落在谓词候选态，
     // 则按事件种类记 `pk`——`TrigKeywordA` ⇒ `KwA`（`a` 保留 = turtle `rdf:type` 简写），
     // 其余 ⇒ `Normal`（含"N3 档已受理后 `a` 被改写为 PrefName"的失效支）。
@@ -554,7 +554,7 @@ pub fn[L : TrigLexerSource] TrigEngine::next(
     }
     match step(self.ctx, event, self.actions) {
       Ok(effect) =>
-        // 役11（T11，与 n3v2 役22 同构）：解释在 interpret（套装默认体），
+        // 解释在 interpret（套装默认体），
         // 此处只兑现 loop 控制流；效果语义全数移驻 handler
         match TrigEffectHandler::interpret(self, self.ctx, effect) {
           KeepGoing => continue
@@ -588,15 +588,15 @@ pub fn trig_parser(
 }
 
 ///|
-/// snapshot 覆盖：壳键守卫 + 收官 pk 回放（役9/U3b 口径），产出待上抛的 pending quad。
-/// 壳键守卫（役8 教训迁驻）：体区旗真但主语 ≠ 镜面锚主语（bnp/集合内层 fresh 主语
+/// snapshot 覆盖：壳键守卫 + 收官 pk 回放，产出待上抛的 pending quad。
+/// 壳键守卫：体区旗真但主语 ≠ 镜面锚主语（bnp/集合内层 fresh 主语
 /// 天然错键）→ 旗落假，免内层行误包壳。U3b 后无合并锚文（三 span 直传）——
 /// 锚三槽以镜面 extras 随 pending 直达物化层，settle_shell 合并机械退役。
 impl[L] TrigEffectHandler for TrigEngine[L] with fn snapshot(
   self : TrigEngine[L],
   ctx : TrigContext,
 ) -> TrigPendingQuad {
-  // 壳键守卫（役8 教训）：只改 pending 副本，**不动 ctx 旗**——bnp/集合内层
+  // 壳键守卫：只改 pending 副本，**不动 ctx 旗**——bnp/集合内层
   // fresh 主语的行落旗后，块级旗必须对后续体行存续（U3b 旧形误写 ctx 曾致
   // annotation-02 块内 bnp 后体行全裸）
   let pending = ctx.snapshot()

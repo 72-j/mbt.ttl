@@ -1,5 +1,5 @@
 // ===== P2 引擎 step 逐层剖析（役：引擎 3.14 → 1.5-2 ms，第①步）=====
-// 分层口径（native release；2026-09-23 P2 开役同笔校准）：
+// 分层口径（native release；P2 开役同笔校准）：
 //   A 引擎裸跑（= P1 剖析器 A 段，含词法 + 适配 + FSM + loop 骨架）
 //   F 词法→事件适配净（LexerSource.next + 尾点只读检查，含 sink 交通）
 //   （T0/T1 切分段退役：P2 刀 a) 后词法器直产事件，Token→Event 转换层不存在）
@@ -70,7 +70,7 @@ async test "P2 逐层剖析: 引擎分层计时（A 全链 / F 适配净 / E FSM
 
   // F 适配净 ×3：LexerSource.next（P2 直产后 = EOF 滤哨 + 零转换透传）
   // + loop 适配（词尾点只读检查；标准语料点=false，strip 冷路径不走）
-  // —— 2026-09-23 P2 开役同笔校准：旧 F 段量的是勘役前 normalize 旧形，读数虚高退役
+  // —— 旧 F 段量的是勘役前 normalize 旧形，读数虚高退役
   let f_elapsed : Array[Double] = []
   for _rep in 0..<3 {
     let lexer = Lexermoon::new(data.copy()[:])

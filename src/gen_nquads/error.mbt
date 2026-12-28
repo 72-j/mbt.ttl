@@ -9,7 +9,6 @@ pub(all) suberror ParseError {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend ParseError with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
@@ -33,7 +32,6 @@ pub impl ErrOut for ParseError with fn message(self : ParseError) -> String {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend ParseError with ErrOut::{err_kind, message}
 
 ///|
@@ -41,8 +39,6 @@ pub impl ErrOut for ParseError with fn err_kind(self : ParseError) -> String {
   match self {
     ValidationErr(_) => "ValidationErr"
     ParseError::StructSyntaxErr(_, _, _) => "StructSyntaxErr"
-    // 修（2026-09-18）：此处原为 `message`——把消息当 kind 返回（与 trig 侧同名 impl
-    // `gen_trig/types.mbt:127` 的 "SyntaxErr" 不一致）；由 error_wbtest 的逐变体断言检出。
     SyntaxErr(_, _) => "SyntaxErr"
     ParseError::IriErr(_) => "IriErr"
   }
@@ -72,7 +68,6 @@ pub impl Show for ParseError with fn output(self : ParseError, logger : &Logger)
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend ParseError with Show::{output, to_string}
 
 ///|
@@ -95,7 +90,6 @@ pub(all) suberror IriError {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend IriError with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
@@ -132,7 +126,6 @@ pub impl ErrOut for IriError with fn message(self : IriError) -> String {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend IriError with ErrOut::{err_kind, message}
 
 ///|
@@ -168,7 +161,6 @@ pub impl Show for IriError with fn output(self : IriError, logger : &Logger) -> 
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend IriError with Show::{output, to_string}
 
 ///|
@@ -187,7 +179,6 @@ pub(all) suberror TagParseErr {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TagParseErr with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
@@ -212,7 +203,6 @@ pub impl Show for TagParseErr with fn output(self, logger : &Logger) -> Unit {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TagParseErr with Show::{output, to_string}
 
 ///|

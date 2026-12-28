@@ -54,7 +54,7 @@ impl TrigActions for TrigActionsImpl with fn set_prefix_name(
 }
 
 ///|
-/// 役35 **35-B1**（R-T13/C-T13）：`@keywords` 受理 —— 清台账 + 置"已受理"旗。
+/// `@keywords` 受理——清台账 + 置"已受理"旗（R-T13/C-T13）。
 /// 照 n3v2 `kw_begin` 逐字同源：动作只写 ctx 账本/旗，词性决策全在表行
 ///（列表申报行 / 谓词位行），本动作零效果。
 impl TrigActions for TrigActionsImpl with fn kw_begin(
@@ -67,7 +67,7 @@ impl TrigActions for TrigActionsImpl with fn kw_begin(
 }
 
 ///|
-/// 役35 **35-B1**：`@keywords` 逐词入账（两条声明行的落点：裸词 `Unknown` / `a` 保留形
+/// `@keywords` 逐词入账（两条声明行的落点：裸词 `Unknown` / `a` 保留形
 /// `KeywordA` 也是申报词）。listed 词随后在**主/谓/宾**位由引擎归位点改写成 `KeywordX`
 /// 走词位行——"台账 + 合成"与 n3v2 同源。
 impl TrigActions for TrigActionsImpl with fn declare_keyword(
@@ -535,7 +535,7 @@ impl TrigActions for TrigActionsImpl with fn annot_open(
       ret_state,
     }
     ctx.annot_mirror(fr)
-    // 主行非壳行（体动词落槽时置真——役9 架构）
+    // 主行非壳行（体动词落槽时置真）
     ctx.subj_shell = false
     ctx.annot_stack.push(fr)
     Ok(TrigEffect::EmitQuad(ResetScope::PredObj))
@@ -569,7 +569,7 @@ impl TrigActions for TrigActionsImpl with fn annot_body_verb(
   payload : Span,
 ) -> Result[TrigEffect, TrigActionError] {
   // 体动词：镜面刷新 = 栈顶帧（嵌套开壳后镜面仍持外帧值——内块体行开始即切内帧）
-  // + 壳旗置真（体行主语换壳，役9 口径）+ 谓词槽位
+  // + 壳旗置真（体行主语换壳）+ 谓词槽位
   if ctx.annot_stack.length() > 0 {
     let fr = ctx.annot_stack[ctx.annot_stack.length() - 1]
     ctx.annot_mirror(fr)

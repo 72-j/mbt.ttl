@@ -1,4 +1,4 @@
-// ===== house BOM 套件正例（拍3，2026-12-04）=====
+// ===== house BOM 套件正例 =====
 // 同 gen_nquads/house_bom_wbtest.mbt 头注（规范沉默 / 宽 intake / 位置 0 律
 // / 罐落 .rdf-tests/house/bom/，W3C 镜像与 parser_index.tsv 名单零触碰）。
 // n3v2 全链 = N3Engine → N3SliceParser → N3Materializer（base_fallback

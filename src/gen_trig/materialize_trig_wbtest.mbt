@@ -9,8 +9,8 @@ fn mat_bytes(input : String) -> Array[Byte] {
 
 ///|
 /// view → String（与序列化器同口径：decode_lossy，严禁逐字节 to_char 拼多字节）
-// 【共享壳说明 2026-09-27】本件三件辅助 `mat_bytes / mat_chain / mat_obj / mat_vs` 是 **trig conformance 测试壳**，
-// 被 `literal_conformance_wbtest.mbt` 等同包 conformance 件**跨件复用**——**不是死码**，清理时勿删。
+// 共享壳说明：本件辅助 `mat_bytes / mat_chain / mat_obj / mat_vs` 是 trig conformance
+// 测试壳，被同包 conformance 件跨件复用——不是死码，清理时勿删。
 fn mat_vs(v : ArrayView[Byte]) -> String {
   @utf8.decode_lossy(Bytes::from_array(v))
 }
@@ -50,7 +50,7 @@ fn mat_subj(e : @nquads.QuadEmit) -> ArrayView[Byte] {
     @nquads.TermKind::Iri => e.s_view
     @nquads.TermKind::BNode => e.s_view
     @nquads.TermKind::PrefName => e.s_view
-    // 役9：TT 壳主语（注解体 quad）直通
+    // TT 壳主语（注解体 quad）直通
     @nquads.TermKind::TripleTerm => e.s_view
     _ => mat_empty[:]
   }
@@ -513,7 +513,7 @@ test "深验: rdf12 模式开关——1.2 成对代理拒 / 1.1 成对合法（t
 }
 
 ///|
-/// reifier 物化侧无声丢收口（2026-12-04 役）：官方 WD 文法 [28]-[35]——
+/// reifier 物化侧无声丢收口：官方 WD 文法 [28]-[35]——
 /// `~` 只属裸壳 reifiedTriple（[29]，rt-05/06/07 官律）与语句级 annotation
 ///（[35]）；tripleTerm [32] = `<<( ttSubject verb ttObject )>>` **无 reifier
 /// 位**。宾位括号壳+`~` 昔穿解析层、物化侧无声丢词项——今物化门拒；主位

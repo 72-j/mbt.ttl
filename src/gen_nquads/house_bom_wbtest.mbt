@@ -1,4 +1,4 @@
-// ===== house BOM 套件正例（拍3，2026-12-04）=====
+// ===== house BOM 套件正例 =====
 // 规范三面（N-Triples 1.1 REC §7 / N3 spec / Turtle 族）文法均无 BOM 产生式
 // = 沉默——BOM 容忍属宽 intake 面，非合规义务；裁决基础 = 生态事实（rdflib
 // 收 BOM 头 issue156.n3 进自家回归语料；Windows 编辑器普遍前置）+ W3C 官方

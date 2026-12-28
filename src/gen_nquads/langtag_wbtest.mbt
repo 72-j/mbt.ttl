@@ -499,7 +499,7 @@ test "langtag buckets" {
     "tlh-a-b-foo", "abcde-efg", "u-t", "x", "h", "L", "D", "b-UTn33HF", "t-nsSp-7-t-mUK2",
     "y-oF-chnavU-H", "9-yOc-gbh", "laiY-5",
   ]
-  // 2b.【重评估 2026-09-27】4 字母主语言——**旧依据 =「fuzzer 误标 good 的样本」**；
+  // 2b.【重评估】4 字母主语言——**旧依据 =「fuzzer 误标 good 的样本」**；
   //    按 RFC 5646 §2.2.1（language = 2*3ALPHA / **4ALPHA** / 5*8ALPHA，4ALPHA = reserved for future use）
   //    + Jena 对端实测 ⇒ **本桶退役**（变量与 bads 条目一并退；样本留档，不再作 bad 断言）。
   //    ⚠ 与 `abcd-efg` 分家：后者无效系"孤立 3 字母子标签"（仍在 bad_language 桶，不受本重评估影响）。
@@ -597,7 +597,7 @@ test "random good tags" {
     "WAFSbos", "HkgnmerM-x-e5-zf-VdDjcpz-1V6", "UAfYflJU-uXDc-YV", "x-CHsHx-VDcOUAur-FqagDTx-H-V0e74R",
     "uZIAZ-Xmbh-pd",
   ]
-  // 【重评估 2026-09-27】fuzzer 集含**大小写重复 singleton** 的条目（如 `…-c-…-C-…`）：按 RFC 5646 §2.2.6
+  // 【重评估】fuzzer 集含**大小写重复 singleton** 的条目（如 `…-c-…-C-…`）：按 RFC 5646 §2.2.6
   // 它们不是合法标签 ⇒ 在**生成侧过滤**（样本原样保留），并打印过滤条数供入账。
   let mut filtered = 0
   for tag in tags {

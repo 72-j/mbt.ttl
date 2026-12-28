@@ -10,7 +10,7 @@ fn bytes_of(input : String) -> Array[Byte] {
 ///|
 fn view_str(data : ArrayView[Byte], span : (Int32, Int32)) -> String {
   let (off, len) = span
-  // decode_lossy 同序列化器口径——严禁逐字节 to_char 拼多字节（役27a 与 mat_vs 归一）
+  // decode_lossy 同序列化器口径——严禁逐字节 to_char 拼多字节（与 mat_vs 归一）
   @utf8.decode_lossy(Bytes::from_array(data[off:off + len]))
 }
 
@@ -182,7 +182,7 @@ test "切片: `[] .` 零谓词 bnp 合法（役10 零谓词收口，trig 不受�
   let input = "[] .\n<http://s> <http://p> <http://o> .\n"
   let data = bytes_of(input)
   let (quads, errors) = n3_parser(data)
-  // 役10 零谓词收口：`[] .` 与 `[:c :d] .` 同径——空属性列表 = 零谓词裸
+  // 零谓词收口：`[] .` 与 `[:c :d] .` 同径——空属性列表 = 零谓词裸
   // 节点语句，bnp 帧空形式弹栈后 Dot 走零发射收口；后句照常发射 q=1
   assert_eq(errors.length(), 0)
   assert_eq(quads.length(), 1)
@@ -375,7 +375,7 @@ test "役3: 公式罩内基动词 !——急兑现 EmitQuad 同被罩内压制" 
   let data = bytes_of(input)
   let (quads, errors) = drain_n3(N3Engine::from_bytes(data))
   assert_eq(errors.length(), 0)
-  // 罩内基跳急兑现走同一 suppression 单点（役1 决策在表）；statement 一条
+  // 罩内基跳急兑现走同一 suppression 单点（决策在表）；statement 一条
   assert_eq(quads.length(), 1)
   // statement 主语 = 公式身份（{ 在 offset 0）
   assert_eq(quads[0].subj.unwrap(), (0, 1))
@@ -477,8 +477,8 @@ test "役10: 裸规则形式合法化——`<a> => <b> .` 即普通三元组" {
   let input = "<a> => <b> .\n"
   let data = bytes_of(input)
   let (quads, errors) = drain_n3(N3Engine::from_bytes(data))
-  // 役10：官方 manifest 翻案——操作符即普通谓词（verb ::= expression），
-  // ExpectPredicate+Implies 行落槽；规则罩形态役4 行继续并行
+  // 官方 manifest 翻案——操作符即普通谓词（verb ::= expression），
+  // ExpectPredicate+Implies 行落槽；规则罩形态行继续并行
   assert_eq(quads.length(), 1)
   assert_eq(errors.length(), 0)
 }
@@ -554,7 +554,7 @@ test "役5: 空列表——@keywords . 全关键词失格，a 走 PrefName 谓�
   assert_eq(view_str(data[:], quads[0].pred.unwrap()), "a")
 }
 
-// —— 役6：is/of 集合等价倒装（`X is P of Y ≡ Y P X`；grammar 序槽位、语义序出账）——
+// —— is/of 集合等价倒装（`X is P of Y ≡ Y P X`；grammar 序槽位、语义序出账）——
 
 ///|
 test "役6: 正典倒装——主宾互换出账" {
@@ -717,7 +717,7 @@ test "役6: 'a' 倒装——set_predicate 复用，pk 出账 KwA（物化层 rdf
   assert_eq(quads[0].obj.unwrap(), (0, 2))
 }
 
-// —— 役7：`=` 等同谓词（ADR-005：owl:sameAs 语法糖；= token span 占槽、
+// —— `=` 等同谓词（ADR-005：owl:sameAs 语法糖；= token span 占槽、
 // 语义身份 pk=SameAs，物化层展开）——
 
 ///|
@@ -1052,7 +1052,7 @@ test "役13: 量化指令——@forAll/@forSome 指令头接表，顶层/公式�
 }
 
 ///|
-/// 役18 语义钉：宾位贴路径 `S P O!Q`/`S P O^Q` 全展开（词法 `^` 门解胶 +
+/// 语义钉：宾位贴路径 `S P O!Q`/`S P O^Q` 全展开（词法 `^` 门解胶 +
 /// path_obj_close 双发纠偏）。desugar：`S P (O!Q) ≡ S P _:1 . _:1 Q O`（ADR-006）。
 /// 路径值 = 多跳链终尾 fresh（open_span 改指终尾）；`,`/`;` 续位语义免费继承
 /// （第二条 EmitQuad 粒度随收口事件）。
@@ -1097,7 +1097,7 @@ test "役18 宾位贴路径全展开（词法解胶 + path_obj_close 双发）" 
 }
 
 ///|
-/// 役20 语义钉：负例缺口 3 收口（三裁断四形）。
+/// 语义钉：负例缺口 3 收口（三裁断四形）。
 /// ① this 晋升门：@keywords 台账命中也不晋升（deprecated，永保 Unknown）；
 /// ② 声明名验形门：账本名末字节须 `:`，零 quad 也报（merrs 通道）；
 /// ③ 重定义宽容钉：同/异 IRI 重声明均全净（cwm/Turtle 官方语义——
@@ -1128,10 +1128,10 @@ test "役20 负例缺口收口（this 晋升门 + 声明名验形 + 重定义宽
   assert_eq(emit_subject(e4[0]), "<http://e/x>") // 值语义 = 后声明胜（cwm/Turtle 官方口径）
 }
 
-// ===== 役24（R-05 错误累积 + R-06 nil 显式化）=====
+// ===== R-05 错误累积 + R-06 nil 显式化 =====
 
 ///|
-/// 役24 R-05：双坏语句逐条落账（原 last_error 单槽只报最后一条——本钉
+/// R-05：双坏语句逐条落账（原 last_error 单槽只报最后一条——本钉
 /// 是 R-05 的核心行为翻案钉）
 test "R-05: two broken statements yield two errors in statement order" {
   let input = ", .\n, .\n"
@@ -1158,7 +1158,7 @@ test "R-05: two broken statements yield two errors in statement order" {
 }
 
 ///|
-/// 役24 R-05：BusinessFailed 复位续解——反向链终于复合节点报错后，引擎
+/// R-05：BusinessFailed 复位续解——反向链终于复合节点报错后，引擎
 /// 恢复清理，后续语句照常出账（原行为：引擎带病停机，后续全丢）
 test "R-05: business failure recovers and later statements still emit" {
   let input = "<a> <b> ^<q>[ <r> <s> ] <c> .\n<d> <e> <f> .\n"
@@ -1173,7 +1173,7 @@ test "R-05: business failure recovers and later statements still emit" {
 }
 
 ///|
-/// 役24 R-05：混合两型错误文件序——结构错（UnexpectedEvent）在前、业务错
+/// R-05：混合两型错误文件序——结构错（UnexpectedEvent）在前、业务错
 /// 居中、后续正常语句照出，errors 数组内序 = 文件语句序
 test "R-05: mixed error kinds keep statement order" {
   let input = ", .\n<a> <b> ^<q>[ <r> <s> ] <c> .\n, .\n<d> <e> <f> .\n"
@@ -1190,7 +1190,7 @@ test "R-05: mixed error kinds keep statement order" {
 }
 
 ///|
-/// **R-19 反例固化**（役 2 阶段 0.2，2026-09-21）——"恢复道"**引擎侧真值钉**。
+/// **R-19 反例固化**——"恢复道"引擎侧真值钉。
 ///
 /// **证伪对象**：「错误后模型 ⟷ 引擎同步」这一假设。引擎 driver 在 BusinessFailed 之后走
 /// `recover_cleanup`（`slot_stack.clear()` / `pred_kind=Normal` / `is_src=None` /
@@ -1202,7 +1202,7 @@ test "R-05: mixed error kinds keep statement order" {
 /// 模型与探针则各给 `Error(0)`（`ExpectDotOrGraph` 无该行）。本钉钉引擎侧真值；
 /// 模型侧同一步的翻转点见 `quicktest/r19_probe_wbtest.mbt`（2b 落地同笔翻转）。
 ///
-/// **判别力证明（R-19 0.2 产出，用户 2026-09-21 裁定"并进 0.2"）**：**本反例本身就是判别力证明**——
+/// **判别力证明**：本反例本身就是判别力证明——
 /// 未入模（模型无恢复位 / 探针未同扩）时，本钉在**墙后第一个事件**处红；入模后绿。
 /// **随机门不保证必命中**该组合路径，故恢复道的判据落在**此处（确定性门）**，不落随机采样。
 test "R-19: 反例固化——反向链撞复合节点墙后，墙后事件被吞（skip-to-Dot）" {
@@ -1229,7 +1229,7 @@ test "R-19: 反例固化——反向链撞复合节点墙后，墙后事件被�
 }
 
 ///|
-/// 役24 R-06：事故零长 span 物化报错（原行为：静默变 rdf:nil）——offset
+/// R-06：事故零长 span 物化报错（原行为：静默变 rdf:nil）——offset
 /// 处非 `(` 即拒绝，nil 验形门活体
 test "R-06: zero-length span at non-lparen offset is rejected" {
   let input = "<a> <b> <c> ."
@@ -1267,7 +1267,7 @@ test "R-06: zero-length span at non-lparen offset is rejected" {
 }
 
 ///|
-/// 役24 R-06：合法 nil 标记照常——空集合全链仍出 rdf:nil（验形门零误伤）
+/// R-06：合法 nil 标记照常——空集合全链仍出 rdf:nil（验形门零误伤）
 test "R-06: empty collection still yields rdf:nil through the gate" {
   let input = "<a> <b> ( ) .\n"
   let data = bytes_of(input)
@@ -1299,7 +1299,7 @@ test "R-06: empty collection still yields rdf:nil through the gate" {
 }
 
 ///|
-/// 便捷入口（原 parser_slice 生产件，役28 R-08 随收窄移驻白盒测试面）
+/// 便捷入口（原 parser_slice 生产件，R-08 随收窄移驻白盒测试面）
 fn n3_parser(data : Array[Byte]) -> (Array[QuadSpan], Array[ParseError]) {
   let engine = N3Engine::from_bytes(data)
   let parser = N3SliceParser::new(engine, data[:])

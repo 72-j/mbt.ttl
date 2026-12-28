@@ -36,11 +36,11 @@ using @gs {
 ///|
 /// 方言开关（装配层补充面桩：生成契约不引用，引擎 loop 用）：
 /// TriG = 超集；Turtle 禁图块区（Lbrace 走 Unknown 恢复路径）；
-/// **N3 = 役35 A1 新补档**（R-T13/C-T13）：当前**只开** `@keywords` 指令受理 +
+/// **N3 补档**（R-T13/C-T13）：当前**只开** `@keywords` 指令受理 +
 /// 其后的 `a` 失效（降 PrefName）；**其余 N3 语法一律"未受理"**（仍按拒/恢复走，
 /// 钉 6 防过度受理）。**套件**：N3 档**无 W3C 套件**（Turtle/TriG 套件不含 N3 档）⇒
 /// 入册为覆盖缺口（面一侧）。口径依据：`@keywords` 在 Turtle/TriG 套件里是
-/// `bad-n3-extras` **负例**（期望拒）⇒ 受理必须由档位表达（甲案，用户 2026-09-22 拍）。
+/// `bad-n3-extras` **负例**（期望拒）⇒ 受理必须由档位表达（甲案）。
 #derive(Eq)
 pub(all) enum TrigDialect {
   TriG
@@ -49,7 +49,6 @@ pub(all) enum TrigDialect {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TrigDialect with Eq::{equal, not_equal}
 
 ///|
@@ -61,14 +60,13 @@ pub(all) enum PredKind {
   Normal
   RDFFirst
   RDFRest
-  // 役35 A1（R-T13/C-T13）：谓词位 `a` **保留**为 turtle `rdf:type` 简写时的标记。
+  // 谓词位 `a` **保留**为 turtle `rdf:type` 简写时的标记。
   // 与 n3v2 的 `PredKind::KwA` 同名同义（收敛：**判据落在产物可判的 pk 面**）。
   // 失效（N3 档 ∧ `@keywords` 已受理）时不置位 ⇒ 物化层按 PrefName 展开。
   KwA
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend PredKind with Eq::{equal, not_equal}
 
 ///|
@@ -97,7 +95,7 @@ pub(all) struct QuadSpan {
 /// BnodeProp = `[ ... ]` 属性列表；List = `( ... )` 集合（预埋，阶段3 接表）；
 /// Formula = N3 `{ }` 公式（预埋未接）
 ///
-/// P3（2026-09-14）：**pub(all)** —— 被生成件 `TrigEffect::OpenSlot(Span, SlotType, ...)`
+/// **pub(all)**：—— 被生成件 `TrigEffect::OpenSlot(Span, SlotType, ...)`
 /// 与 `TrigContext.slot_stack` 引用；`internals_priv = false` 下生成件发 `pub(all)`，
 /// MoonBit 禁止"public definition depends on private type"，故此处必须同步放开
 /// （契约面最小集：`SlotType` + `Slot`）。
@@ -196,8 +194,7 @@ pub impl Show for TrigEvent with fn output(self : TrigEvent, logger : &Logger) -
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TrigEvent with Show::{output, to_string}
 
-// W18（2026-09-22 主仓半·二）：`ResetScope`/`TrigPendingQuad` 的提升已由**模板直产**
+// `ResetScope`/`TrigPendingQuad` 的提升由模板直产
 // （黄金门逐字节钉）——手写件条目删除防 [4056] 撞车。

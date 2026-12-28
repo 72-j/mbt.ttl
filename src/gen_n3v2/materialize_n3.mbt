@@ -119,7 +119,7 @@ fn N3Materializer::resolve_prefname(
     }
   }
   if colon < 0 {
-    // 役5 裸词（@keywords listed / `a` 失格降名）：无冒号名按空前缀展开
+    // 裸词（@keywords listed / `a` 失格降名）：无冒号名按空前缀展开
     //（DefaultPrefixIRI = `:word` 同径）；默认前缀未声明仍走 Ok(None) 拒
     colon = 0
   }
@@ -200,7 +200,7 @@ fn N3Materializer::write_prefname_iri(
   }
   // local 部分：PN_LOCAL_ESC 解码（\X → X；百分号 %HH 保真——百分号序列按
   // 原样三字符进 IRI，不展开）。colon 位有冒号字符则本地部从 colon+1 起，
-  // 否则 = 役5 无冒号裸词（colon 归零哨兵），整词即本地部
+  // 否则 = 无冒号裸词（colon 归零哨兵），整词即本地部
   let mut i = if off + colon < off + len && self.data[off + colon] == b':' {
     off + colon + 1
   } else {
@@ -235,11 +235,11 @@ fn N3Materializer::expand_prefname(
   let hit = self.resolve_prefname(span, prefix_version)
   match hit {
     None => {
-      // 役17 隐式空前缀绑定（原始 N3 Team Submission §Namespaces 口径）：
+      // 隐式空前缀绑定（原始 N3 Team Submission §Namespaces 口径）：
       // "The empty prefix "" is by default, bound to "#" -- the local
       // namespace of the file. The parser behaves as though there were a
       // @prefix : <#> just before the file." 账本 miss 且词位首字符即 `:`
-      // （空前缀:本地部；役5 无冒号裸词的 colon==0 哨兵不在此列）→ `#` +
+      // （空前缀:本地部；无冒号裸词的 colon==0 哨兵不在此列）→ `#` +
       // 本地部按相对 IRI 走 base 解析（iri_term 相对路同构）。显式 `@prefix
       // :` 命中账本先行返回，天然覆盖隐式——次序即 "just before the file"。
       // （现行 N3 CG 规范已删此预绑定；本引擎随套件/cwm 传统，分歧记 spec）
@@ -605,7 +605,7 @@ pub fn N3Materializer::materialize_quad(
     }
     return rows
   }
-  // 役23 R-06：nil 标记验形门（零长 span = 空集合 rdf:nil in-band 标记，
+  // R-06 nil 标记验形门（零长 span = 空集合 rdf:nil in-band 标记，
   // 唯一构造点 pop_bnode_prop——offset 恒指 `(` 开括号原文位；offset 处
   // 非 `(` 的事故零长 span 报错，不再静默变 rdf:nil。边缘：data[0]=='('
   // 且事故 span=(0,0) 会误认——真根除需 out-of-band 载体，API 改不取）
@@ -619,10 +619,10 @@ pub fn N3Materializer::materialize_quad(
       "Zero-length object span is not a valid nil marker",
     )
   }
-  // 役34 谓位空集合：p 槽同门三分（pop 层唯一构造点 pop_bnode_prop，offset
+  // 谓位空集合：p 槽同门三分（pop 层唯一构造点 pop_bnode_prop，offset
   // 恒指 `(` 原文位；事故零长 span 报错口径与 s/o 一致）
   // pk≠Normal 的合成谓词（KwA/RDFFirst/RDFRest/SameAs）p span 恒零长占位，
-  // 语义由 pk 臂出账——不适用 nil 门（役34 手术首版误拦全量 `a` 谓词，实证收窄）
+  // 语义由 pk 臂出账——不适用 nil 门
   if quad.pk is PredKind::Normal && quad.p.1 == 0 && self.data[quad.p.0] != b'(' {
     raise ParseError::ValidationErr(
       "Zero-length predicate span is not a valid nil marker",
@@ -728,12 +728,12 @@ pub fn N3Materializer::materialize_quad(
       s_view = v
     } else if c0 == b'[' || c0 == b'(' || c0 == b'!' || c0 == b'^' {
       // fresh 结构节点：`[]` fresh / 集合单一 BNode（ADR-003a：`(` 自身
-      // span 即身份）；`!`/`^` 路径中间节点（役3：操作符 span 即身份）。
+      // span 即身份）；`!`/`^` 路径中间节点（操作符 span 即身份）。
       // 开括号 offset memo `_:genid<N>`，可信构造免深验
       s_kind = @nquads.TermKind::BNode
       s_view = self.fresh_bnode(quad.s)
     } else if c0 == b'"' || c0 == b'\'' {
-      // N3 役10：verb ::= expression，主语位字面量合法——同宾语位口径
+      // verb ::= expression：主语位字面量合法——同宾语位口径
       //（物化 + 深验就地执行）
       let v = self.materialize_literal(quad.s, quad.prefix_version)
       let v = self.gate_literal(v, span=quad.s)
@@ -773,7 +773,7 @@ pub fn N3Materializer::materialize_quad(
       }
     }
   }
-  // 谓词位：pk 出账判定（'a' 缩写 KwA → rdf:type；役5 起活性裁定在引擎——
+  // 谓词位：pk 出账判定（'a' 缩写 KwA → rdf:type；活性裁定在引擎——
   // 失效的 a 是 PrefName 裸名，字节嗅探已退役）；全 IRI 零拷贝；其余 PrefName 展开。
   // RDFFirst/RDFRest 合成谓词臂 = ADR-003b 显式链预留位（N3 当前死臂）
   let predicate : ArrayView[Byte] = if quad.pk is PredKind::RDFFirst {
@@ -792,13 +792,13 @@ pub fn N3Materializer::materialize_quad(
     let pspan = (start, self.arena.length() - start)
     slice_span(self.arena[:], pspan) // 词表构造可信，免深验
   } else if quad.pk is PredKind::SameAs {
-    // `=` 等同谓词（役7）：owl:sameAs（词表构造可信，免深验）
+    // `=` 等同谓词：owl:sameAs（词表构造可信，免深验）
     let start = self.arena.length()
     self.push_vocab(@nquads.owl_sameas)
     let pspan = (start, self.arena.length() - start)
     slice_span(self.arena[:], pspan)
   } else if quad.p.1 == 0 {
-    // rdf:nil 标记（空集合谓位，役34）：合成词表 IRI，可信免深验（s/o 同械；
+    // rdf:nil 标记（空集合谓位）：合成词表 IRI，可信免深验（s/o 同械；
     // 必须先于 raw 臂——零长 span 的 data[p.0] 恰是 `(`，会误入白名单臂）
     let start = self.arena.length()
     self.push_vocab(@nquads.rdf_nil)
@@ -809,16 +809,16 @@ pub fn N3Materializer::materialize_quad(
     self.data[quad.p.0] == b'{' ||
     self.data[quad.p.0] == b'=' ||
     self.data[quad.p.0] == b'(' {
-    // 役10 词位扩展：非词项谓词原文保真直出——字面量/变量谓词按原文重发
+    // 词位扩展：非词项谓词原文保真直出——字面量/变量谓词按原文重发
     // （cwm 口径）；`[`/`{`/`(` 谓词只持开括号 token span，保真以 token 为界
-    // （役34 集合谓位：身份 = 开括号，ADR-003a，与 s/o 位同口径）。
-    // 役17 增 `=`：规则蕴含 `=>`（N3Implies，全 token span）原文保真直出；
+    // （集合谓位：身份 = 开括号，ADR-003a，与 s/o 位同口径）。
+    // 规则蕴含 `=>`（N3Implies，全 token span）原文保真直出；
     // 裸 `=` 走上方 SameAs 臂（owl:sameAs 展开），不落此臂
     slice_span(self.data, quad.p)
   } else if quad.p.1 == 2 &&
     self.data[quad.p.0] == b'<' &&
     self.data[quad.p.0 + 1] == b'=' {
-    // 役17：规则反向蕴含 `<=`（log:impliedBy）原文保真直出——必须先于
+    // 规则反向蕴含 `<=`（log:impliedBy）原文保真直出——必须先于
     // `<` IRI 臂裁决，否则被 iri_term 误吞
     slice_span(self.data, quad.p)
   } else if self.data[quad.p.0] == b'<' {
@@ -902,7 +902,7 @@ pub fn N3Materializer::materialize_quad(
       o_kind = @nquads.TermKind::Variable
       o_view = v
     } else if c0 == b'[' || c0 == b'(' || c0 == b'!' || c0 == b'^' {
-      // fresh 结构节点：`[]` fresh / 集合单一 BNode / 路径中间节点（役3 同身份）
+      // fresh 结构节点：`[]` fresh / 集合单一 BNode / 路径中间节点（同身份）
       o_kind = @nquads.TermKind::BNode
       o_view = self.fresh_bnode(quad.o)
     } else if c0 == b'"' || c0 == b'\'' {
@@ -1052,7 +1052,7 @@ pub fn N3Materializer::materialize_all(
   self.deep_validate = deep_validate && !mode.is_light() // B2 档位：Light 关深验面
   let results : Array[@nquads.QuadEmit] = []
   let errors : Array[ParseError] = []
-  // 役20 声明名验形门（组装后账本 validate，nquads validate_helper 同层）：
+  // 声明名验形门（组装后账本 validate，nquads validate_helper 同层）：
   // 声明名必须以 `:` 收尾——`@prefix foo:bar <>.` 的 qname 形即拒。
   // 零 quad 文件也报（qname-as-prefix-in-decl 负例口径：merrs 通道点火）。
   let mut k = 0

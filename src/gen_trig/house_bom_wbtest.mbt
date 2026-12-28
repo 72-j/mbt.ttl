@@ -1,4 +1,4 @@
-// ===== house BOM 套件正例（拍3，2026-12-04）=====
+// ===== house BOM 套件正例 =====
 // 同 gen_nquads/house_bom_wbtest.mbt 头注（规范沉默 / 宽 intake / 位置 0 律
 // / 罐落 .rdf-tests/house/bom/，W3C 镜像零触碰）。trig 族全链 = 引擎（方言
 // 开关）→ TrigSliceParser → TrigMaterializer（base_fallback 套件口径）。

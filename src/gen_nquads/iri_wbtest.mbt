@@ -278,7 +278,7 @@ test "remove_dot_segments: edge cases" {
 
 ///|
 test "remove_dot_segments: ends with slash" {
-  // 尾斜杠保留（2026-09-04 修正：目录引用语义，RFC 5.2.4 尾空段不可弃——
+  // 尾斜杠保留（目录引用语义，RFC 5.2.4 尾空段不可弃——
   // 旧口径吞尾斜杠，base /a/ 上解析 #x 误得 /a#x）
   @debug.assert_eq(fn_remove_dot_segments("/a/b/"), "/a/b/")
   @debug.assert_eq(fn_remove_dot_segments("/a/b/c/./"), "/a/b/c/")

@@ -43,7 +43,6 @@ pub(all) enum N3Dialect {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend N3Dialect with Eq::{equal, not_equal}
 
 ///|
@@ -108,10 +107,10 @@ priv enum SlotType {
 ///   subject/predicate/graph = 进入时外层槽位快照（弹栈恢复用）。
 ///   ret_state = 返回状态：开括号转移行定夺（顶层/嵌套层各写各的），
 ///               帧只是携带表已做的决策；pop 时兑现——state 由表管理的唯一例外。
-///               役14 宾位尾随收口按事件改写（path_obj_close：Dot/Comma/
+///               宾位尾随收口按事件改写（path_obj_close：Dot/Comma/
 ///               Semicolon 各指各的归位态）——mut。
 ///   as_subject = fresh 节点落位：true = 外层 s 槽（主位进入），false = 外层 o 槽（宾位进入）。
-///   as_pred = 役10 公式谓词位：true = 弹栈身份落外层 p 槽（谓词位进入，
+///   as_pred = 公式谓词位：true = 弹栈身份落外层 p 槽（谓词位进入，
 ///             open_formula_pred 专用；与 as_subject 互斥，pop 三向裁决）。
 ///   prev_node/node_seq = 集合链上一节点与节点序号（Collection 专用；BnodeProp/Formula 恒 None/0）。
 priv struct Slot {
@@ -129,11 +128,10 @@ priv struct Slot {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 // 归位说明：`PredKind`（`n3.mbt` 直产件内声明）与 `N3PendingQuad`（同）的 Eq 提升
 // **必须写在手写件**（生成物禁手写；`n3.mbt` 由 n3gen 直产，G9 黄金门比对）。
 pub extend PredKind with Eq::{equal, not_equal}
 
 ///|
-// W18 同上：`N3PendingQuad` 的 Eq 提升（`pub extend` 与声明同包即可，无需改产线）。
+// `N3PendingQuad` 的 Eq 提升（`pub extend` 与声明同包即可，无需改产线）。
 pub extend N3PendingQuad with Eq::{equal, not_equal}

@@ -1,4 +1,4 @@
-// ===== house 引用三元组壳后缀正罐（拍 2026-12-28）=====
+// ===== house 引用三元组壳后缀正罐 =====
 // 缺口面（门面往返罐揭出）：壳内字面量成分带 `@lang` / `^^datatype` 后缀时，共享拆项
 // `triple_term_inner_terms` 把后缀当成第 4 项 ⇒ 严格档组装层误拒合法文档
 // （"Triple term must have exactly 3 terms"）。宽松档不经组装层轻验、套件 runner 走

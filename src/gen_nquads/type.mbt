@@ -17,11 +17,9 @@ pub(all) enum TermType {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TermType with Eq::{equal, not_equal}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TermType with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
@@ -37,7 +35,6 @@ pub struct QuadSpan {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend QuadSpan with @moonbitlang/core/debug.Debug::{to_repr}
 
 // PendingQuad 已由生成的 nquads.mbt 自带（槽位名 subject/predicate/object/graph），
@@ -61,5 +58,5 @@ pub extend QuadSpan with @moonbitlang/core/debug.Debug::{to_repr}
 // }
 
 ///|
-// W18（2026-09-22 主仓半·二）：`ResetScope`/`NQuadsPendingQuad` 的提升已由**模板直产**
-// （codegen_effects.mbt / codegen.mbt 各发显式提升，黄金门逐字节钉）——手写件条目删除防 [4056] 撞车。
+// `ResetScope`/`NQuadsPendingQuad` 的提升由模板直产（codegen_effects.mbt / codegen.mbt
+// 各发显式提升，黄金门逐字节钉）——手写件不重复声明，防 [4056] 撞车。

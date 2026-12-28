@@ -61,7 +61,7 @@ fn[L] TrigSliceParser::line_before(
 
 ///|
 /// PrefName 存在性检查：prefix 必须在声明账本中（从尾向前扫 = 后声明覆盖）。
-/// "no colon" 的裸词**不在本层拒绝**（役35 35-B1 改口径，见下方注释）。
+/// "no colon" 的裸词**不在本层拒绝**（见下方注释）。
 fn prefix_declared(
   data : ArrayView[Byte],
   prefixes : Array[(Span, Span)],
@@ -77,7 +77,7 @@ fn prefix_declared(
     }
   }
   if colon < 0 {
-    // 役35 **35-B1**（R-T13/C-T13）：**无冒号裸词在组装层不再二次裁决**。
+    // **无冒号裸词在组装层不再二次裁决**（R-T13/C-T13）。
     // 词性/合法性已由转移表裁定（listed ⇒ `KeywordX` 词位行；未列 ⇒ 表上无行 ⇒
     // 引擎先拒 ⇒ 到不了这里）；本层只认"裸名 = **空前缀本地名**"（§AS.8 ⑤"照
     // `PrefName` 径"的兜底）。默认（空）前缀**未声明**时，物化层按"未声明前缀"
@@ -170,7 +170,7 @@ fn validate_term(
   }
   // 数值/布尔字面量（span 口径，轻量验证）：物化层展开 typed literal，无前缀依赖。
   // 数值族（含前导点 `.1`/符号 `-.2e3`）统一交 is_numeric_span 复核（词法同口径）；
-  // 布尔词同源（役29 R-15：识别件独此一份，gen_nquads/numeric.mbt）
+  // 布尔词同源（R-15：识别件独此一份，gen_nquads/numeric.mbt）
   if c0 == b'.' || c0 == b'+' || c0 == b'-' || (c0 >= b'0' && c0 <= b'9') {
     if @nquads.is_numeric_span(data, span.0, span.1) {
       return None
@@ -274,7 +274,7 @@ fn[L] TrigSliceParser::assemble(
 ) -> QuadSpan raise ParseError {
   // ★3 合成谓词归一：**只有"合成谓词族"**（`RDFFirst`/`RDFRest`——集合链 quad 谓词无字节，
   // p 槽 None + pk 标记）才以 (0,0) 占位过缺槽检测，物化层据 pk 合成词表 IRI、永不读 p 字节。
-  // 役35 A1（R-T13/C-T13）**顺链修正**：新族 `KwA`（谓词位 `a` = turtle `rdf:type` 简写）
+  // **顺链修正**：新族 `KwA`（谓词位 `a` = turtle `rdf:type` 简写）
   // **有真实字节**（p 槽就是 `a` 的 span）⇒ 不得入此归一（否则 p 被置 (0,0)、字节丢失）。
   // 口径：**按族显式分派**，不用 `非 Normal 即合成` 的隐式判据（pk 加族时由本处与门共同把关）。
   let pending = if pending.pk is PredKind::RDFFirst ||

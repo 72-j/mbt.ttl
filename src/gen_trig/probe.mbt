@@ -1,5 +1,5 @@
 // ===== 装配层补充（Assembly）：测试驱动面（probe）=====
-// P4.2（2026-09-14）：给跨包 quicktest 一个**窄入口**——喂一个 TrigEvent，回一档归一化响应。
+// 给跨包 quicktest 一个**窄入口**——喂一个 TrigEvent，回一档归一化响应。
 //
 // 为什么不是"把 internals 全开 pub"：trig 的 Context/Effect 传递依赖装配层类型
 // （SlotType/Slot/PredKind），全开面既污染公共面、又会让 public-depends-on-private 复现。
@@ -8,11 +8,11 @@
 //   pub(all) enum TrigProbeResponse { Continue | EmitQuad(TrigPendingQuad) | Done | Failed(TrigActionError) }
 //   pub struct TrigProbe { priv … }   /  pub fn TrigProbe::new() / pub fn TrigProbe::step_all(event)
 //
-// 面收口（役 2，2026-09-18）：公开面只留 **`new` + `step_all` + `state`**——
+// 面收口：公开面只留 **`new` + `step_all` + `state`**——
 //   · `stack_view`（P4.2h 量测遗产，零引用）**删除**；
 //   · `step_once`（内部件）与 `step`（吞事件旧口径）收 priv（`step` 仅剩包内钉子用）；
-//   · `state` **保留公开**：它不是遗产而是**观测面**——役 7 的引擎侧转移普查要拿它
-//     与模型的 `next_state` 逐对比对（只比响应会漏掉"状态漂移"这类分道，变异实证见 todo §N）。
+//   · `state` **保留公开**：它不是遗产而是**观测面**——引擎侧转移普查要拿它
+//     与模型的 `next_state` 逐对比对（只比响应会漏掉"状态漂移"这类分道）。
 // 要量测请写临时 probe/测试，用完即删；新面只在"有常驻门的真实消费者"时才开。
 //
 // 与引擎主循环（`TrigEngine::next`）同机械的三点，缺一不可：
@@ -108,20 +108,18 @@ pub fn TrigProbe::new() -> TrigProbe {
   { ctx, handler: { actions: TrigActionsImpl::new(), ctx, }, }
 }
 
-// 沿革（役 2，2026-09-18）：此处原有量测遗产两件——`TrigProbe::state`（P4.2e 逐步对照用）
-// 与 `TrigProbe::stack_view`（P4.2h 帧栈对照用）。`stack_view` 零引用且收 priv 后撞
-// `unused_value`（`--deny-warn` 红）⇒ **删除**；`state` 则因役 7 的引擎侧普查需要观测面而**保留**
-// （见文件头"面收口"注）。要再量测请写临时 probe/测试，用完即删。
+// 此处原有量测遗产两件（state / stack_view）：`stack_view` 零引用已删；`state` 因
+// 引擎侧普查需要观测面而保留（见文件头"面收口"注）。要再量测请写临时 probe/测试，用完即删。
 
 ///|
-/// 当前引擎状态（**观测面**：役 7 引擎侧转移普查与模型 `next_state` 逐对比对用）。
+/// 当前引擎状态（**观测面**：引擎侧转移普查与模型 `next_state` 逐对比对用）。
 /// 只读投影，不暴露 `ctx`；业务代码勿依赖——它承诺的是"引擎此刻在哪一态"。
 pub fn TrigProbe::state(self : TrigProbe) -> TrigState {
   self.ctx.state
 }
 
 ///|
-/// **槽位快照**（值级数据面观测面，2026-09-19 开面，对齐 n3v2 `N3SlotSnapshot`）：
+/// **槽位快照**（值级数据面观测面，对齐 n3v2 `N3SlotSnapshot`）：
 /// 只读读数，字段面 = trig ctx 四槽（与模型 `Model` 同形）。
 /// 用途：**数据面（TOML `[actions]`）⟷ 引擎** 的值级对拍（见 `quicktest/data_face.mbt`）。
 /// 纪律与**回收条件**：①值级对拍门降级或撤销 ⇒ 本面**同笔回收**；②更窄等价投影不存在
@@ -144,11 +142,11 @@ pub fn TrigProbe::slots(self : TrigProbe) -> TrigSlotSnapshot {
 }
 
 ///|
-/// **帧面视图**（帧栈观测面，§AN.13，2026-09-19 开面；与 n3v2 `N3FrameView` 同笔同位）：
+/// **帧面视图**（帧栈观测面，§AN.13；与 n3v2 `N3FrameView` 同笔同位）：
 /// `ctx.slot_stack` 单帧的**只读值拷贝**——数据面 `frame.*` 条目（trig 现为
 /// `object=frame.open_span` 一族：list 族合成节点身份在 `RefId` 空间即帧 `open_span`）
 /// 与弹帧恢复要读**引擎真帧**。
-/// 沿革：本文件原有 `stack_view`（P4.2h 量测遗产）在役 2 因**零引用**删除；本面是同族**复活**，
+/// trig 的 `stack_view`（量测遗产）曾因零引用删除；本面是同族复活，
 /// 带**常驻消费者**（`quicktest/data_face.mbt` 的数据面值级对拍门）。
 /// 纪律与**回收条件**（同 `state()` / `slots()`）：①数据面帧面消费门降级或撤销 ⇒ 本面**同笔回收**；
 /// ②更窄等价投影不存在（帧是**栈**，不给栈序/栈顶即无法判"弹帧恢复"这类跨步语义）；
@@ -186,7 +184,7 @@ pub fn TrigProbe::frames(self : TrigProbe) -> Array[TrigFrameView] {
 ///|
 /// 单步驱动（**忽略发射队列**）：喂一个事件 → 一档响应（step / interpret 同引擎同序）。
 /// `Sequence` 内的余量仍入 `ctx.emit_queue`（由调用方排空）。
-/// 收面（役 2，2026-09-18）：内部件（`step_all` / `step` 同包调它）⇒ 收 priv。
+/// 收面：内部件（`step_all` / `step` 同包调它）⇒ 收 priv。
 fn TrigProbe::step_once(
   self : TrigProbe,
   event : TrigEvent,
@@ -227,7 +225,7 @@ pub fn TrigProbe::step_all(
 ///|
 /// 单步驱动（旧口径，**会吞入参事件**）：喂一个事件 → 一档响应（队列排空 / step / interpret）。
 /// 保留给既有调用方与钉子；新代码请用 `step_all`（③ 口径）。
-/// 收面（役 2，2026-09-18）：**吞事件旧口径、quicktest 零引用**，且 n3v2 侧 P5.2 已明裁不开
+/// 收面：**吞事件旧口径、quicktest 零引用**，且 n3v2 侧已明裁不开
 /// （`gen_n3v2/probe.mbt:8-9`）⇒ 与 n3v2 对齐收 priv；窄入口只剩 `new` + `step_all`。
 fn TrigProbe::step(self : TrigProbe, event : TrigEvent) -> TrigProbeResponse {
   if self.ctx.emit_queue.length() > 0 {

@@ -13,18 +13,13 @@
 //   ⑤ 权重口径 / shrink 安全性 / remap 恒等
 //   ⑥ label 钉子：resp:Done 不可达（引擎机制活、表零引用——与 nquads 同款"声明未引用"）
 //
-// **P4.2d 阻塞门与已知模型盲区（口径纪律：不适用要写明，不悄悄删）**：
+// **阻塞门与已知模型盲区（口径纪律：不适用要写明，不悄悄删）**：
 //   阻塞门：随机属性门 / 覆盖率运行门 / shrink 收敛门 / 多种子 random check——
-//   四门都需要 "模型 ≡ 引擎"在随机探索下成立。已知漂移领土（P4.2d，复开前先清账）：
-//   ① 注解收集态（step 6 Semicolon，见 runner.mbt P4.2c 战报）；
+//   四门都需要 "模型 ≡ 引擎"在随机探索下成立。已知漂移领土（复开前先清账）：
+//   ① 注解收集态（step 6 Semicolon）；
 //   ② directive_at 盲区（引擎 (ExpectDirectiveEnd, Dot) 挂 @守卫，模型无字段恒
-//      Continue——本役引擎实测新发现，锚点门②避路绕行）；
-//   ③ list slot_stack 盲区（list_first 经栈发射 EmitQuad(PredObj)，模型无栈字段
-//      恒 Error(1) 吸收 ⇒ ListAfterElem 模型侧不可达——本役 BFS 新发现）；
-//      **P4.2f 已消**（ADR-QM-009 快照档：`emit_*` 去前置判据 ⇒ list 内层路径打通，
-//      `ListAfterElem` 由"模型不可达"升级为正向断言；可达 35 → **36**，无模型状态 0）；
-//   ④ 图块 graph=Some（引擎发射带图名，模型 graph 恒 None）。
-//   P4.2d 收口后从注释里复活四门并扩全形态表。
+//      Continue；锚点门②避路绕行）。
+//   收口后从注释里复活四门并扩全形态表。
 // ========================================
 
 ///|
@@ -137,7 +132,7 @@ fn slot_key(model : Model) -> (ModelState, Bool, Bool, Bool) {
 }
 
 ///|
-/// 勘探去重键（P4.2e，2026-09-15）：在四槽形态键上**加"有无帧"位**。
+/// 勘探去重键：在四槽形态键上**加"有无帧"位**。
 /// 帧模型落地后，`[`/`(` 的分支会与无帧路径落在同一 `(状态, s, p, o)` 上；
 /// 若仍按四槽去重，带帧模型会被吞掉 ⇒ list/集合路径不再勘探（实测：丢 `Rbracket`/`Rparen`）。
 fn explore_key(model : Model) -> (ModelState, Bool, Bool, Bool, Bool) {
@@ -215,9 +210,9 @@ test "指标·转移普查: valid ⟺ model_exec 全对一致 + 计数守恒" {
         legal = legal + 1
         // 合法转移的响应构造子空间：Continue / EmitQuad / Error(1)——
         // 绝不是未定义码 Error(0)，也绝不是 Done（Done 声明未引用，见 label 钉子门）
-        // 例外（P4.2d 第四步，2026-09-15）：**带守卫的行**合法性与模型响应不再等价——
-        // valid 表只看 (状态, 命令)，守卫是运行时条件；`blank_model` 下守卫位为假 ⇒
-        // 模型按"守卫为假 ⇒ 引擎拒"给 Error(0)。目前唯一守卫行 = (ExpectDirectiveEnd, Dot)。
+        // 例外：**带守卫的行**合法性与模型响应不再等价——valid 表只看 (状态, 命令)，
+        // 守卫是运行时条件；`blank_model` 下守卫位为假 ⇒ 模型按"守卫为假 ⇒ 引擎拒"
+        // 给 Error(0)。唯一守卫行 = (ExpectDirectiveEnd, Dot)。
         let guarded = state == ExpectDirectiveEnd && command is Dot
         if !guarded {
           assert_false(response is Error(0))
@@ -232,8 +227,7 @@ test "指标·转移普查: valid ⟺ model_exec 全对一致 + 计数守恒" {
     }
   }
   // 组合数守恒（改表即变，写死防漏）：37 状态 × 35 命令 = 1295，合法 211 / 非法 1084
-  // （+1 状态 × +1 命令 + 12 行 ⇒ 合法 195 → 206 → 207 → 211；U5 表刀 +4 =
-  //  Tilde 链自环 ×2 + 嵌套注解入口 ×2，2026-11-03；表源规模见 `spec.md` §5.3）
+  // （表源规模见 `spec.md` §5.3）
   assert_eq(legal + illegal, 37 * 35)
   assert_eq(legal, 211)
   assert_eq(illegal, 1084)
@@ -453,13 +447,11 @@ test "指标·结构钉子: 可达 37 / 无死态（ExpectVerbRequired、ListAft
       None => missing_states = missing_states + 1
     }
   }
-  // P4.2f 重标（2026-09-17，ADR-QM-009）：快照档后 `ListAfterElem` 不再被 Error(1) 吸收
-  // ⇒ 37 个状态全部可达、无模型侧死态。少一个即结构被破坏（钉子只升级、不删）。
+  // 37 个状态全部可达、无模型侧死态。少一个即结构被破坏（钉子只升级、不删）。
   assert_eq(reachable_states, 37)
   assert_eq(missing_states, 0)
-  // P4.2d 第二步（2026-09-15）：`[actions].writes` 落地后，模型有了 `enter_graph` → `graph`
-  // 的写入臂 ⇒ 旧钉子"graph 恒空"**升级为正向断言**：可达状态里必须出现 graph 非空
-  // （含图名图块）。钉子不许删，只许升级——盲区从"存在"转为"消失且被钉住"。
+  // 正向断言：可达状态里必须出现 graph 非空（含图名图块）——模型有 `enter_graph`
+  // → `graph` 写入臂。钉子不许删，只许升级——盲区从"存在"转为"消失且被钉住"。
   let mut graph_seen = false
   for state in all_states() {
     match state_model_of(state_models, state) {
@@ -578,9 +570,8 @@ test "指标·强制形态: 23 态单形态（BFS 派生 ⟺ 声明表）+ 负�
     (ExpectTildeEnd, true, true, true),
     (GraphExpectDotOrGraph, true, true, true),
     (GraphExpectTildeEnd, true, true, true),
-    // 注解族（P4.2d 第二步校正，2026-09-15）：`annot_body_verb` 写 `predicate`
-    // 已在 `[actions].writes` 落地 ⇒ 注解动词臂**落 P 槽**；体宾语经 `set_object` 落 O。
-    // 旧形 (✓,∅,∅)/(✓,∅,✓) 是"P 未建模"时期的钉子。
+    // 注解族：`annot_body_verb` 写 `predicate` ⇒ 注解动词臂**落 P 槽**；体宾语经
+    // `set_object` 落 O。
     (AnnotExpectObject, true, true, false),
     (AnnotExpectEnd, true, true, true),
     (GraphAnnotExpectObject, true, true, false),
@@ -667,7 +658,7 @@ test "指标·shrink 安全 + remap 恒等（全对）" {
 /// ⑦ label 钉子：resp:Done 不可达——trig_base.toml [[effects]] 声明了 Done
 /// （semantics = "stop"），引擎机制也是活的（interpret 的 `TrigEffect::Done => Stop`
 /// 与 handle_done 派发都在），但全表 29 条 effect 引用零处使用 Done ⇒ probe 的
-/// Done 分支永不触发（2026-09-15 grep 实测）。与 nquads 同款"声明未引用"，
+/// Done 分支永不触发（全表 grep 实测）。与 nquads 同款"声明未引用"，
 /// 对称地钉成"不适用"；表里将来加 Done 行时本门先红。
 test "指标·label 钉子: resp:Done 不适用（表零引用）+ 引擎单步无 Done" {
   // 模型侧：全 (状态, 命令) 对的响应永非 Done
@@ -690,8 +681,7 @@ test "指标·label 钉子: resp:Done 不适用（表零引用）+ 引擎单步�
 }
 
 ///|
-/// **权重表钉子**（2026-09-18 补，覆盖率实测发现 `command_weight` 有臂从没被查过——
-/// 例如 `"Caret"`）：35 个命令名逐条等值 + 表外名回落 1（+1 = `KeywordX`）。
+/// **权重表钉子**：35 个命令名逐条等值 + 表外名回落 1（+1 = `KeywordX`）。
 /// 权重决定随机门的分布（属判据面）⇒ 改表即红，必须与
 /// `pbtgen/n3trig/quick_machine_trig.toml` 的 `[business.weights]` 同笔说明。
 test "指标·权重表逐名等值（35 名全量 + 默认档）" {
@@ -746,12 +736,9 @@ test "指标·权重表逐名等值（35 名全量 + 默认档）" {
 }
 
 ///|
-/// **默认臂名单**（役 6，2026-09-18）：28 条 `// TODO(P0): 未识别 action none` 的保守臂。
-/// 沿革：2026-11-07 随笔推（102d851 模型镜像清偿役真臂化——(ExpectTildeEnd, BlankNode) /
-/// (GraphExpectTildeEnd, BlankNode) 换 annot 帧栈真机械（Tilde 链自环臂）出名单，30 → 28；
-/// 役时门数字未随笔推，CI 静态门解蔽清账役一并补记）。
+/// **默认臂名单**：28 条 `// TODO(P0): 未识别 action none` 的保守臂。
 ///
-/// 纪律（评审 P1-4）：**默认臂 ≠ 已验证**——生成器按名猜不准 action 语义时给的是保守档，
+/// 纪律：**默认臂 ≠ 已验证**——生成器按名猜不准 action 语义时给的是保守档，
 /// 响应正确性**没有判据**；本名单给它们建账，防"模型悄悄退化成 90% 保守臂而门全绿"。
 /// 名单手工维护（测试读不到源码），源码侧另有 CI 扫描门（`Default arms bookkeeping`）
 /// 按 `TODO(P0):` 计数钉住——两处一起才防得住"悄悄多一条保守臂"。
@@ -790,7 +777,7 @@ fn default_arms() -> Array[(ModelState, Command)] {
 }
 
 ///|
-/// 默认臂名单门（役 6）：数量 + 每条"仍是合法臂 + 响应落在保守档"。
+/// 默认臂名单门：数量 + 每条"仍是合法臂 + 响应落在保守档"。
 /// 例外一处（与 §2.2 转移普查同款）：`ExpectDirectiveEnd+Dot` 是**唯一带运行时守卫**的保守臂，
 /// `blank_model` 下守卫位为假 ⇒ 该行按"保守拒"给 `Error(0)`，故对它只断言"在册且在册位合法"。
 test "指标·默认臂名单门: 28 条保守臂在册（合法 + 保守档，守卫行单列）" {
@@ -931,7 +918,7 @@ fn model_state_of_engine(state : @trig.TrigState) -> ModelState {
 }
 
 ///|
-/// **状态见证路径账**（役 7 的输入）：每个可达状态一条从初始状态可达的路径。
+/// **状态见证路径账**：每个可达状态一条从初始状态可达的路径。
 /// 与 `reachable_witness_paths()`（按**命令名**记账）同一套边口径：边 = `valid`，下一态跑模型；
 /// 差别只在记账键——引擎侧普查要"把引擎开到某状态"，那就需要一条**路**，不是一份名单。
 fn reachable_state_witness_paths() -> Array[(ModelState, Array[Command])] {
@@ -956,9 +943,9 @@ fn reachable_state_witness_paths() -> Array[(ModelState, Array[Command])] {
 }
 
 ///|
-/// **役 7：引擎侧独立转移普查**。
+/// **引擎侧独立转移普查**。
 ///
-/// 要清的存疑（评审 §4）：现有普查（`指标·转移普查`）两侧**都在测试侧**
+/// 要清的存疑：现有普查（`指标·转移普查`）两侧**都在测试侧**
 /// （`valid` 生成物 ⟷ `model_exec` 手维护实例）；引擎真实转移面只被随机门 / 锚点门 /
 /// 见证路径门**抽样**验证——若 `valid` 表漏掉一条引擎真有的边，那三门可能全绿。
 ///
@@ -967,7 +954,7 @@ fn reachable_state_witness_paths() -> Array[(ModelState, Array[Command])] {
 /// 每对**新建 probe + 新模型**（干净复位，符合 qcs 逐用例口径）；失败输出
 /// `(状态+命令)` 清单，不是"门挂了"。
 ///
-/// ⚠ **状态必须一起比**（变异实证，2026-09-18）：只比响应时，把默认臂
+/// ⚠ **状态必须一起比**（变异实证）：只比响应时，把默认臂
 /// `(ExpectVerbOrEnd, Semicolon)` 的**目标状态**改坏（`model` → `ExpectTildeEnd`），本门依旧报
 /// "分道 0"（那一轮只有随机门抓到）——因为两边响应都是 `Continue`。补上
 /// `system.probe.state()` ⟷ `next_model.state` 的比对后，同一变异本门即红。

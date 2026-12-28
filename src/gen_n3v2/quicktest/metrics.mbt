@@ -1,12 +1,8 @@
-// ========================================
-// Metrics — 枚举件 + 全臂冒烟门（**手维护层**；对齐 trig quicktest 的 metrics.mbt 角色）
-// ========================================
-// 定位（moonttl/todo.md §C 役 14 的第一步可跑件）：先给「全状态 / 全命令」枚举与全臂冒烟，
-// 覆盖率门（路径驱动）/结构钉子/引擎侧普查按 trig P4.3 形态在其上继续搭。
-// 纪律：枚举是**手工维护**的数据面——IR（n3_fsm.toml）变了这里必须同笔改，数字门会替你把关。
+// ===== Metrics — 枚举件 + 全臂冒烟门（手维护层；对齐 trig quicktest 的 metrics.mbt）=====
+// 纪律：枚举是手工维护的数据面——IR（n3_fsm.toml）变了这里必须同笔改，数字门会替你把关。
 
 ///|
-/// 全部状态（源 [[states]]，55 个；R-18 同源刷新 +BnpExpectIdNode/+BnpIdAfterClose）
+/// 全部状态（源 [[states]]，55 个）
 fn all_states() -> Array[ModelState] {
   [
     ExpectSubject,
@@ -126,8 +122,7 @@ fn blank_model(state : ModelState) -> Model {
 /// **全臂冒烟门**：55 状态 × 41 命令，每对都跑一次 `model_execute`。
 /// 判据两条：
 ///   ① 对数守恒（55 × 41 = 2255）——防枚举漏项；
-///   ② 合法对 = **386**（= `valid.mbt` 真行数；R-18 后 53/376 → 55/384 → 55/386，
-///     U5 表刀 +2 = Tilde 链自环 + 嵌套注解入口，2026-11-03）——结构钉子：臂表漂了这里就红。
+///   ② 合法对 = **386**（= `valid.mbt` 真行数）——结构钉子：臂表漂了这里就红。
 /// 本门只证"每条臂都能执行一次"（覆盖率用途），**不**替代随机门/锚点门的语义对拍。
 test "n3v2 全臂冒烟：55×41 全对 + 合法对 386（臂表结构钉）" {
   let mut pairs = 0
@@ -153,60 +148,46 @@ test "n3v2 全臂冒烟：55×41 全对 + 合法对 386（臂表结构钉）" {
 test "n3v2 权重表逐名等值（41 名全量 + 默认档）" {
   let expected : Array[(String, Int32)] = [
     ("At", 1),
-    ("Is", 1), // 【0 → 1（排除片转正，2026-09-19）】：IsProp 词行 = 既有 set_predicate 面（fsm_out 同源在册），零新增机械
-    ("Of", 1), // 【0 → 1（排除片转正，2026-09-19）】：is_of 晋声明 action + 发射族倒装交换/结算（引擎 take_pending/settle_inversion 同形）
+    ("Is", 1),
+    ("Of", 1),
     ("Dot", 3),
     ("EOF", 0),
-    ("Has", 1), // 【0 → 1（排除片转正，2026-09-19）】：六行原地 no-op（同态 Continue 无 action，现代口径 has 直读不倒装）；Is=0 下 ExpectIsProp 族不可达 ⇒ 零机械
+    ("Has", 1),
     ("Iri", 3),
-    ("Anon", 1), // 【0 → 1（Batch 2，2026-09-19）】：`[]` 合成单事件纯槽位写（lexer_adapter:359-375）
-    // 【0 → 1（排除片转正 Batch 1 前半，2026-09-19）】：路径族**正向**放开——§V.4 两应舞；
-    // 尾随跳发射旗 `nfwd:` 词表坍缩（path_hop_tail/path_verb_hop，引擎 :580/:791 参数旗）。
-    // `ImpliedBy` 已零机械转正（役 2 / 2a，2026-09-21）：IR 全 5 行 = `set_predicate`，
-    // 与 `Implies` 逐行同形（无反向旗、不涉恢复道）。
-    // `Caret` 已转正（役 2 / 2b，2026-09-21）：fwd 墙后 skip-to-Dot 恢复道**入模**
-    // （`[type_mapping.recovery_close]` 声明门：recovering + Skip + recovery_enter/swallow，
-    // 探针面同扩 ⇒ 随机门/普查门自此能判恢复道）；IR 行与 Bang 共用，零新增机械。
+    ("Anon", 1), // `[]` 合成单事件，纯槽位写
     ("Bang", 1),
     ("Caret", 1),
     ("Comma", 1),
     ("Tilde", 1),
     ("BaseKw", 1),
     ("Equals", 1),
-    // 【0 → 1（笔 3c 下半·三，2026-09-19）】：公式族放开——as_pred 弹帧回写开通后
-    // 谓位反例两侧同步（锚点⑤⑥值级钉死），随机门组合路径实测通过（Lbrace=2/Rbrace=2）。
     ("Lbrace", 1),
-    ("Lparen", 1), // 【0 → 1（Batch 3，2026-09-19）】：集合族放开——path_elem_hop 四疑点反例定夺
+    ("Lparen", 1),
     ("Rbrace", 1),
-    ("Rparen", 1), // Batch 3 同笔：list_nil/path_elem_close 收口
-    ("Implies", 1), // Batch 1 前半同笔（见 Bang 行注）
+    ("Rparen", 1),
+    ("Implies", 1),
     ("Literal", 3),
-    ("Unknown", 1), // HOLD 族转正（2026-09-20，与 TOML 权重同笔）
-    // R-17 转正（2026-09-20）：set_id_subject 真臂入模（帧位 id_subject + 条件
-    // ret_state）⇒ 权重放开与 TOML/business 同笔；原排除理由（R-17 值级缺口）退役
+    ("Unknown", 1),
     ("Id", 1),
-    ("Invert", 1), // HOLD 族转正（2026-09-20，与 TOML 权重同笔）
-    ("AnnotEnd", 1), // HOLD 族转正（2026-09-20，与 TOML 权重同笔）
-    ("ForAllKw", 1), // HOLD 族转正（2026-09-20，与 TOML 权重同笔）
-    ("KeywordA", 1), // Batch 2：pk=引擎侧非模型槽 span 轴不可见（= SameAs 先例）；降级道需 @keywords（0 死）
-    ("KeywordX", 1), // HOLD 族转正（2026-09-20，与 TOML 权重同笔）
-    // 【0 → 1（笔 3c 下半·四，2026-09-19）】：Bnp 族放开——as_pred 弹帧回写开通后
-    // 谓位反例两侧同步双发（内 (59,4,5) + 外 (3,59,58)，锚点⑥值级钉死），组合面
-    // 九案探针全绿（宾/主/嵌套/罩内谓位/逗号/bnp⊃formula/formula⊃formula/谓位公式⊃bnp）。
+    ("Invert", 1),
+    ("AnnotEnd", 1),
+    ("ForAllKw", 1),
+    ("KeywordA", 1),
+    ("KeywordX", 1),
     ("Lbracket", 1),
     ("PrefName", 2),
     ("PrefixKw", 1),
     ("Rbracket", 1),
-    ("Variable", 1), // Batch 2：`?x` 整词单 token 槽位装词 id
+    ("Variable", 1), // `?x` 整词单 token
     ("BlankNode", 2),
-    ("ForSomeKw", 1), // HOLD 族转正（2026-09-20，与 TOML 权重同笔）
-    ("ImpliedBy", 1), // 【0 → 1（役 2 / 2a，2026-09-21）】：与 Implies 逐行同形（5 行 set_predicate）⇒ 零机械；Caret 仍 0（R-19 恢复道，2b）
+    ("ForSomeKw", 1),
+    ("ImpliedBy", 1), // IR 全 5 行 = set_predicate，与 Implies 逐行同形
     ("Semicolon", 1),
-    ("VersionKw", 1), // HOLD 族转正（2026-09-20，与 TOML 权重同笔）
-    ("AnnotStart", 1), // HOLD 族转正（2026-09-20，与 TOML 权重同笔）
-    ("KeywordsKw", 1), // HOLD 族转正（2026-09-20，与 TOML 权重同笔）
-    ("TripleTerm", 1), // Batch 2：`<< s p o >>` 整词单 token（lexer_mbt:315-345 平衡配对，gate_tt 验证层深验）——无内层事件道
-    ("BracketTripleTerm", 1), // Batch 2：`<<( )>>` 括号壳整词（lexer_mbt:278-313）同上
+    ("VersionKw", 1),
+    ("AnnotStart", 1),
+    ("KeywordsKw", 1),
+    ("TripleTerm", 1), // `<< s p o >>` 整词单 token，无内层事件道
+    ("BracketTripleTerm", 1), // `<<( )>>` 括号壳整词，同上
   ]
   // 权重表全量 = 命令枚举全量（两条清单漂了就红）
   assert_eq(expected.length(), 41)
@@ -311,11 +292,10 @@ fn transition_expectation_is_anywhere(name : String) -> Bool {
 }
 
 ///|
-/// **P5.6 记账（第一版：先要可达，再谈最短）**：每个可达命令名一条**从初始状态可达**的见证路径。
-/// 同源口径：起点 = `ExpectSubject`（IR 的 is_initial）；边 = `valid`（= `[[transitions]]` 派生）；
-/// 下一态**跑模型**取；命令名归一 = `command_name`。
-/// **纪律**：覆盖率门的名单必须由本函数派生，不许在门里手抄（trig P4.3 的教训）。
-/// 注意：本函数只走表（纯结构），返回的路径**尚未**经引擎验证 ⇒ 下一步必须逐条起跑验证。
+/// 每个可达命令名一条从初始状态可达的见证路径：起点 = `ExpectSubject`（IR 的 is_initial），
+/// 边 = `valid`（= `[[transitions]]` 派生），下一态跑模型取，命令名归一 = `command_name`。
+/// 只走表（纯结构），路径尚未经引擎验证 ⇒ 下一步必须逐条起跑验证；
+/// 覆盖率门的名单必须由本函数派生，不许在门里手抄。
 fn reachable_witness_paths() -> Array[(String, Array[Command])] {
   let found : Array[(String, Array[Command])] = []
   let queue : Array[Array[Command]] = [[]]
@@ -419,7 +399,6 @@ fn path_coverage_config(path : Array[Command], name : String) -> @qcs.RunConfig 
 ///          （**不是**路径声明覆盖了谁 —— 声明与执行脱钩就是假绿）；
 ///   缺口 = 分母 − 分子（逐名列出，清空即门绿）。
 /// 逐条独立起跑（qcs 覆盖判定是逐用例的）；漂移（模型 ≠ 引擎）由 `assert_check` 直接抛。
-/// 沿革：本函数取代旧 `run_path_coverage_gate()`（原只返回失败名、丢弃 `command_distribution`）。
 fn reachable_coverage_account() -> (Array[String], Array[String], Array[String]) raise {
   let witnesses = reachable_witness_paths()
   let denominator = witnesses.map(fn(pair) { pair.0 })
@@ -474,7 +453,7 @@ test "n3v2 P5.6 可达覆盖门（路径驱动·缺口清零）" {
 }
 
 ///|
-/// **覆盖率门·范围断言**（笔 4，2026-09-19）：门只跑"表上有出边"的命令名——
+/// **覆盖率门·范围断言**：门只跑"表上有出边"的命令名——
 /// 本断言把"**门没覆盖谁、为什么**"钉死，防两类事：
 ///   ① 名单悄悄少一名（见证 BFS 漏路）⇒ 这里先红（`witnessed` 与 `anywhere` 数不等）；
 ///   ② 差额里混进"其实可达"的名字 ⇒ 逐名在册断言失败。
@@ -505,17 +484,15 @@ test "n3v2 覆盖率门范围: 见证名单 = 表上有出边的命令名（差�
 /// 结构钉子用的可达状态集（BFS，边口径同上）
 fn reachable_states() -> Array[ModelState] {
   let seen : Array[ModelState] = [ExpectSubject]
-  // 帧感知签名（R-17 转正，2026-09-20）：去重键 = (态, 帧顶 ret_state)。只按态去重
-  // 会把"代表路径塌缩"带进来：BnpIdAfterClose 唯一入口 = set_id_subject **条件写**
-  // 帧 ret_state（表外运行时改写），而通往 BnpAfterObject 的首达路径从不含该绕道
-  // ⇒ 绕道路径不入队、pop 永远探不到（役 7 槽盲 artifact 同族，故本笔再翻案）。
+  // 去重键 = (态, 帧顶 ret_state)：只按态去重会把"代表路径塌缩"带进来——BnpIdAfterClose
+  // 唯一入口 = set_id_subject 条件写帧 ret_state（表外运行时改写），而通往
+  // BnpAfterObject 的首达路径从不含该绕道 ⇒ 绕道路径不入队、pop 永远探不到。
   let sigs : Array[(ModelState, ModelState?)] = [(ExpectSubject, None)]
   let queue : Array[Array[Command]] = [[]]
   while queue.length() > 0 {
     let path = queue.remove(0)
-    // 槽感知扩展（役 7 翻案修正，2026-09-18）：原版用 blank_model(state)（无帧无槽）
-    // 扩展 ⇒ ret_state 帧弹回类入口（ExpectVerbRequired，model_exec:66/78 唯一入口）
-    // 永远探不到 ⇒ 欠数 52。改用真路径模型（帧栈在位）⇒ 53/53 全可达。
+    // 探索须用真路径模型（帧栈在位）——blank_model 无帧无槽，ret_state 帧弹回类
+    // 入口（ExpectVerbRequired）探不到。
     let model = path_end_model(path)
     for command in all_commands() {
       if valid(model, command) {
@@ -548,13 +525,6 @@ test "n3v2 结构钉子: 可达状态 / 可达命令名 / 死态" {
   let states = reachable_states()
   let witnesses = reachable_witness_paths()
   // 数字钉死（漂了先看上面的"不可达/无出边"两行）：改模型或改表必须同笔说明
-  // 【52 → 53 翻案（役 7，2026-09-18）】：原 52 是 blank_model 槽盲扩展的 artifact
-  // ——ExpectVerbRequired 唯一入口 = frame_push 的 ret_state 帧弹回（model_exec:66/78），
-  // 槽盲探不到。槽感知后 53/53 全可达（"不可达"清单应为空）。
-  // 【53 → 54（R-18，2026-09-18）】：+BnpExpectIdNode（入口 = BnpExpectPredicate+Id 表行）
-  // 【54 → 55（R-17 转正，2026-09-20）】：BnpIdAfterClose 死态清偿——模型识别
-  // set_id_subject 真臂，条件写 frame.ret_state=flag:as_subject?BnpIdAfterClose
-  // （帧感知探针按帧旗可探）⇒ 55/55 全可达（"不可达"清单应为空）。
   assert_eq(states.length(), 55)
   assert_eq(witnesses.length(), 40)
   debug(
@@ -584,7 +554,7 @@ test "n3v2 结构钉子: 可达状态 / 可达命令名 / 死态" {
 }
 
 ///|
-/// **多种子随机门**（役 14 step 4；对齐 trig 役 3 / nquads `run_random_check` 模板）：
+/// **多种子随机门**（对齐 trig / nquads `run_random_check` 模板）：
 /// 主门只跑 `seed = 12345`（一条轨迹上的等价）；本门补**探索面上的等价**——
 /// 判据与主门同规，种子只改路径、不改判定。
 test "n3v2 随机门多种子稳定（1 / 2026）" {
@@ -599,13 +569,10 @@ test "n3v2 随机门多种子稳定（1 / 2026）" {
     }
   }
 }
-// ===== 役 7：引擎侧独立转移普查（2026-09-18）=====
+// ===== 引擎侧独立转移普查 =====
 
 ///|
-/// 穷尽桥（引擎态 → 模型态）：**引擎加/删状态而桥没跟上 ⇒ 编译不过**（trig 役 7
-/// 同铁律）。沿革（R-18 清偿，2026-09-18）：`BnpExpectIdNode`/`BnpIdAfterClose`
-/// 两臂原为 `None`（stale IR 无模型对应，役 7 记录在案）——IR 同源刷新后模型
-/// 镜像了两态，改 `Some`，普查门分母同笔收紧（53→55 态）。
+/// 穷尽桥（引擎态 → 模型态）：引擎加/删状态而桥没跟上 ⇒ 编译不过。
 fn model_state_of_engine(state : @n3.N3State) -> ModelState? {
   match state {
     @n3.N3ExpectSubject => Some(ExpectSubject)
@@ -667,7 +634,7 @@ fn model_state_of_engine(state : @n3.N3State) -> ModelState? {
 }
 
 ///|
-/// **值级槽位视图**（役 ③b）：引擎 `N3SlotSnapshot` 与模型 `Model` 的**同形投影**——
+/// **值级槽位视图**：引擎 `N3SlotSnapshot` 与模型 `Model` 的同形投影——
 /// 字段面 = 生成面 `[type_mapping]` 的 `model_slots` + `fwd_slot`（模型有的槽这里就有，
 /// 一位不多一位不少）。归一化同 `Model`：`Span` → `RefId`（取 start；与 `quad_from_pending`
 /// 的 `ref_id_of` 同一把尺子）。两侧同形即可整块 `==` 比对。
@@ -795,7 +762,7 @@ fn record_slot_root(
 }
 
 ///|
-/// 集合漂移（**不排序**：`sort_by` 在本版语义不可靠，见 `codegen_test.mbt` ctx 风险④）——
+/// 集合漂移（**不排序**：`sort_by` 在本版语义不可靠）——
 /// 长度 + 双向 contains；两向都点名：新增 = 新缺口，消失 = 已清偿（请同笔收紧台账）。
 fn site_set_drift(
   actual : Array[String],
@@ -823,36 +790,11 @@ fn site_set_drift(
 }
 
 ///|
-/// **值级根因台账**（R-20 开账，2026-09-19）：首跑实测 **27 处**（全站点 355 → 根因 27）；**A+B+C+F+D+E 六族全清偿，台账归零**（A 笔消失 11 = A 全族；C 笔消失 18 = C 全族含孪生 8；B 笔消失 4 = B 全族、同笔浮出 26 = 新族 F；F+D+E 合笔消失 30 = F 26 + D 1 + E 3，**新增 0**——开括号站首版外层折写被普查红牌（帧内 s/p 被盖回装槽值），改写后快照无折写形后归零）。
-/// 逐条在册 + 棘轮（`const.md` §5.2）：修好一处不改账 ⇒ 红；新冒一处 ⇒ 红。
-/// 五族归类（根因与清偿路径见 `moonttl/todo.md` §AF）：
-///   A **公式族压帧的"当前 subject"**（11，**已清偿** 2026-09-19：frame_push 体按 is_formula 位分派 + open_slot 行吃 IR SlotType::Formula 旗；trig/nquads 字节零迁移）——生成器 `frame_push` 硬编码
-///     `subject := Some(open_span)`（那是 BnodeProp/Collection 口径），引擎 `open_formula`
-///     是 `subject := None`；
-///   B **路径入口旗标**（2，**已清偿** 2026-09-19：生成器有值支同吃行 assign——行
-///     assign 是引擎 match 之前的无条件置写【gen_n3v2/actions.mbt:439/:462】，absent 支原已
-///     落、present 支补齐；trig/nquads 无 when_some，构造性死路）——原 `when_some`
-///     支丢旗；
-///   C **`path_subj_end` 的 when_absent 支写未物化**（10）——TOML 有数据
-///     （subject=ctx.path_tail / predicate=ctx.path_pend / object=arg0 / 清 tail·pend），
-///     生成臂只落了响应与状态；
-///   D **`path_elem_close` 清 path 三账**（1，**已清偿** 2026-09-19：TOML 转写
-///     s/p/o fwd 排布 + 清三账 + `frame.prev_node=ctx.path_tail`【引擎 :924-959
-///     直证；node_seq+1 模型 Frame 无此位，普查八槽不可见不建模】）——引擎 `clear_path()`，表零写；
-///   E **ObjTrail 收口三行**（3，**已清偿** 2026-09-19：生成器**末枚 EmitQuad 后**
-///     按行 to-state 派 scoped 清槽步【引擎 :998-1002 同源镜像：`,` 清 object /
-///     `;` 清 p+o / `.` 全清；仅末枚，中间枚 = 列表双发桥接位无独立 reset】）——
-///     引擎 `path_obj_close` 的 `clear_path()` + 二次发射 scope 清槽，模型缺；
-///   F **PathAfterStep 写槽面**（26，**已清偿** 2026-09-19：`path_end`/`path_hop_fwd·bwd`
-///     族 C 同款 TOML 转写【引擎 :513-538/:490-511 直证】+ `path_end_nested` 补
-///     `push_writes` 旗 + 生成器**单意图 OpenSlot 触 s/p ⇒ 写后快照形无外层折写**
-///     【引擎 :575-579 先装槽后推帧，帧快照携重排 s/p；与 trail 族压帧序反，
-///     frame_push 体分派即引擎忠形】）——原 `[actions]` 对 `path_end`/
-///     `path_end_nested`/`path_hop_fwd`/`path_hop_bwd` 裸声明零写槽；
-///     反跳拒 = R-03-2 负例道不建模。
+/// **值级根因台账**（棘轮，`const.md` §5.2）：修好一处不改账 ⇒ 红；新冒一处 ⇒ 红。
+/// 逐条在册形见 `pinned_slot_roots()`；记账口径 = 每探针只记首处分道（根因），
+/// 级联由根因清偿后自动消失。
 fn pinned_slot_roots() -> Array[String] {
-  // A+B+C+F+D+E 六族全清偿（2026-09-19 F+D+E 合笔，30→0）——空表 = 棘轮全量哨：
-  // 任何新冒值级分道即红，请按 const.md §5.2 同笔入册。
+  // 空表 = 棘轮全量哨：任何新冒值级分道即红，按 const.md §5.2 同笔入册。
   []
 }
 
@@ -897,7 +839,7 @@ test "值级门负控：槽位差异逐槽点名（判据本体）" {
 }
 
 ///|
-/// 沿路径推模型（役 7 输入件；`path_end_state` 只给终态，普查要**整模型**好续步）
+/// 沿路径推模型（`path_end_state` 只给终态，普查要整模型好续步）
 fn path_end_model(path : Array[Command]) -> Model {
   let mut model = model_empty()
   for command in path {
@@ -908,15 +850,14 @@ fn path_end_model(path : Array[Command]) -> Model {
 }
 
 ///|
-/// **状态见证路径账**（役 7 输入）：每个可达状态一条从初态可达的路径——普查要
-/// "把引擎开到某状态"，需要的是**路**不是名单。与 `reachable_witness_paths()`
-/// （按**命令名**记账，役 14）同边口径（边 = `valid`，下一态跑模型），差别只在记账键。
+/// **状态见证路径账**：每个可达状态一条从初态可达的路径——普查要"把引擎开到某状态"，
+/// 需要的是**路**不是名单。与 `reachable_witness_paths()`（按命令名记账）同边口径
+/// （边 = `valid`，下一态跑模型），差别只在记账键。
 fn reachable_state_witness_paths() -> Array[(ModelState, Array[Command])] {
   let found : Array[(ModelState, Array[Command])] = [(ExpectSubject, [])]
-  // 帧感知签名（R-17 转正，2026-09-20）：与 `reachable_states` 同键（态, 帧顶
-  // ret_state）——**队列**按签名去重（可达性完备：条件帧改写的绕道路径得以入队），
-  // **found 只记每态首达**（普查规模 = 态数，不随签名爆炸）。BnpIdAfterClose 由此
-  // 以自己的首达签名（pop 弹出、帧栈已空）入册，普查能把"条件帧改写"态开进探针。
+  // 帧感知签名：与 `reachable_states` 同键（态, 帧顶 ret_state）——队列按签名去重
+  // （可达性完备：条件帧改写的绕道路径得以入队），found 只记每态首达（普查规模 =
+  // 态数，不随签名爆炸）。
   let sigs : Array[(ModelState, ModelState?)] = [(ExpectSubject, None)]
   let queue : Array[Array[Command]] = [[]]
   while queue.length() > 0 {
@@ -946,41 +887,28 @@ fn reachable_state_witness_paths() -> Array[(ModelState, Array[Command])] {
 }
 
 ///|
-/// **役 7：引擎侧独立转移普查**（trig 役 7 同门形，三处 n3 化裁剪）：
+/// **引擎侧独立转移普查**（trig 同门形，三处 n3 化裁剪）：
 /// 对每个可达状态（沿状态见证路径开过去）逐条喂命令，比对「引擎归一响应 + 引擎
 /// 状态 ⟷ 模型预测」；每对**新建 probe = 干净复位**；失败输出 (状态+命令) 清单。
-/// 规模 = 54 可达态 × 41 命令 = **2214 对**（R-18 后 53×39=2067 → 54×41=2214：
-/// +BnpExpectIdNode 见证态、+Id/Invert 词表——前提是槽感知可达性：ExpectVerbRequired
+/// 规模 = 54 可达态 × 41 命令 = **2214 对**（可达性前提 = 槽感知：ExpectVerbRequired
 /// 靠 ret_state 帧弹回可达，blank_model 槽盲扩展漏之）。
 ///
 /// **裁剪①（分层比对，n3 独有）**：正片事件（`command_weight > 0`，同源派生自
 /// 业务面权重表）比「响应+状态」全量；排除片（权重 0）**只比状态**——其响应载荷
-/// 缺口 = R-17 值级建模债（倒装/壳交换改 quad 内容、不改状态），不在此硬凑
-/// （todo §6.2/§8.1）。R-17/R-18 清偿抬高权重后，本门自动收紧，无需改码。
+/// 缺口 = 值级建模债（倒装/壳交换改 quad 内容、不改状态），不在此硬凑；
+/// 权重抬高后本门自动收紧，无需改码。
 ///
-/// **裁剪②（Option 桥）**：沿革（R-18 清偿，2026-09-18）——两枚切片态原桥返 None，
-/// 同源刷新后桥已 `Some` 收编；Id/Invert 已入 41 命令词表，`BnpExpectIdNode` 入
-/// 见证清单（54 态）；【R-17 转正（2026-09-20）】`BnpIdAfterClose` 亦入（55 态，
-/// 结构钉子 55/55）——原"入边是运行时帧改写不可达"的说法随真臂化退役。
-///
-/// **裁剪③（分类门）**：首跑实测 92 分道**全部**落在 6 个 trail/Path 态（尾随/路径
-/// 深机械 = prev_node 帧扩展位，R-17 领土），干净领土零分道 ⇒ 门形分两向：
-/// **违例**（干净领土分道 = 红线，必须空）+ **债点**（trail 族分道点 = R-17 可执行
-/// 台账，数字钉死）。分道按**分道步的当前 (状态,命令)** 归类，非见证路径终点。
+/// **裁剪③（分类门）**：门形分两向——**违例**（干净领土分道 = 红线，必须空）
+/// + **债点**（trail/Path 深机械 = prev_node 帧扩展位的分道点，数字钉死的可执行
+/// 台账）。分道按**分道步的当前 (状态,命令)** 归类，非见证路径终点。
 /// （trig 无此裁剪：34/34 全同步、无排除片、零分道。）
 ///
-/// **值级轴（役 ③b，2026-09-19 加）**：在「响应+状态」之外，逐对比对**槽位快照**
-/// （引擎 `N3Probe::slots()` ⟷ 模型 `model_slots` + `fwd_slot` 八位，见 `SlotView`）。
-/// 缘起：三表 `writes` 的值级条目（`object=arg0` / `path_pend=none` /
-/// `subject=fwd:ctx.path_src|ctx.path_tail` …）此前只能靠人从 `actions.mbt` 抄——静态
-/// 解析必成纸（48 个 action 里 29 个含难解析写），故开引擎侧只读面 + 本轴对拍。
-/// 记账口径：**每探针（见证路径 + 一条命令）只记首处分道**（根因）；级联由根因清偿后
-/// 自动消失，台账才稳定可维护（首跑：全站点 355 → 根因 **27**，逐条在册见
-/// `pinned_slot_roots()`）。首跑即暴露五族真缺口——A 公式族压帧当前 subject /
-/// B 路径入口旗标 / C `path_subj_end` 的 when_absent 写未物化 / D `path_elem_close`
-/// 清账 / E ObjTrail 收口三行；**这些在「响应+状态」轴上全部不可见**（载荷被罩压制或
-/// 弹帧丢弃）⇒ 值级轴不是重复门。清偿节奏：逐族一笔，修一处露一处
-/// （实测：修族 A 后族 C 的**公式孪生**浮出 8 处）。
+/// **值级轴**：在「响应+状态」之外，逐对比对**槽位快照**（引擎 `N3Probe::slots()`
+/// ⟷ 模型 `model_slots` + `fwd_slot` 八位，见 `SlotView`）——三表 `writes` 的值级
+/// 条目（`object=arg0` / `path_pend=none` / `subject=fwd:ctx.path_src|ctx.path_tail` …）
+/// 只有这一层有独立读数面，且这些分道在「响应+状态」轴上全部不可见（载荷被罩压制
+/// 或弹帧丢弃）⇒ 值级轴不是重复门。记账口径：**每探针只记首处分道**（根因），
+/// 级联由根因清偿后自动消失，台账才稳定可维护；逐条在册见 `pinned_slot_roots()`。
 test "指标·引擎侧普查: 55 可达态 × 41 命令 = 2255 对，响应+状态+槽位分层一致" {
   let witnesses = reachable_state_witness_paths()
   assert_eq(witnesses.length(), 55)
@@ -1011,11 +939,8 @@ test "指标·引擎侧普查: 55 可达态 × 41 命令 = 2255 对，响应+状
         if step_diverged {
           classify_divergence(model.state, step_command, violations, debt_sites)
         }
-        // 值级（役 ③b）：本次 step 之后**逐槽**比对引擎真槽位（N3Probe::slots()）
-        // ⟷ 模型槽位。三表 `writes` 值级条目（`object=arg0` / `path_pend=none` /
-        // `subject=fwd:ctx.path_src|ctx.path_tail` …）到这一层才有独立读数面。
-        // 记账口径：**每探针只记首处分道**（根因）——级联由根因清偿后自动消失，
-        // 台账才稳定可维护（首跑实测：全站点 355 → 根因 27）。
+        // 值级：本次 step 之后逐槽比对引擎真槽位（N3Probe::slots()）⟷ 模型槽位；
+        // 记账口径 = 每探针只记首处分道（根因）。
         if !slot_root_found {
           let expected_slots = slot_view_of_model(next_model)
           let actual_slots = slot_view_of_engine(system.probe.slots())
@@ -1076,36 +1001,9 @@ test "指标·引擎侧普查: 55 可达态 × 41 命令 = 2255 对，响应+状
   }
   // 值级台账：逐条在册 + 棘轮（修好一处不修账 ⇒ 红；新增一处 ⇒ 红）
   assert_eq(site_set_drift(slot_roots, pinned_slot_roots()), [])
-  // 债钉（R-17 债台账规模）：首跑实测 14（役 7，2026-09-18）——分道步全在
-  // trail/Path 深机械（prev_node 帧扩展位 territory，R-17）：值级发射/载荷改写
-  // （倒装、壳交换、formula 入口等）不在模型值域内，只比状态时这些步仍对得上、
-  // 比响应即分道。数字变化即红 ⇒ 同笔说明；R-17 清偿后此数应收窄（收紧即修账）。
-  // 【14 → 11（R-18 同笔，2026-09-18）】：v2 真相修正 stale 行三分道——
-  // SubjTrailAfterStepFormula+PrefName 回位公式族（SubjTrailVerbDone →
-  // SubjTrailVerbDoneFormula）等；深切片新增对（Id/Invert × bnp 族、
-  // BnpExpectIdNode 见证）**零分道**（响应+状态全同步）。11 点仍全在 trail 族。
-  // 【11 → 6（笔 3a 同笔，2026-09-18）】：path 三账入模型（path_src/pend/tail/fwd
-  // 四字段）+ 六操作写槽真值（path_step/subj_trail/obj_trail/hop_tail/subj_end/
-  // obj_close，fwd: 排布来源 + 帧顶写）→ 主位/宾位尾随收口值级同步：
-  // SubjTrailAfterStep+Iri/PrefName、ObjTrailAfterStep×3 清账。余 6 点 =
-  // SubjTrailAfterStepFormula×2 + ListPathAfterStep×4：
-  //   · Formula×2 = R-03-3 链形分派残差——见证路走**谓词位 trail**（Lbrace→
-  //     set_predicate→Bang→path_subj_trail），引擎 path_src := ctx.subject =
-  //     None（公式内主语空）⇒ path_subj_end 走 None 分支（path_subj_object
-  //     回装 + state 拨回，Continue 不发射）；分支条件 path_src 空否是**值**，
-  //     行响应/状态静态，静态表行表达不了（spec §5 同 R-03-3），留 3b+ 立项。
-  //   · ListPath×4 = 元素位（Frame.prev_node 帧扩展位），笔 3b 立项。
-  // 【6 → 2（笔 3b 同笔，2026-09-19）】：Frame 扩展位**数据化**（`frame_slots`）+
-  // 帧顶写/读助手按字段发 + 元素位词表补全（`list_first`/`list_next`/`*_nested` 写
-  // `frame.prev_node=arg0`；`path_elem_trail` 读 `frame.prev_node`；`path_elem_hop`
-  // 按 `path_hop_resolve` 真值改 `path_src=fresh`；`path_elem_end` 读 path 账 + 写 prev_node）
-  // ⇒ ListPathAfterStep×4 值级同步（实测两侧同为 `Emit(s=1 p=1 o=1 g=-)`）。
-  // 余 2 点 = SubjTrailAfterStepFormula×2（R-03-3 链形分派残差：分支条件是**值**
-  // （path_src 空否），静态表行表达不了——留 3b+/3c 立项，见上）。
-  // 【2 → 0（笔 3c 下半·二同笔，2026-09-19）】：罩内发射压制开通（`suppress_emit =
-  // { frame_flag = "is_formula" }` + 压帧即定旗）——Formula 值分支 Some(_) 臂的
-  // `emit_spo` 在罩内被降级为只收拾不上抛（Continue），与引擎 `under_formula()`
-  // 判定同刻同口径 ⇒ SubjTrailAfterStepFormula×2 值级同步，债台账**清零**。
+  // 债钉（债台账规模）：分道点全在 trail/Path 深机械（prev_node 帧扩展位）——值级
+  // 发射/载荷改写（倒装、壳交换、formula 入口等）不在模型值域内，只比状态时这些步
+  // 仍对得上、比响应即分道。数字变化即红 ⇒ 同笔说明（当前 0 = 台账清零态）。
   assert_eq(debt_sites.length(), 0)
   // 红线：干净领土零分道（引擎⟷模型契约在深机械领土之外必须成立）
   assert_eq(violations, [])

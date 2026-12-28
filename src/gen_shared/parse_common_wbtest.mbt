@@ -1,4 +1,4 @@
-// ===== house 引用三元组壳拆项负罐（拍 2026-12-28）=====
+// ===== house 引用三元组壳拆项负罐 =====
 // 缺口面（门面往返罐揭出）：`triple_term_inner_terms` 在字面量闭引号后立即断项，
 // `@lang` / `^^datatype` 后缀被当成第 4 项 ⇒ 严格档组装层把合法壳
 // `<<( :a :b "o"@en )>>` 误判 "Triple term must have exactly 3 terms"（宽松档不经此层，

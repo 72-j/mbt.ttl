@@ -1,5 +1,5 @@
 // 基础类型卷（types.mbt）的**错误外观 / 展示面 / 切分工具**测试。
-// 背景（覆盖率实测 2026-09-18）：gen_trig/types.mbt 此前只有 2/86 行覆盖——
+// 背景（覆盖率实测）：gen_trig/types.mbt 此前只有 2/86 行覆盖——
 // `Show for TrigEvent` 的三十余条臂、`slice_span` 都没被跑过。
 // 调用口径：方法隐式提升已 deprecated ⇒ 一律显式 `Show::to_string` / `ErrOut::…`。
 // `ErrOut` 外观单源于 @nquads（本包不再镜像 trait / impl，防两份漂移）。

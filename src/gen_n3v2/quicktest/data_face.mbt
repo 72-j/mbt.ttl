@@ -1,4 +1,4 @@
-// ===== 数据面 ⟷ 引擎：值级对拍（子仓半边，2026-09-19）=====
+// ===== 数据面 ⟷ 引擎：值级对拍（n3v2 半边）=====
 //
 // 三段链：`quick_machine_n3_gen.toml [actions]` ⟷ 快照 `actions_truth.gen`（**外仓**金样）
 //         ⟷ 引擎真件（**本文件**）。
@@ -12,7 +12,7 @@
 
 ///|
 /// 发射 scope → 被清的槽（引擎 `ResetScope` 口径：`Object` / `PredObj` / `SPO` / `All`）。
-/// 债点裁定（2026-09-19）：`path_subj_end` 8 行实测 post 槽为 None 而 action 明确写了值 ⇒
+/// 债点裁定：`path_subj_end` 8 行实测 post 槽为 None 而 action 明确写了值 ⇒
 /// 根因 = **发射即清槽**（`EmitQuad(SPO)` 之后 loop 按 scope 复位），首片漏了这一步。
 fn scope_reset_slots(returns : String) -> Array[String] {
   let slots : Array[String] = []
@@ -539,7 +539,7 @@ fn data_face_compare(
       ignore(run_command(step, system))
     }
     let before = slot_view_of_engine(system.probe.slots())
-    // 序敏感（**证伪留档**，2026-09-19 第二笔）：曾按"TOML 写序依次应用"建模（`x=ctx.S` 取此刻 S），
+    // 序敏感（证伪留档）：曾按"TOML 写序依次应用"建模（`x=ctx.S` 取此刻 S），
     // 一开即 **53 处分道**（例：`SubjTrailVerbDone+Iri·subject 期望 None 实得 Some(1)`）⇒
     // **TOML 写序 ≠ 引擎读序**（引擎多在清槽前把值读进局部变量，如 `actions.mbt:723-741`）。
     // ⇒ 该假设**回退**；清-读同槽行整行入册（理由 `需读序数据`），下一片给数据面加 `reads`/读序键再判。
@@ -655,8 +655,8 @@ fn data_face_compare(
 async test "数据面⟷引擎·值级对拍（首片）：可比行逐槽等值 + 台账钉死" {
   let snapshot = @fs.read_file("src/gen_n3v2/quicktest/actions_truth.gen").text()
   let rows = parse_data_face_rows(snapshot)
-  // U5/quicktest 清偿役（2026-11-03）：Tilde 链自环（set_reifier）+ 嵌套注解入口
-  //（annot_open）+ 块闭改靶的 action 行族入快照 ⇒ 319 → 323
+  // Tilde 链自环（set_reifier）+ 嵌套注解入口（annot_open）+ 块闭改靶的
+  // action 行族入快照
   assert_eq(rows.length(), 323)
   let (compared, incomparable, unreachable_rows, mismatches) = data_face_compare(
     rows,
@@ -677,7 +677,7 @@ async test "数据面⟷引擎·值级对拍（首片）：可比行逐槽等值
   //   **债点**（首片待裁定，8 行）：`path_subj_end` 的**无条件 predicate 项**——TOML 期望 Some(载荷)，
   //   引擎留 None（响应 EmitQuad/Continue 均有）。与"清-读同槽"同族嫌疑（序敏感），但整行未命中该模式，
   //   故按债点入册、**不**并入序敏感类；下一片用定向探针裁定"真分歧 vs 序敏感"。
-  // **债点台账（2026-09-19 定向裁定后归零）**：首跑 8 行 `path_subj_end·predicate`
+  // **债点台账（定向裁定后归零）**：首跑 8 行 `path_subj_end·predicate`
   // （`SubjTrailAfterStep{,Formula}+{Iri,KeywordA,KeywordX,PrefName}`）经定向探针查明 =
   // **发射即清槽**（`EmitQuad(SPO)` 后 loop 按 scope 复位）未建模 ⇒ 已折进期望（`scope_reset_slots`），
   // 8 行转真判且全绿。此后新冒分道一律按违例处理（债点清单保持空）。

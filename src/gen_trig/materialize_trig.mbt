@@ -1,7 +1,7 @@
 // ===== 装配层补充（Assembly）：TriG 物化器（表下游：span 四元组 → 可序列化 QuadEmit） =====
 // 复用 @nquads 的 QuadEmit/Subject/Object/GraphName 模型与 Serializer 输出口；
 // view 保真路线（与 nquads materialize_quad 同构：物化只搬运 + 标注）。
-// 深验定案（2026-09-02"轻嗅探 + 按需深验"单遍化）：深验不再是 materialize_all
+// 深验定案（"轻嗅探 + 按需深验"单遍化）：深验不再是 materialize_all
 // 之后的第二遍扫描（旧 deep_validate_quad），而是按词项种类融进 materialize_quad
 // 的路由点——每个 view 只在物化时验一次：
 //   - IRI：scheme 嗅探绝对性（iri.mbt parse_scheme 同文法）+ validate_iri_body，
@@ -31,7 +31,7 @@
 ///|
 /// TriG 物化器：持数据视图 + 前缀账本 + @base 声明链 + 展开缓冲
 ///
-/// prefixes 账本生命周期约定（2026-09-02 收口）：调用方在 parse_all 返回后传入
+/// prefixes 账本生命周期约定：调用方在 parse_all 返回后传入
 /// ctx.prefixes；物化期间保持只读，物化器借用不持有、不复制账本。
 pub struct TrigMaterializer {
   data : ArrayView[Byte]
@@ -115,7 +115,7 @@ fn TrigMaterializer::push_vocab(
 }
 
 ///|
-/// 前缀名一次解析（2026-09-02 API 重构定案，消除"探测+展开"双账本查找）：
+/// 前缀名一次解析（消除"探测+展开"双账本查找）：
 /// 语法面校验（validate_prefname 同口径）折叠在此——条件性跳过轻验后由本层
 /// 兜住 bad-pname 族（前缀尾点/本地首字符/转义字符集，bad-pname-03 等桶）。
 /// 返回 Some((声明 IRI span, 冒号位))；Ok(None) = 未声明（保真兜底口径）；
@@ -134,7 +134,7 @@ fn TrigMaterializer::resolve_prefname(
     }
   }
   if colon < 0 {
-    // 役35 **35-B1**（R-T13/C-T13，照 n3v2 `resolve_prefname` 同源）：**无冒号裸名按
+    // 照 n3v2 `resolve_prefname` 同源：**无冒号裸名按
     // 空前缀展开**（n3 `DefaultPrefixIRI` 径）——listed 词与 `a` 失格降名都在此出账。
     // 默认（空）前缀**未声明**时下方账本查找落空 ⇒ 仍 `Ok(None)`（槽位错误面口径不变）。
     colon = 0
@@ -457,7 +457,7 @@ fn TrigMaterializer::expand_boolean(
 ///   - 无后缀 / @lang / ^^<IRI> → span 原样零拷贝（N-Quads 同构，字节保真）
 ///   - ^^PrefName → 引号体原样 + ^^<展开 IRI>（arena 改写）
 ///   - 三引号长串 → 原样回写（N-Quads 1.1 无此语法，规范化转正在深验阶段）
-/// Result 化（2026-09-02 单遍口径）：^^PrefName 语法面非法在此拒绝（条件性
+/// Result 化（单遍口径）：^^PrefName 语法面非法在此拒绝（条件性
 /// 跳过轻验后流到这里）；未声明前缀零拷贝保真兜底——槽位深验 deep_check_literal
 /// 对最终 view 拒（dt 非 <IRI> 形即拒），与旧深验口径一致
 fn TrigMaterializer::materialize_literal(
@@ -669,7 +669,7 @@ pub fn TrigMaterializer::materialize_quad(
     self.push_vocab(@nquads.rdf_rest)
     slice_span(self.arena[:], (start, self.arena.length() - start))
   } else if quad.pk is PredKind::KwA {
-    // 役35 A1（R-T13/C-T13）：**判据载体 = `pk`**（原先按载荷文本 `p.1==1 && data=='a'` 判，
+    // **判据载体 = `pk`**（原先按载荷文本 `p.1==1 && data=='a'` 判，
     // 属"决策漂在物化层"——(Ⅱ) 形态）。**语义决策与判据同层**：谓词位 `a` 是否仍为
     // turtle `rdf:type` 简写，由引擎在**表管谓词态**下记入 `pk`（`KwA` = 保留）；
     // N3 档 `@keywords` 已受理后引擎把事件改写为 `PrefName` 且不置 `KwA` ⇒ 走下方 PrefName 展开。
@@ -1374,7 +1374,7 @@ pub fn TrigMaterializer::materialize_all(
 // ============================================================
 // 深度验证（物化层深验门，"表层面无法拒，是物化层职责"定案的落点）
 // ------------------------------------------------------------
-// 2026-09-02 单遍口径：校验器不再整批后扫，而是经 gate_iri/gate_bnode/gate_tt/
+// 单遍口径：校验器不再整批后扫，而是经 gate_iri/gate_bnode/gate_tt/
 // gate_literal 四门在 materialize_quad 词项构造点就地执行（本文档区只留校验器本体）。
 // 语义深验复用模块（不写新轮子）：
 //   - IRI 绝对性：scheme 嗅探（iri.mbt parse_scheme 同文法）+ validate_iri_body。

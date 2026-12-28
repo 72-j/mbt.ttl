@@ -1,4 +1,4 @@
-// 授权与来源（三源抽取，2026-09-27 langtag 役）：
+// 授权与来源（三源抽取）：
 // ① W3C rdf-tests（双许可：W3C Test Suite License + 3-clause BSD，
 //    https://www.w3.org/Consortium/Legal/2008/04-testsuite-copyright.html），
 //    抽取自 w3c/rdf-tests @ f172950b7c8b42a7d2618a7905bba521847249b1

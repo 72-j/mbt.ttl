@@ -1,19 +1,18 @@
 // ===== 装配层（Assembly）：测试驱动面（probe）=====
-// P5.2（2026-09-17）：给跨包 quicktest 一个**窄入口**——喂一个 N3Event，回一档归一化响应。
-// 照 trig TrigProbe 复刻（P4.2 同构），三处 n3 化裁剪（P5.1 面清单定案）：
+// 给跨包 quicktest 一个**窄入口**——喂一个 N3Event，回一档归一化响应。
+// 照 trig TrigProbe 复刻，三处 n3 化裁剪：
 //   ① handler 只覆盖 `on_pop_bnp` + `on_open_slot` 两钩子（n3 无 exit_graph/list_step；
 //      引擎覆盖面 engine.mbt:554/:563 同款）；
 //   ② **snapshot 无需覆盖**——发射快照走 `take_pending`（engine.mbt:517），壳交换/倒装
 //      交换/注解结算三件已内置，interpret 默认体直调；
 //   ③ 面最小化：只开 `new`/`step_all`——trig 的 `step`（吞事件旧口径）与 `state`/
-//      `stack_view`（P4.2e/h 量测遗产，quicktest 零引用）不开；`step_once` 为内部件。
-//      【沿革（役 7 n3v2，2026-09-18）】`state` 本日开面（见下）：普查观测面（只读值
-//      拷贝），非量测遗产复辟——trig 同名面在役 7 经变异实证后保留（「响应+状态」
-//      比对的引擎侧读数，moonttl/todo.md §N.1），n3 普查门同需求；回收条件见 state()。
+//      `stack_view`（量测遗产，quicktest 零引用）不开；`step_once` 为内部件。
+//      `state` 后续开面（见下）：普查观测面（只读值拷贝），「响应+状态」比对的
+//      引擎侧读数，n3 普查门同需求；回收条件见 state()。
 //
 // 与引擎主循环（`N3Engine::next`）同机械的三点，缺一不可：
-//   ① 队列优先排空（Sequence 多发逐条回吐——役18 path_obj_close 三发真实存在）；
-//   ② `step` 后走 `interpret`（效果语义唯一解释器，役22 口径）；
+//   ① 队列优先排空（Sequence 多发逐条回吐——path_obj_close 三发真实存在）；
+//   ② `step` 后走 `interpret`（效果语义唯一解释器）；
 //   ③ handler 钩子委托真 Actions（PopBnp/OpenSlot 兑现机械全在 action）。
 
 ///|
@@ -65,7 +64,7 @@ impl N3EffectHandler for N3ProbeHandler with fn on_annot_pop(
 pub struct N3Probe {
   priv ctx : N3Context
   priv handler : N3ProbeHandler
-  // R-19 恢复窗旗（役 2b，D2「探针面同扩」）：错误之后，事件**不进表**直到收窗点
+  // R-19 恢复窗旗：错误之后，事件**不进表**直到收窗点
   // （Dot/EOF）。判据与归位复用引擎唯一实现 `N3Context::recover_consume`
   // （engine.mbt）——探针只做"窗开/关"的记账，**不复制恢复语义**。
   priv mut recovering : Bool
@@ -130,7 +129,7 @@ pub fn N3Probe::step_all(
 }
 
 ///|
-/// 普查观测面（役 7 n3v2，2026-09-18 开面）：**只读值拷贝**——「响应 + 状态」比对的
+/// 普查观测面：**只读值拷贝**——「响应 + 状态」比对的
 /// 引擎侧读数。归一化（N3State → 模型态）的穷尽桥住消费侧（quicktest metrics 的
 /// `model_state_of_engine`，priv 类型不可跨包——probe 只给读数，不做归一）。
 /// 纪律：**不开 ctx**、不许普查门以外的用途扩面（量测遗产教训，trig §N.1 同规）。
@@ -142,7 +141,7 @@ pub fn N3Probe::state(self : N3Probe) -> N3State {
 }
 
 ///|
-/// 槽位快照（**值级普查观测面**，役 ③b，2026-09-19 开面）：只读值拷贝，字段面 =
+/// 槽位快照（**值级普查观测面**）：只读值拷贝，字段面 =
 /// 生成面 `[type_mapping]` 的 `model_slots` + `fwd_slot` 的**镜像**（模型有的槽这里就有，
 /// 模型没有的 ctx 字段——`prefixes`/`bases`/`kw_ledger`/`pred_kind`/`slot_stack`/… ——**不开**）。
 /// 缺口缘起：三表 `writes` 的值级条目（`object=arg0` / `path_pend=none` /
@@ -179,7 +178,7 @@ pub fn N3Probe::slots(self : N3Probe) -> N3SlotSnapshot {
 }
 
 ///|
-/// **帧面视图**（*帧栈观测面*，§AN.13，2026-09-19 开面）：`ctx.slot_stack` 单帧的
+/// **帧面视图**（帧栈观测面，§AN.13）：`ctx.slot_stack` 单帧的
 /// **只读值拷贝**。字段面 = 引擎 `Slot` 各字段（三槽快照 / `open_span` / `ret_state` /
 /// `as_subject` / `as_pred` / `prev_node` / `node_seq`）+ 一个**派生位** `is_formula`
 /// （= `typ is SlotType::Formula`；引擎**不存**该旗——它是生成器按行实参推的，
@@ -187,7 +186,7 @@ pub fn N3Probe::slots(self : N3Probe) -> N3SlotSnapshot {
 /// 缺口缘起：三表 `writes` 里 `frame.*` 条目（`frame.prev_node=arg0` /
 /// `frame.as_pred=true` / `frame.ret_state=…`）与**弹帧恢复**（`PopBnp` 把帧存的三槽写回）
 /// 此前全记"面外"——静态解析必成纸，本面让 quicktest 能**读引擎真帧**。
-/// 沿革：trig 的 `stack_view`（P4.2h 量测遗产）在役 2 因**零引用**删除；本面是同族**复活**，
+/// trig 的 `stack_view`（量测遗产）曾因零引用删除；本面是同族复活，
 /// 但带**常驻消费者**（数据面值级对拍门 `quicktest/data_face.mbt`）。
 /// 纪律与**回收条件**（同 §N.1 / `state()` / `slots()`）：①数据面帧面消费门降级或撤销 ⇒
 /// 本面**同笔回收**；②更窄等价投影不存在（帧是**栈**，不给栈序/栈顶即无法判"弹帧恢复"
@@ -278,7 +277,7 @@ test "probe: 事件驱动一条三元组" {
 /// 钉子②：宾位尾随路径多发射 → `step_all` **有序批**（一条命令 → 它自己的响应，
 /// 不吞入参事件）。`:a :p :o !q .`——Bang 入帧（path_obj_trail）、PrefName 押步、
 /// Dot 收口 = path_obj_close 三意图 `[EmitQuad(SPO), PopBnp, EmitQuad(SPO)]`
-/// （役18 三发真实存在）：批内两枚按书写序 = 跳边 (o,q,尾) → pop 落位后的外层语句
+/// （三发真实存在）：批内两枚按书写序 = 跳边 (o,q,尾) → pop 落位后的外层语句
 /// (a,p,尾)（帧 open_span 改指尾、ret_state=ExpectSubject，Dot 行 to 态）。
 test "probe: step_all 一条命令 → 有序响应批（path_obj_close 三发）" {
   let probe = N3Probe::new()

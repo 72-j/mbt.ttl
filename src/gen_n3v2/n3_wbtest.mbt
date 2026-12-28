@@ -106,7 +106,7 @@ test "路径 !/^ 与规则 =>/<=/= 事件流" {
     n3_drain(":a <= :b ."),
     "Pref(0,2) ImpliedBy(3,2) Pref(6,2) Dot EOF",
   )
-  // `=` 役7 事件化载荷（Eq(o,l)）；倒装/等同语义钉见 engine_wbtest
+  // `=` 事件化载荷（Eq(o,l)）；倒装/等同语义钉见 engine_wbtest
   assert_eq(n3_drain(":a = :b ."), "Pref(0,2) Eq(3,1) Pref(5,2) Dot EOF")
   assert_eq(
     n3_drain("{ :a :b :c } => { :d :e :f } ."),
@@ -193,7 +193,7 @@ test "@ 指令族：prefix/base 零空格拆分槽 + 量化/关键词" {
 
 ///|
 test "is/of 事件化（役6）+ 垃圾降 Unknown" {
-  // 裸 is/of 正牌事件（bare 无 span 位）；倒装接表见 engine_wbtest 役6 钉
+  // 裸 is/of 正牌事件（bare 无 span 位）；倒装接表见 engine_wbtest
   assert_eq(
     n3_drain("?x is :p of ?y ."),
     "Var(0,2) Is Pref(6,2) Of Var(12,2) Dot EOF",
@@ -236,13 +236,13 @@ test "役5: @keywords 指令事件流——Unk/A 混列 + 逗号续（adapter �
 }
 
 ///|
-/// 役20 历史债三案手工验证（役16 起 NEG-MISS 三缺口，sweep 钉 neg_miss 3→0）：
+/// 历史债三案手工验证（NEG-MISS 三缺口收口，sweep 钉 neg_miss 3→0）：
 /// ① thisadoc——`this` 晋升门：@keywords 台账命中也不晋升（deprecated），
 ///   事件面恒 Unk（旧径此处合成为 KwX），链面 perr 错误落使用点；
 /// ② qname-as-prefix-in-decl——声明名带本地部，物化器账本验形门零 quad 报；
-/// ③ bad_prefix2——役17 误诊翻案：重定义宽容（测试本身 rdft:Rejected，
+/// ③ bad_prefix2——误诊翻案：重定义宽容（测试本身 rdft:Rejected，
 ///   cwm/Turtle 官方"后者胜"语义，套件索引改 skip 留账），值语义后声明胜。
-test "役20 历史债三案（NEG-MISS 三缺口收口）" {
+test "历史债三案（NEG-MISS 三缺口收口）" {
   // ① thisadoc：事件面 `this` 保 Unk（off=10 len=4），不晋升 KwX
   assert_eq(n3_drain("@keywords this ."), "@ KeywordsKw Unk(10,4) Dot EOF")
   let (emits1, err1) = parse_materialize(

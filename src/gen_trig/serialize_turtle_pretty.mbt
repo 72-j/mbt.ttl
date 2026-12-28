@@ -19,8 +19,7 @@
 //      宾位、链终 rdf:nil)⇒ `( … )`;项限 IRI/字面量,否则退普通渲染
 //   R9 主语序:IRI 先 bnode,码点序(码点序 = UTF-8 字节序)
 //   R10 谓词序:rdf:type 优先,余码点序;`a` 例外条款 = ONT-0② 勘定:
-//      0.4.1 裸 `a` + 集合/内联宾位被 span 面误分类(ttlfeed 头注
-//      2026-11-01),宾位含 bnode 时写前缀形/全 IRI 而非 `a`
+//      宾位含 bnode 时写前缀形/全 IRI 而非 `a`
 //   R11 宾语序:类别秩(IRI/bnode/字面量/三元组壳)+ 规范词形码点序
 //   R12 词项:IRI 缩写或原样;bnode 标签/字面量/壳 verbatim(物化层
 //      词法形原样,数字/布尔糖不回缩);默认图先,命名图按图名词形序
@@ -1166,8 +1165,8 @@ fn wr_term_simple(w : WCtx, t : Tm) -> Unit {
 
 ///|
 ///谓词发射(R10:顶层非 bnode 宾位且旋钮开 ⇒ `a`;括号体内恒 IRI 形
-///——ONT-1 J7 勘定:裸 a 在括号体内会污染外层语句谓词的物化(上游
-///2026-11-01 角案的污染变体,subm-10/lists-06 双铁证),产出侧自保)
+///——ONT-1 J7 勘定:裸 a 在括号体内会污染外层语句谓词的物化(subm-10/lists-06
+///双铁证),产出侧自保)
 fn wr_pred(w : WCtx, po : PredObs, in_inline : Bool) -> Unit {
   let mut used_a = false
   if po.piri_raw == rdf_type_raw && w.ser.type_as_a && !in_inline {

@@ -1355,7 +1355,7 @@ impl N3Actions for N3ActionsImpl with fn annot_body_verb(
   payload : Span,
 ) -> Result[N3Effect, N3ActionError] {
   // 体动词：镜面刷新 = 栈顶帧（嵌套开壳后镜面仍持外帧值——内块体行开始即切内帧）
-  // + 壳旗置真（体行主语换壳）+ 谓词槽位；N3 特有 kw_a_live 兑现落 pk（役5 口径）
+  // + 壳旗置真（体行主语换壳）+ 谓词槽位；N3 特有 kw_a_live 兑现落 pk
   if ctx.annot_stack.length() > 0 {
     let fr = ctx.annot_stack[ctx.annot_stack.length() - 1]
     ctx.annot_mirror(fr)

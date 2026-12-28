@@ -1,4 +1,4 @@
-// ===== 数据面 ⟷ 引擎：值级对拍（trig 半边，2026-09-19；照 n3v2 同款）=====
+// ===== 数据面 ⟷ 引擎：值级对拍（trig 半边，照 n3v2 同款）=====
 //
 // 三段链：`quick_machine_trig_gen.toml [actions]` ⟷ 快照 `actions_truth.gen`（**外仓**金样）
 //         ⟷ 引擎真件（**本文件**，经 `TrigProbe::slots`）。
@@ -379,11 +379,7 @@ fn data_face_compare(
 async test "数据面⟷引擎·trig 值级对拍：可比行逐槽等值 + 台账钉死" {
   let snapshot = @fs.read_file("src/gen_trig/quicktest/actions_truth.gen").text()
   let rows = parse_data_face_rows(snapshot)
-  // `@keywords` 表源化后 +10 带 action 的行（`kw_begin` 1 + `declare_keyword` 3 + `KeywordX`
-  // 词位 6；`ExpectKeywordsList+Dot` 无 action 故不入快照）⇒ 136 → 146；
-  // T22（2026-10-31）：`BnpExpectObject+Anon`（嵌套 [] 宾位）+1 ⇒ 146 → 147；
-  // U5/quicktest 清偿役（2026-11-03）+8：Tilde 链自环 ×2（set_reifier）+ 嵌套注解入口 ×2
-  //（annot_open）+ 块闭改靶重排的 action 行族 ⇒ 147 → 155
+  // 带 action 的行计数（`ExpectKeywordsList+Dot` 无 action 故不入快照）
   assert_eq(rows.length(), 155)
   let (compared, incomparable, unreachable_rows, mismatches) = data_face_compare(
     rows,
@@ -404,15 +400,9 @@ async test "数据面⟷引擎·trig 值级对拍：可比行逐槽等值 + 台�
   // 引擎未落（`graph`/`subject` 实得 None）。两个候选根因待下一役定向裁定：
   //   ① `push_writes=false` 语义（压帧行默认**不折** writes，见 QuickActionDecl 注）；
   //   ② 载荷取不到（`Lbrace`/`Lparen` 在 `all_commands()` 里是 nullary，`arg0` 无真值）。
-  // 裁定后（2026-09-19）：8 → **6**。2 个 `enter_graph` 行是**门假阳**（`args=none` ⇒ 实参 None；
-  // 已改为按 args 列解引用 `argN`）；剩 6 个是**真分歧**——TOML `open_collection.writes` 写 `subject=arg0`，
-  // 而引擎 `actions.mbt:182-195` 压帧后 `ctx.subject = None; ctx.predicate = None`（span 进帧，不落 subject）。
-  // ⇒ 待修**数据面**（`quick_machine_trig_gen.toml [actions].open_collection.writes` → `subject=none`），
-  // 属跨仓原子变更（波及生成臂与四方言同形门）⇒ 单独一役；本役只把真分歧钉成债点。
-  // **债点台账：2026-09-19 两笔裁定后归零**——① 2 个 `enter_graph` 行 = 门假阳（`args=none` ⇒ 实参 None，
-  // 已修 `argN` 按 args 列解引用）；② 6 个 `open_collection` 行 = 真分歧（数据面写 `subject=arg0`，
-  // 引擎 `actions.mbt:182-195` 压帧后 `ctx.subject = None`）⇒ 已修数据面
-  // （`quick_machine_trig_gen.toml [actions].open_collection.writes` → `subject=none`）+ 同笔重生成快照。
+  // 2 个 `enter_graph` 行曾为门假阳（`args=none` ⇒ 实参 None；已改为按 args 列解引用 `argN`）；
+  // 6 个 `open_collection` 行曾是真分歧（数据面写 `subject=arg0`，引擎压帧后 `ctx.subject = None`）
+  // ⇒ 已修数据面（`[actions].open_collection.writes` → `subject=none`）+ 同笔重生成快照，债点台账归零。
   // 此后新冒分道一律按违例处理。
   let debt_keys : Array[String] = []
   let violations : Array[String] = []
@@ -439,8 +429,8 @@ async test "数据面⟷引擎·trig 值级对拍：可比行逐槽等值 + 台�
   debug(
     "  台账：面外 \{off_face} / 序敏感 \{order_sensitive} / 条件式 \{conditional} / arg未解析 \{arg_unparsed} / 不可达 \{unreachable_rows.length()}",
   )
-  // 类计数钉死（沿革：28 → 9（§AN.12：19 项 `argN` 缺省绑定转真判）→ **0**（§AN.13 帧面开面：
-  // 9 项 `object=frame.open_span` 按**行进前帧顶**转真判，且全绿——声明与引擎真帧同值）
+  // 类计数钉死（§AN.12/§AN.13 两波转真判后全零：argN 缺省绑定 + 帧面开面后
+  // `object=frame.open_span` 按**行进前帧顶**真判——声明与引擎真帧同值）
   assert_eq(off_face, 0)
   assert_eq(order_sensitive, 0)
   assert_eq(conditional, 0)

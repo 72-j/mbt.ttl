@@ -1,5 +1,5 @@
-// ===== R-19 续役·阶段 0（2026-09-23）：trig 恢复道地形钉（勘地形产出）=====
-// 背景：n3 侧 R-19（役 2/2b）已入模；trig 引擎恢复机械 = 图块感知（engine.mbt
+// ===== R-19 阶段 0：trig 恢复道地形钉 =====
+// 背景：n3 侧 R-19 已入模；trig 引擎恢复机械 = 图块感知（engine.mbt
 // `TrigSupervisor::recover` + `consume_to_recover_point`）：
 //   顶层 Dot ⇒ TrigExpectSubject + reset(All)；图内 Dot ⇒ GraphExpectSubject + reset(SPO)
 //   （graph 槽保留）；图内 Rbrace ⇒ **停在不消费的前界**（pending 推回，下一轮走表闭合图块）；

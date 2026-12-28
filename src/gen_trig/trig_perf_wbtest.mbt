@@ -5,7 +5,7 @@
 //   3. SliceParser::parse_all（含轻校验）
 //   4. 物化（TrigMaterializer，默认开深验——trig 全链路特有阶段）
 // C Lexerc 对照拆去 trig_bench_wbtest.mbt（native-only 设门）；本文件不设门，
-// moon.pkg 的 wbtest bench 导入由本文件在 wasm 档兑用（W18：诊断核查按档跑）。
+// moon.pkg 的 wbtest bench 导入由本文件在 wasm 档兑用。
 // 语料在内存确定性生成，简单/复杂两档分开计。两档均避开 [] 属性列表 / ()
 // 集合（转移表未落地，落表外即报错，见 rdf_suite_test.mbt 的 deferred 桶）。
 

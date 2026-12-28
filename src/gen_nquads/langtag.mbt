@@ -16,11 +16,9 @@ pub struct Extension {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend Extension with Eq::{equal, not_equal}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend Extension with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
@@ -36,7 +34,6 @@ pub impl Show for Extension with fn output(self : Extension, logger : &Logger) -
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend Extension with Show::{output, to_string}
 
 ///|
@@ -49,11 +46,9 @@ pub struct PrivateUse {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend PrivateUse with Eq::{equal, not_equal}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend PrivateUse with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
@@ -69,7 +64,6 @@ pub impl Show for PrivateUse with fn output(self : PrivateUse, logger : &Logger)
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend PrivateUse with Show::{output, to_string}
 
 ///|
@@ -82,11 +76,9 @@ pub struct LanguageTag {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LanguageTag with Eq::{equal, not_equal}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LanguageTag with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
@@ -107,7 +99,6 @@ pub impl Show for LanguageTag with fn output(
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend LanguageTag with Show::{output, to_string}
 
 ///|
@@ -128,11 +119,9 @@ pub struct TagState {
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TagState with Eq::{equal, not_equal}
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TagState with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
@@ -172,7 +161,6 @@ pub impl Show for TagState with fn output(self : TagState, logger : &Logger) -> 
 }
 
 ///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
 pub extend TagState with Show::{output, to_string}
 
 ///|
@@ -610,7 +598,7 @@ fn parse_tag(tag : StringView) -> LanguageTag raise TagParseErr {
       variants.push(s)
       i += 1
     } else {
-      // 收口（2026-09-27）：变体不匹配 ⇒ 该子标签必须属**扩展标识**或**私有使用**，否则**拒**。
+      // 收口：变体不匹配 ⇒ 该子标签必须属**扩展标识**或**私有使用**，否则**拒**。
       // 依据 RFC 5646：variant = 5*8alphanum / (DIGIT 3alphanum)；`en-abcdefghz`（9 字母）等
       // 越界形态在此被挡（旧实现 break 后落兜底，被静默收下）。
       if !is_extension_ident(tag, s) && !is_private_use_prefix(tag, s) {

@@ -6,7 +6,7 @@
 // `gen_n3v2/actions.mbt` 抄一遍，语义漂移无从保证。改为调**同包窄驱动面**
 // `@n3.N3Probe`（P5.2 落地）：
 //   Probe 内部复用引擎真件：真 `N3ActionsImpl` + 真 handler 钩子（on_pop_bnp /
-//   on_open_slot 薄委托）+ 真 `interpret`（唯一解释器，役22 口径），三步序与
+//   on_open_slot 薄委托）+ 真 `interpret`（唯一解释器），三步序与
 //   `N3Engine::next` 同构（队列优先排空 → step → interpret）。
 //   snapshot 不覆盖——`take_pending`（engine.mbt:517）内置壳/倒装/注解三结算。
 //
@@ -124,7 +124,7 @@ fn run_command(command : Command, system : System) -> Response {
   let responses = batch.map(fn(response) {
     probe_response_to_response(response)
   })
-  // R-19 恢复窗（役 2b，D2 同扩）：空批 = 引擎在恢复道里把这枚事件**吞掉**
+  // R-19 恢复窗：空批 = 引擎在恢复道里把这枚事件**吞掉**
   // （零响应）——归一为 `Skip`（≠ Continue：Continue = 进了表）。单枚/多枚口径不变。
   if responses.length() == 0 {
     Skip

@@ -1,4 +1,4 @@
-// ===== house 字面量壳负罐（拍 2026-12-28）=====
+// ===== house 字面量壳负罐 =====
 // 缺口面（探针坐实后补刀，同 gen_nquads / gen_n3v2 同名件）：
 // W3C bad-string 族只覆盖"有尾换行的未闭合短串 / 长串"（引擎 EOF 判脏兜住），
 // 不覆盖 ① 短串裸换行（STRING_LITERAL_QUOTE / STRING_LITERAL_SINGLE_QUOTE
