@@ -71,10 +71,17 @@ printf '%s' "$nv" | grep -q "failed: 0"; chk $? "native：$nv"
 
 echo "== 6. 发布路径（服务器验收 / 注册表槽位）=="
 out="$(moon publish --dry-run 2>&1 || true)"
-# 认文本不认退出码;新旧 moon 双形并收(2026-12-07 起 202 形 = "Server status: 202 Accepted",
-# 0.1.20260920 旧形 = "Dry run completed successfully")
-printf '%s\n' "$out" | grep -q -e "Dry run completed successfully" -e "Server status: 202 Accepted"
-chk $? "dry-run 服务器验收（认文本不认退出码）"
+# 认文本不认退出码;三臂并收(2026-12-07 起 202 形 = "Server status: 202 Accepted",
+# 0.1.20260920 旧形 = "Dry run completed successfully";
+# 2026-12-28 补幂等重放臂 = 当前 moon.mod 版本已在册时服务器 409 "duplicated with an
+# existing version"——发版后状态下的自然态非失败;真失败 = 认证/网络/其他冲突词面)
+if printf '%s\n' "$out" | grep -q -e "Dry run completed successfully" -e "Server status: 202 Accepted"; then
+  ok "dry-run 服务器验收（202/旧形验收文本）"
+elif printf '%s\n' "$out" | grep -q -e "409 Conflict" -e "duplicated with an existing version"; then
+  ok "dry-run 幂等重放臂（409 = 当前版本已在册——发版后自然态；若意在发新版 = 欠 bump）"
+else
+  bad "dry-run 服务器验收（认文本不认退出码）"
+fi
 slot="$(curl -s -m 20 "https://mooncakes.io/api/v0/search?kw=moonttl" 2>/dev/null | grep -o '"version":"[^"]*"' | head -3 | tr '\n' ' ')"
 [ -n "$slot" ] && ok "注册表查询可达：$slot" || bad "注册表查询不可达（网络/代理？）"
 
