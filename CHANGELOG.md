@@ -5,6 +5,52 @@
 
 数字单一来源纪律：性能数字一律引用 `perf-review.txt`（面四），本文件只转述、不另立。
 
+## 0.6.0（未发布——发版候令；代码已入库）
+
+本版 = **门面立包 + 引用三元组壳两连修 + 跨包同名统一**（moonttl-vs-abc2midi 评审动刀 ①②，
+2026-12-28）。
+
+### 破坏性变更（API 重命名——消费方升钉同步改）
+
+- gen_trig `SerializeFormat` → **`TrigFormat`**：与 gen_nquads 的同名枚举异义撞名
+  （`{Turtle, TriG}` vs `{Triple, Quad}`），消费方限定名消歧。
+- `LexerSource` → **`TrigLexerSource`** / **`N3LexerSource`**（gen_trig / gen_n3v2 各自）：
+  与 gen_nquads 包内 trait 撞名。
+- gen_trig / gen_n3v2 的 `ErrOut` 镜像 trait + impl **删除**：单源 gen_nquads
+  （`@nquads.ErrOut`；`ParseError` 的 impl 经 `pub impl` + `pub extend` 跨包可见）。
+- gen_trig `GraphPolicy` 改 **gen_nquads 单源再导出**：`@trig.GraphPolicy` 旧名仍可用
+  （`pub using` 再导出，类型同一）。
+
+### 新 API
+
+- **根包门面 `thy1016/moonttl`**：结构化词项 `Term` / `Triple` / `Quad` / `Literal`
+  （自有字符串；前缀已展开 / 转义已解码 / 数值布尔已展 typed / 匿名节点合成标签）
+  + `parse_turtle` / `parse_trig` / `parse_ntriples` / `parse_nquads` / `parse_n3`
+  （抛**首个**错，1 基行列；`base` 兜底相对 IRI）+ `check`（全部诊断按偏移排序，
+  编辑器 / CI `--check` 场景）+ `format`（五语法；缺省展开形，`pretty` 人读形；
+  非法词项拒收不静默降级）+ 错误面 `MoonttlError::{Parse(message, line, column, offset), Term}`。
+  细粒度控制（宽松档 / 方言档位 / span 级零拷贝）仍走各 `gen_*` 包。
+
+### 语义修正
+
+- **引用三元组壳字面量后缀（严格档误拒）**：`<<( :a :b "o"@en )>>` 的 `@lang` /
+  `^^dt` 后缀被共享拆项器当成第 4 项 ⇒ 严格档组装层误报
+  "Triple term must have exactly 3 terms"（套件 runner 走宽松档故未现形）；后缀现并入本项。
+- **壳内前缀名数据类型坏壳**：`<<( :a :b "o"^^ex:T )>>` 的 `^^` 扫描一律吞到 `>`
+  ⇒ 物化产物 `"o"^^:T  )>>`（壳尾 ` )>` 并进字面量）且数据类型永不展开；现按
+  IRI / PrefName 分形扫描，数据类型随 `@prefix` 展开（gen_trig / gen_n3v2 镜像同刀）。
+- **短串禁裸换行**：`"a␊b"` 按 STRING_LITERAL_QUOTE / SINGLE_QUOTE 字符域拒
+  （多行只能走三引号长串），定位到违例字节本身。
+- **未闭合字面量的组装层定位**：文件恰止于句点的未闭合字面量（句点被词法吞进
+  字面量、又被引擎尾标点剥离回合成 Dot）此前只由物化层揭出且 `ValidationErr` 无位置；
+  现由跨包原语 `@nquads.check_literal_shell` 在组装层揭出（带文档绝对 span），三方言
+  组装层与物化层双面接入。
+
+### 工程
+
+- 覆盖率 12307/13659 = **901‰**（900 同笔推高）；house 罐族 +7（壳拆项单元 3 +
+  壳后缀 4）+ 门面黑盒 17；`gen_guard` 分叉名单 9 → 8（`ErrOut` 撤回分叉）。
+
 ## 0.5.0（2026-12-22）
 
 ### 新 API

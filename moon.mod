@@ -1,6 +1,6 @@
 name = "thy1016/moonttl"
 
-version = "0.5.0"
+version = "0.6.0"
 
 import {
   "moonbitlang/async@0.22.4",
