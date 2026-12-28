@@ -21,11 +21,12 @@ fn extracted_names() -> Array[String] {
 
 ///|
 /// 有意分叉名单（**两包各自本地定义**，不抽件；逐条理由见 `../gen_trig/spec.md` §7.1）。
+/// 沿革：`message`（`ErrOut` impl）2026-12-28 撤回分叉——`ErrOut` 单源于 @nquads。
 /// 钉子：每项在**两包**都能找到 `fn <name>(`（`impl` 形用子串匹配）；且与抽件名单**不相交**。
 fn forked_names() -> Array[String] {
   [
     "classify_structural", "validate_term", "prefix_declared", "classify_prefname",
-    "span_of_event", "ctx_span", "list_top", "message", "bytes_of",
+    "span_of_event", "ctx_span", "list_top", "bytes_of",
   ]
 }
 
@@ -133,7 +134,9 @@ async test "T17 裁定表钉子：分叉项两包各自在册 + 名单正交 + �
   }
   let trig = b_trig.to_string()
   let forked = forked_names()
-  assert_eq(forked.length(), 9) // 数字钉子（分叉名单规模）
+  // 数字钉子（分叉名单规模）：9 → 8（2026-12-28 `message` / `ErrOut` 分叉撤回——
+  // trait + impl 单源于 @nquads，两包镜像删除；门面役勘出三份同名 trait = 类型分裂）
+  assert_eq(forked.length(), 8)
   for name in forked {
     // 分叉项：**两包各自本地定义**（有意分叉，不抽件）
     assert_true(def_count(n3, name) > 0)

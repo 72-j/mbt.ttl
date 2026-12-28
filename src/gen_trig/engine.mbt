@@ -24,7 +24,7 @@
 ///|
 /// 词法源 trait：仅约束"逐 token 推进"的运行时接口
 /// 实现：TrigLexerAdapter（lexer_adapter.mbt，包 @nquads.Lexermoon）
-pub trait LexerSource {
+pub trait TrigLexerSource {
   fn next(Self) -> TrigEvent? // 换行/注释已过滤；数据尾以 TrigEOF 合法送达一次，其后 None=枯竭兜底
   fn pos(Self) -> Int32 // 当前词法位置（兜底错误定位用）
   fn byte_at(Self, Int32) -> Byte // 数据直查（词内尾点裁决用）
@@ -80,7 +80,7 @@ fn span_of_event(event : TrigEvent) -> Span {
 /// 与 `.` 同族——typed-literal 后缀无脑扫把三形全吞，原补偿只认
 /// `.` 致 `^^dt;` 结构误（complex-data-2/sort-numbers/
 /// temporalProximity01 实证）。
-fn[L : LexerSource] trim_trailing_punct(
+fn[L : TrigLexerSource] trim_trailing_punct(
   lexer : L,
   span : Span,
 ) -> (Span, TrigEvent?) {
@@ -101,7 +101,7 @@ fn[L : LexerSource] trim_trailing_punct(
 }
 
 ///|
-fn[L : LexerSource] TrigEngine::normalize_term_span(
+fn[L : TrigLexerSource] TrigEngine::normalize_term_span(
   self : TrigEngine[L],
   event : TrigEvent,
 ) -> (TrigEvent, TrigEvent?) {
@@ -163,7 +163,7 @@ fn[L : LexerSource] TrigEngine::normalize_term_span(
 ///|
 /// 役35 **35-B1**：`@keywords` 台账命中判定（n3v2 `N3Engine::kw_ledger_hits` 逐字同源）。
 /// 纯机械字节比对——**词性决策仍在表行**（`KeywordX` 词位行 / 兜底 `UnexpectedEvent` 同径）。
-fn[L : LexerSource] TrigEngine::kw_ledger_hits(
+fn[L : TrigLexerSource] TrigEngine::kw_ledger_hits(
   self : TrigEngine[L],
   word : Span,
 ) -> Bool {
@@ -198,7 +198,7 @@ fn[L : LexerSource] TrigEngine::kw_ledger_hits(
 /// 状态相关、无状态适配器不可判的项落此处；不过 → UnexpectedEvent 同径恢复：
 ///   - 版本字面量只收短字符串：引号定界且非三连引号开壳（数值/布尔/长串拒——
 ///     version-bad-01..06 口径；同款 token 在宾语位合法，守卫须按状态裁）
-fn[L : LexerSource] TrigEngine::directive_ok(
+fn[L : TrigLexerSource] TrigEngine::directive_ok(
   self : TrigEngine[L],
   ctx : TrigContext,
   event : TrigEvent,
@@ -227,7 +227,7 @@ fn[L : LexerSource] TrigEngine::directive_ok(
 ///|
 /// 统一取数：先取恢复推回的单 token，再问词法器
 ///（TrigEOF 合法送达一次由适配器保证；推回槽只存结构 token，永不存 TrigEOF）
-fn[L : LexerSource] TrigEngine::pull(self : TrigEngine[L]) -> TrigEvent? {
+fn[L : TrigLexerSource] TrigEngine::pull(self : TrigEngine[L]) -> TrigEvent? {
   match self.pending {
     Some(ev) => {
       self.pending = None
@@ -278,7 +278,7 @@ pub struct TrigEngine[L] {
 
 ///|
 /// 创建引擎（词法器由调用方注入；begin_record 仅此一次——TriG 状态连续）
-pub fn[L : LexerSource] TrigEngine::new(
+pub fn[L : TrigLexerSource] TrigEngine::new(
   lexer : L,
   dialect~ : TrigDialect = TriG,
 ) -> TrigEngine[L] {
@@ -337,7 +337,7 @@ fn[L] TrigEngine::record_error(self : TrigEngine[L], span : Span) -> Unit {
 
 ///|
 /// 入口重置策略：仅构造时一次（空 ctx 已是初始态；保留位——流式重建时用）
-impl[L : LexerSource] TrigSupervisor for TrigEngine[L] with fn begin_record(
+impl[L : TrigLexerSource] TrigSupervisor for TrigEngine[L] with fn begin_record(
   self : TrigEngine[L],
 ) -> Unit {
   self.ctx.reset(ResetScope::All)
@@ -350,7 +350,7 @@ impl[L : LexerSource] TrigSupervisor for TrigEngine[L] with fn begin_record(
 ///|
 /// 错误恢复策略：登记 → 消费到 Dot 或 Rbrace → 按"出错时是否在图块内"归位。
 /// state 归位是恢复语义的一部分；不经转移表（错误不在表中表达）。
-impl[L : LexerSource] TrigSupervisor for TrigEngine[L] with fn recover(
+impl[L : TrigLexerSource] TrigSupervisor for TrigEngine[L] with fn recover(
   self : TrigEngine[L],
   span : Span,
 ) -> Unit {
@@ -373,7 +373,7 @@ impl[L : LexerSource] TrigSupervisor for TrigEngine[L] with fn recover(
 /// 恢复消费机械：图块内停在不消费的 Rbrace 前界（下一轮表格闭合图块）或 Dot
 /// （回 GraphExpectSubject，graph 槽位保留）；顶层只停 Dot（回 TrigExpectSubject），
 /// 顶层散落的 Rbrace 一并吞掉。EOF 兜底归 finish_at_end。
-fn[L : LexerSource] TrigEngine::consume_to_recover_point(
+fn[L : TrigLexerSource] TrigEngine::consume_to_recover_point(
   self : TrigEngine[L],
 ) -> Unit {
   let was_graph = self.ctx.state is TrigState::TrigGraphExpectSubject ||
@@ -430,7 +430,7 @@ fn[L : LexerSource] TrigEngine::consume_to_recover_point(
 ///|
 /// EOF 判脏策略：state 未归位或槽位脏 → 报错并自清（防 parse_all 无限重报：
 /// nquads 靠 begin_record 复位，trig 无 per-next 复位点，finish 自排水）
-impl[L : LexerSource] TrigSupervisor for TrigEngine[L] with fn finish_at_end(
+impl[L : TrigLexerSource] TrigSupervisor for TrigEngine[L] with fn finish_at_end(
   self : TrigEngine[L],
 ) -> Result[TrigPendingQuad, ParseError]? {
   // DirectiveEnd 算干净终态：SPARQL 风格指令可无点直接收文件
@@ -464,7 +464,7 @@ impl[L : LexerSource] TrigSupervisor for TrigEngine[L] with fn finish_at_end(
 
 ///|
 /// 错误装配策略：BusinessFailed 消息 → ParseError
-impl[L : LexerSource] TrigSupervisor for TrigEngine[L] with fn on_business_failed(
+impl[L : TrigLexerSource] TrigSupervisor for TrigEngine[L] with fn on_business_failed(
   self : TrigEngine[L],
   message : String,
 ) -> ParseError {
@@ -484,7 +484,7 @@ extend TrigEngine with TrigSupervisor::{
 /// 主循环（生成器固定模板 = 纯控制流分发器）：
 /// 入口/终止 → step 步进 → Effect 分发 → 错误降级，四节点零领域逻辑。
 /// 与 nquads 模板的唯一差异：Sequence 意图串列的顺序解释（先组装后退图）。
-pub fn[L : LexerSource] TrigEngine::next(
+pub fn[L : TrigLexerSource] TrigEngine::next(
   self : TrigEngine[L],
 ) -> Result[TrigPendingQuad, ParseError]? {
   // 发射队列优先排空：Sequence 内多条 EmitQuad 逐条回吐（parse_next 再进 next()

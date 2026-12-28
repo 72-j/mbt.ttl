@@ -77,7 +77,7 @@ async fn ont7_roundtrip_dir(
   dir : String,
   ext : String,
   dialect : TrigDialect,
-  pretty_format : SerializeFormat,
+  pretty_format : TrigFormat,
 ) -> (Int32, Int32, Int32, Array[String]) {
   let files = @fs.readdir(dir, sort=true).filter(fn(x) { x.has_suffix(ext) })
   let mut passed = 0

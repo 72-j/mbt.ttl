@@ -18,45 +18,33 @@
 ///|
 /// 输出语法开关
 #derive(Debug, Eq)
-pub(all) enum SerializeFormat {
+pub(all) enum TrigFormat {
   Turtle // 默认图三元组，图名位不得出现
   TriG // 默认图三元组 + 命名图块区
 }
 
 ///|
 // W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
-pub extend SerializeFormat with Eq::{equal, not_equal}
+pub extend TrigFormat with Eq::{equal, not_equal}
 
 ///|
 // W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
-pub extend SerializeFormat with @moonbitlang/core/debug.Debug::{to_repr}
+pub extend TrigFormat with @moonbitlang/core/debug.Debug::{to_repr}
 
-///|
-/// 图名策略（仅 format=Turtle 时生效；format=TriG 下空转）
-#derive(Debug, Eq)
-pub(all) enum GraphPolicy {
-  Strict // 图名存在 → 报错（拒绝有损）
-  Drop // 图名存在 → 丢弃（有损导出）
-}
-
-///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
-pub extend GraphPolicy with Eq::{equal, not_equal}
-
-///|
-// W18（2026-09-21，工具链 0.1.20260920 起 `implicit_impl_as_method` 弃用）：trait 方法显式提升。
-pub extend GraphPolicy with @moonbitlang/core/debug.Debug::{to_repr}
+// 图名策略 `GraphPolicy`（Strict = 图名存在即报错 / Drop = 有损丢弃；仅 format=Turtle 时生效）
+// 单源于 @nquads（types.mbt `pub using` 再导出）——两包各立一份同名同义枚举 = 跨包消费方的
+// 类型分裂，2026-12-28 门面役归一。
 
 ///|
 pub struct TrigSerializer {
-  format : SerializeFormat
+  format : TrigFormat
   graph_policy : GraphPolicy
 }
 
 ///|
 /// 创建序列化器。默认 TriG + Strict：无损是底线，有损必须显式选 Drop
 pub fn TrigSerializer::new(
-  format~ : SerializeFormat = TriG,
+  format~ : TrigFormat = TriG,
   graph_policy~ : GraphPolicy = Strict,
 ) -> TrigSerializer {
   { format, graph_policy, }

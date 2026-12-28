@@ -74,7 +74,7 @@ fn token_to_n3_event(lexer : N3LexerAdapter, ev : NQuadsEvent) -> N3Event {
     NQuadsEvent::NQuadsUnknown =>
       classify_structural(data, lexer.inner.last_unknown_span())
     NQuadsEvent::NQuadsPrefName(span) => classify_prefname(data, span)
-    NQuadsEvent::NQuadsEOF => N3Event::N3EOF // LexerSource 协议在此过滤为 None
+    NQuadsEvent::NQuadsEOF => N3Event::N3EOF // N3LexerSource 协议在此过滤为 None
   }
 }
 
@@ -294,8 +294,8 @@ fn span_has_colon(data : ArrayView[Byte], off : Int32, len : Int32) -> Bool {
 }
 
 ///|
-/// LexerSource 实现：逐 token 分类；N3EOF 合法送达一次，其后 None=枯竭
-pub impl LexerSource for N3LexerAdapter with fn next(self : N3LexerAdapter) -> N3Event? {
+/// N3LexerSource 实现：逐 token 分类；N3EOF 合法送达一次，其后 None=枯竭
+pub impl N3LexerSource for N3LexerAdapter with fn next(self : N3LexerAdapter) -> N3Event? {
   // 拆分/回存槽先兑现：@ 指令冒号半边、? 变量 peek 失配回存事件
   match self.pending {
     Some(ev) => {
@@ -312,10 +312,10 @@ pub impl LexerSource for N3LexerAdapter with fn next(self : N3LexerAdapter) -> N
       Some(NQuadsEvent::NQuadsUnknown) => {
         let s2 = self.inner.last_unknown_span()
         if !(s2.1 == 1 && self.data[s2.0] == b']') {
-          return Some(N3Event::N3Unknown((LexerSource::pos(self), 0)))
+          return Some(N3Event::N3Unknown((N3LexerSource::pos(self), 0)))
         }
       }
-      _ => return Some(N3Event::N3Unknown((LexerSource::pos(self), 0)))
+      _ => return Some(N3Event::N3Unknown((N3LexerSource::pos(self), 0)))
     }
   }
   match self.inner.next() {
@@ -439,15 +439,15 @@ pub impl LexerSource for N3LexerAdapter with fn next(self : N3LexerAdapter) -> N
 
 ///|
 // 工具链 `implicit_impl_as_method` 弃用 ⇒ trait 方法显式提升。
-pub extend N3LexerAdapter with LexerSource::{byte_at, next, pos}
+pub extend N3LexerAdapter with N3LexerSource::{byte_at, next, pos}
 
 ///|
-pub impl LexerSource for N3LexerAdapter with fn pos(self : N3LexerAdapter) -> Int32 {
+pub impl N3LexerSource for N3LexerAdapter with fn pos(self : N3LexerAdapter) -> Int32 {
   self.inner.current_pos()
 }
 
 ///|
-pub impl LexerSource for N3LexerAdapter with fn byte_at(
+pub impl N3LexerSource for N3LexerAdapter with fn byte_at(
   self : N3LexerAdapter,
   offset : Int32,
 ) -> Byte {

@@ -443,7 +443,7 @@ fn[L] TrigSliceParser::tt_shell_terms(
 
 ///|
 /// 实现 Iter trait
-pub fn[L : LexerSource] TrigSliceParser::parse_next(
+pub fn[L : TrigLexerSource] TrigSliceParser::parse_next(
   self : TrigSliceParser[L],
 ) -> Result[QuadSpan, ParseError]? {
   match self.engine.next() {
@@ -513,7 +513,7 @@ pub fn[L : LexerSource] TrigSliceParser::parse_next(
 
 ///|
 /// 解析全部
-pub fn[L : LexerSource] TrigSliceParser::parse_all(
+pub fn[L : TrigLexerSource] TrigSliceParser::parse_all(
   self : TrigSliceParser[L],
 ) -> (Array[QuadSpan], Array[ParseError]) {
   let quads : Array[QuadSpan] = []

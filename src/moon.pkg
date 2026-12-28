@@ -1,0 +1,10 @@
+// thy1016/moonttl 根包 = 门面（facade）：结构化词项 + parse_* / check / format 一站入口。
+// 定位：只做「内部零拷贝管线 → 自有字符串数据模型」的装配与错误定位翻译；
+// 词法 / 语法 / 验证 / 序列化全部复用 gen_nquads / gen_trig / gen_n3v2，
+// 本包不新造任何方言语义。细粒度控制（宽松档 / 档位 / span 级零拷贝）仍走各 gen_* 包。
+import {
+  "moonbitlang/core/encoding/utf8",
+  "thy1016/moonttl/gen_n3v2" @n3,
+  "thy1016/moonttl/gen_nquads" @nquads,
+  "thy1016/moonttl/gen_trig" @trig,
+}

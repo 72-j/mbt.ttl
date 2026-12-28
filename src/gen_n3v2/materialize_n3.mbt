@@ -1341,11 +1341,24 @@ fn N3Materializer::shell_term_span(
       k + 1 < end &&
       self.data[k + 1] == b'^' {
       k += 2
-      while k < end && self.data[k] != b'>' {
-        k += 1
-      }
-      if k < end {
-        k += 1
+      if k < end && self.data[k] == b'<' {
+        // IRIREF 数据类型：吞到 `>`
+        while k < end && self.data[k] != b'>' {
+          k += 1
+        }
+        if k < end {
+          k += 1
+        }
+      } else {
+        // PrefName 数据类型：吞到空白 / `~` / `<` / `>` 止——一律吞到 `>` 会把壳尾
+        // ` )>` 并进字面量（壳内 `"o"^^:T` 出坏壳），且数据类型永无展开机会
+        while k < end &&
+              !self.is_shell_blank(self.data[k]) &&
+              self.data[k] != b'~' &&
+              self.data[k] != b'<' &&
+              self.data[k] != b'>' {
+          k += 1
+        }
       }
       i = k
     }
@@ -1499,12 +1512,10 @@ fn N3Materializer::shell_term_view(
     // N3 特有（ADR-004）：壳内变量任槽合法，只记身份
     (@nquads.TermKind::Variable, self.gate_variable(slice_span(self.data, sp)))
   } else if c0 == b'"' || c0 == b'\'' {
-    // 壳内字面量原样零拷贝；壳形（闭定界 / 短串裸换行）按源 span 揭
-    //（深验不在此：`^^PrefName` 数据类型在壳内未展开，深验必误拒）
-    if self.deep_validate {
-      @nquads.check_literal_shell(self.data, sp)
-    }
-    (@nquads.TermKind::Literal, slice_span(self.data, sp))
+    // 壳内字面量与普通宾位同一物化径：`^^PrefName` 数据类型展开（materialize_literal，
+    // 词形保真零拷贝）+ 深验门（转义 / langtag / 数据类型；壳形按源 span 揭）
+    let v = self.materialize_literal(sp, pv)
+    (@nquads.TermKind::Literal, self.gate_literal(v, span=sp))
   } else if is_num {
     let nspan = self.expand_number(sp)
     (@nquads.TermKind::Literal, slice_span(self.arena[:], nspan))

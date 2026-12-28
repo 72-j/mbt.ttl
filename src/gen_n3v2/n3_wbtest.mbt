@@ -62,7 +62,7 @@ fn n3_drain(input : String) -> String {
   let mut n = 0
   while n < 64 {
     n = n + 1
-    match LexerSource::next(adapter) {
+    match N3LexerSource::next(adapter) {
       None => break
       Some(ev) => {
         if out.length() > 0 {
@@ -217,7 +217,7 @@ test "turtle 核回归 + EOF 单次枯竭" {
   let mut n = 0
   while n < 64 {
     n = n + 1
-    match LexerSource::next(adapter) {
+    match N3LexerSource::next(adapter) {
       None => break
       Some(ev) => if ev is N3Event::N3EOF { eof_count = eof_count + 1 }
     }

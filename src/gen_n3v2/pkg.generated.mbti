@@ -41,8 +41,8 @@ pub struct N3Engine[L] {
   // private fields
 }
 pub fn N3Engine::from_bytes(Array[Byte], dialect? : N3Dialect) -> Self[N3LexerAdapter]
-pub fn[L : LexerSource] N3Engine::new(L, dialect? : N3Dialect) -> Self[L]
-pub fn[L : LexerSource] N3Engine::next(Self[L]) -> Result[N3PendingQuad, @gen_nquads.ParseError]?
+pub fn[L : N3LexerSource] N3Engine::new(L, dialect? : N3Dialect) -> Self[L]
+pub fn[L : N3LexerSource] N3Engine::next(Self[L]) -> Result[N3PendingQuad, @gen_nquads.ParseError]?
 
 pub(all) enum N3Event {
   N3Iri((Int32, Int32))
@@ -117,7 +117,7 @@ pub struct N3LexerAdapter {
 pub fn N3LexerAdapter::byte_at(Self, Int32) -> Byte
 pub fn N3LexerAdapter::next(Self) -> N3Event?
 pub fn N3LexerAdapter::pos(Self) -> Int32
-pub impl LexerSource for N3LexerAdapter
+pub impl N3LexerSource for N3LexerAdapter
 
 pub struct N3Materializer {
   data : ArrayView[Byte]
@@ -187,8 +187,8 @@ pub struct N3SliceParser[L] {
 }
 pub fn[L] N3SliceParser::bases(Self[L]) -> Array[(Int32, Int32)]
 pub fn[L] N3SliceParser::new(N3Engine[L], ArrayView[Byte], lenient? : Bool, mode? : @gen_nquads.ValidateMode) -> Self[L]
-pub fn[L : LexerSource] N3SliceParser::parse_all(Self[L]) -> (Array[QuadSpan], Array[@gen_nquads.ParseError])
-pub fn[L : LexerSource] N3SliceParser::parse_next(Self[L]) -> Result[QuadSpan, @gen_nquads.ParseError]?
+pub fn[L : N3LexerSource] N3SliceParser::parse_all(Self[L]) -> (Array[QuadSpan], Array[@gen_nquads.ParseError])
+pub fn[L : N3LexerSource] N3SliceParser::parse_next(Self[L]) -> Result[QuadSpan, @gen_nquads.ParseError]?
 pub fn[L] N3SliceParser::prefixes(Self[L]) -> Array[((Int32, Int32), (Int32, Int32))]
 
 pub(all) struct N3SlotSnapshot {
@@ -304,13 +304,7 @@ pub using @gen_nquads {type TermType}
 pub using @gen_nquads {type Token}
 
 // Traits
-pub trait ErrOut {
-  fn message(Self) -> String
-  fn err_kind(Self) -> String
-}
-pub impl ErrOut for @gen_nquads.ParseError
-
-pub trait LexerSource {
+pub trait N3LexerSource {
   fn next(Self) -> N3Event?
   fn pos(Self) -> Int32
   fn byte_at(Self, Int32) -> Byte

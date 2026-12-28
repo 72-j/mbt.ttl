@@ -52,6 +52,28 @@ pub fn triple_term_inner_terms(
           }
         }
         i = i + 1 // 闭引号
+        // 字面量后缀并入本项（`@lang[--ltr|--rtl]` / `^^<iri>` / `^^PrefName`）：
+        // 后缀独立成项 = 四项假象 ⇒ 严格档误拒合法壳（tt 词项 `<<( :a :b "o"@en )>>`）
+        if i < e && data[i] == b'@' {
+          i += 1
+          while i < e && !tt_shell_blank(data[i]) {
+            i += 1
+          }
+        } else if i + 1 < e && data[i] == b'^' && data[i + 1] == b'^' {
+          i += 2
+          if i < e && data[i] == b'<' {
+            while i < e && data[i] != b'>' {
+              i += 1
+            }
+            if i < e {
+              i += 1
+            }
+          } else {
+            while i < e && !tt_shell_blank(data[i]) {
+              i += 1
+            }
+          }
+        }
         terms.push((item_start, i - item_start))
         item_start = -1
       } else {
@@ -157,4 +179,10 @@ pub fn triple_term_inner_terms(
     terms.push((item_start, i - item_start))
   }
   terms
+}
+
+///|
+/// 壳内空白（WS ::= #x20 | #x9 | #xD | #xA）
+fn tt_shell_blank(b : Byte) -> Bool {
+  b == b' ' || b == b'\t' || b == b'\r' || b == b'\n'
 }

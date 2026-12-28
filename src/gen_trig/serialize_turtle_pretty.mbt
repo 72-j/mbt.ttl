@@ -51,7 +51,7 @@ pub(all) enum PrefixEmit {
 
 ///|
 pub struct TurtlePrettySerializer {
-  format : SerializeFormat
+  format : TrigFormat
   graph_policy : GraphPolicy
   prefixes : Array[(String, String)]
   order : SortOrder
@@ -67,7 +67,7 @@ pub struct TurtlePrettySerializer {
 ///创建人读形序列化器(缺省 = Turtle + Strict + Sorted + 全旋钮开 +
 ///All 前缀 + 不自检;版式契约由 J1–J6 金罐钉)
 pub fn TurtlePrettySerializer::new(
-  format~ : SerializeFormat = Turtle,
+  format~ : TrigFormat = Turtle,
   graph_policy~ : GraphPolicy = Strict,
   prefixes~ : Array[(String, String)] = [],
   order~ : SortOrder = Sorted,
@@ -1447,7 +1447,7 @@ pub fn TurtlePrettySerializer::serialize(
       has_named = true
     }
   }
-  if self.format is SerializeFormat::Turtle && has_named {
+  if self.format is TrigFormat::Turtle && has_named {
     match self.graph_policy {
       GraphPolicy::Strict =>
         raise ParseError::SyntaxErr(
@@ -1574,7 +1574,7 @@ pub fn TurtlePrettySerializer::serialize(
   if self.verify {
     let bytes = @utf8.encode(out).to_array()
     let sec2 = bytes[:]
-    let dial = if self.format is SerializeFormat::Turtle {
+    let dial = if self.format is TrigFormat::Turtle {
       TrigDialect::Turtle
     } else {
       TrigDialect::TriG
@@ -1600,7 +1600,7 @@ pub fn TurtlePrettySerializer::serialize(
         (0, 0),
       )
     }
-    let graphless = self.format is SerializeFormat::Turtle
+    let graphless = self.format is TrigFormat::Turtle
     let iso = @nquads.rows_isomorphic(
       rows_of(quads, graphless),
       rows_of(emits2, graphless),

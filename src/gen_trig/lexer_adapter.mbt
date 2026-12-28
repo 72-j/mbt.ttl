@@ -16,7 +16,7 @@
 //                          "prefix"/"PREFIX" -> TrigPrefixKw；
 //                          "base"/"BASE" -> TrigBaseKw；
 //                          @邻接精确拼写 "forAll"/"forSome"/"keywords" -> *Kw（N3 预埋）
-//   其余 1:1 直映射。EOF 过滤归 LexerSource 协议。
+//   其余 1:1 直映射。EOF 过滤归 TrigLexerSource 协议。
 
 ///|
 pub(all) struct TrigLexerAdapter {
@@ -62,7 +62,7 @@ fn token_to_trig_event(lexer : TrigLexerAdapter, ev : NQuadsEvent) -> TrigEvent 
     NQuadsEvent::NQuadsUnknown =>
       classify_structural(data, lexer.inner.last_unknown_span())
     NQuadsEvent::NQuadsPrefName(span) => classify_prefname(data, span)
-    NQuadsEvent::NQuadsEOF => TrigEvent::TrigEOF // LexerSource 协议在此过滤为 None
+    NQuadsEvent::NQuadsEOF => TrigEvent::TrigEOF // TrigLexerSource 协议在此过滤为 None
   }
 }
 
@@ -199,8 +199,10 @@ fn classify_prefname(data : ArrayView[Byte], span : Span) -> TrigEvent {
 }
 
 ///|
-/// LexerSource 实现：逐 token 分类；TrigEOF 合法送达一次，其后 None=枯竭
-pub impl LexerSource for TrigLexerAdapter with fn next(self : TrigLexerAdapter) -> TrigEvent? {
+/// TrigLexerSource 实现：逐 token 分类；TrigEOF 合法送达一次，其后 None=枯竭
+pub impl TrigLexerSource for TrigLexerAdapter with fn next(
+  self : TrigLexerAdapter,
+) -> TrigEvent? {
   // 拆分槽先兑现：`@prefix:` 的冒号半边（声明名 PrefName）排在关键词事件之后
   match self.pending {
     Some(ev) => {
@@ -306,15 +308,17 @@ pub impl LexerSource for TrigLexerAdapter with fn next(self : TrigLexerAdapter) 
 ///|
 // 工具链 `implicit_impl_as_method` 弃用 ⇒ trait 方法显式提升。
 // 注：`next` 另有私有方法，显式提升与私有方法并存。
-pub extend TrigLexerAdapter with LexerSource::{next, byte_at, pos}
+pub extend TrigLexerAdapter with TrigLexerSource::{next, byte_at, pos}
 
 ///|
-pub impl LexerSource for TrigLexerAdapter with fn pos(self : TrigLexerAdapter) -> Int32 {
+pub impl TrigLexerSource for TrigLexerAdapter with fn pos(
+  self : TrigLexerAdapter,
+) -> Int32 {
   self.inner.current_pos()
 }
 
 ///|
-pub impl LexerSource for TrigLexerAdapter with fn byte_at(
+pub impl TrigLexerSource for TrigLexerAdapter with fn byte_at(
   self : TrigLexerAdapter,
   offset : Int32,
 ) -> Byte {

@@ -24,15 +24,6 @@ pub(all) struct AnnotFrame {
   ret_state : TrigState
 }
 
-#derive(Eq, @debug.Debug)
-pub(all) enum GraphPolicy {
-  Strict
-  Drop
-}
-pub fn GraphPolicy::equal(Self, Self) -> Bool
-pub fn GraphPolicy::not_equal(Self, Self) -> Bool
-pub fn GraphPolicy::to_repr(Self) -> @debug.Repr
-
 #derive(Eq)
 pub(all) enum PredKind {
   Normal
@@ -75,15 +66,6 @@ pub(all) enum ResetScope {
   All
 }
 pub fn ResetScope::to_repr(Self) -> @debug.Repr
-
-#derive(Eq, @debug.Debug)
-pub(all) enum SerializeFormat {
-  Turtle
-  TriG
-}
-pub fn SerializeFormat::equal(Self, Self) -> Bool
-pub fn SerializeFormat::not_equal(Self, Self) -> Bool
-pub fn SerializeFormat::to_repr(Self) -> @debug.Repr
 
 pub(all) struct Slot {
   typ : SlotType
@@ -184,8 +166,8 @@ pub struct TrigEngine[L] {
   // private fields
 }
 pub fn TrigEngine::from_bytes(Array[Byte], dialect? : TrigDialect) -> Self[TrigLexerAdapter]
-pub fn[L : LexerSource] TrigEngine::new(L, dialect? : TrigDialect) -> Self[L]
-pub fn[L : LexerSource] TrigEngine::next(Self[L]) -> Result[TrigPendingQuad, @gen_nquads.ParseError]?
+pub fn[L : TrigLexerSource] TrigEngine::new(L, dialect? : TrigDialect) -> Self[L]
+pub fn[L : TrigLexerSource] TrigEngine::next(Self[L]) -> Result[TrigPendingQuad, @gen_nquads.ParseError]?
 
 pub(all) enum TrigEvent {
   TrigIri((Int32, Int32))
@@ -228,6 +210,15 @@ pub fn TrigEvent::output(Self, &Logger) -> Unit
 pub fn TrigEvent::to_string(Self) -> String
 pub impl Show for TrigEvent
 
+#derive(Eq, @debug.Debug)
+pub(all) enum TrigFormat {
+  Turtle
+  TriG
+}
+pub fn TrigFormat::equal(Self, Self) -> Bool
+pub fn TrigFormat::not_equal(Self, Self) -> Bool
+pub fn TrigFormat::to_repr(Self) -> @debug.Repr
+
 pub(all) struct TrigFrameView {
   open_span : (Int32, Int32)
   subject : (Int32, Int32)?
@@ -250,7 +241,7 @@ pub fn TrigLexerAdapter::byte_at(Self, Int32) -> Byte
 pub fn TrigLexerAdapter::new(ArrayView[Byte]) -> Self
 pub fn TrigLexerAdapter::next(Self) -> TrigEvent?
 pub fn TrigLexerAdapter::pos(Self) -> Int32
-pub impl LexerSource for TrigLexerAdapter
+pub impl TrigLexerSource for TrigLexerAdapter
 
 pub struct TrigMaterializer {
   data : ArrayView[Byte]
@@ -306,10 +297,10 @@ pub(all) enum TrigProbeResponse {
 }
 
 pub struct TrigSerializer {
-  format : SerializeFormat
-  graph_policy : GraphPolicy
+  format : TrigFormat
+  graph_policy : @gen_nquads.GraphPolicy
 }
-pub fn TrigSerializer::new(format? : SerializeFormat, graph_policy? : GraphPolicy) -> Self
+pub fn TrigSerializer::new(format? : TrigFormat, graph_policy? : @gen_nquads.GraphPolicy) -> Self
 pub fn TrigSerializer::serialize(Self, Array[@gen_nquads.QuadEmit]) -> String raise @gen_nquads.ParseError
 
 pub struct TrigSliceParser[L] {
@@ -320,8 +311,8 @@ pub struct TrigSliceParser[L] {
 }
 pub fn[L] TrigSliceParser::bases(Self[L]) -> Array[(Int32, Int32)]
 pub fn[L] TrigSliceParser::new(TrigEngine[L], ArrayView[Byte], lenient? : Bool, mode? : @gen_nquads.ValidateMode) -> Self[L]
-pub fn[L : LexerSource] TrigSliceParser::parse_all(Self[L]) -> (Array[QuadSpan], Array[@gen_nquads.ParseError])
-pub fn[L : LexerSource] TrigSliceParser::parse_next(Self[L]) -> Result[QuadSpan, @gen_nquads.ParseError]?
+pub fn[L : TrigLexerSource] TrigSliceParser::parse_all(Self[L]) -> (Array[QuadSpan], Array[@gen_nquads.ParseError])
+pub fn[L : TrigLexerSource] TrigSliceParser::parse_next(Self[L]) -> Result[QuadSpan, @gen_nquads.ParseError]?
 pub fn[L] TrigSliceParser::prefixes(Self[L]) -> Array[((Int32, Int32), (Int32, Int32))]
 
 pub(all) struct TrigSlotSnapshot {
@@ -372,8 +363,8 @@ pub(all) enum TrigState {
 }
 
 pub struct TurtlePrettySerializer {
-  format : SerializeFormat
-  graph_policy : GraphPolicy
+  format : TrigFormat
+  graph_policy : @gen_nquads.GraphPolicy
   prefixes : Array[(String, String)]
   order : SortOrder
   inline_bnodes : Bool
@@ -383,10 +374,12 @@ pub struct TurtlePrettySerializer {
   emit_prefixes : PrefixEmit
   verify : Bool
 }
-pub fn TurtlePrettySerializer::new(format? : SerializeFormat, graph_policy? : GraphPolicy, prefixes? : Array[(String, String)], order? : SortOrder, inline_bnodes? : Bool, collections? : Bool, type_as_a? : Bool, literal_per_line? : Bool, emit_prefixes? : PrefixEmit, verify? : Bool) -> Self
+pub fn TurtlePrettySerializer::new(format? : TrigFormat, graph_policy? : @gen_nquads.GraphPolicy, prefixes? : Array[(String, String)], order? : SortOrder, inline_bnodes? : Bool, collections? : Bool, type_as_a? : Bool, literal_per_line? : Bool, emit_prefixes? : PrefixEmit, verify? : Bool) -> Self
 pub fn TurtlePrettySerializer::serialize(Self, Array[@gen_nquads.QuadEmit]) -> String raise @gen_nquads.ParseError
 
 // Type aliases
+pub using @gen_nquads {type GraphPolicy}
+
 pub using @gen_nquads {type Lexermoon}
 
 pub using @gen_nquads {type NQuadsEvent}
@@ -400,18 +393,6 @@ pub using @gen_nquads {type TermType}
 pub using @gen_nquads {type Token}
 
 // Traits
-pub trait ErrOut {
-  fn message(Self) -> String
-  fn err_kind(Self) -> String
-}
-pub impl ErrOut for @gen_nquads.ParseError
-
-pub trait LexerSource {
-  fn next(Self) -> TrigEvent?
-  fn pos(Self) -> Int32
-  fn byte_at(Self, Int32) -> Byte
-}
-
 pub(open) trait TrigActions {
   fn set_subject(Self, TrigContext, (Int32, Int32)) -> Result[TrigEffect, TrigActionError]
   fn enter_graph(Self, TrigContext, (Int32, Int32)?) -> Result[TrigEffect, TrigActionError]
@@ -461,6 +442,12 @@ pub trait TrigEffectHandler {
   fn on_open_slot(Self, TrigContext, (Int32, Int32), SlotType, TrigState) -> Unit
   fn interpret(Self, TrigContext, TrigEffect) -> TrigEffectOutcome
   fn dispatch(Self, TrigEffect) -> Result[Unit, TrigEffectError]
+}
+
+pub trait TrigLexerSource {
+  fn next(Self) -> TrigEvent?
+  fn pos(Self) -> Int32
+  fn byte_at(Self, Int32) -> Byte
 }
 
 pub trait TrigSupervisor {

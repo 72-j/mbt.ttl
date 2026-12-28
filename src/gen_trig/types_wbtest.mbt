@@ -1,7 +1,8 @@
 // 基础类型卷（types.mbt）的**错误外观 / 展示面 / 切分工具**测试。
 // 背景（覆盖率实测 2026-09-18）：gen_trig/types.mbt 此前只有 2/86 行覆盖——
-// `ErrOut` 两个 impl、`Show for TrigEvent` 的三十余条臂、`slice_span` 都没被跑过。
+// `Show for TrigEvent` 的三十余条臂、`slice_span` 都没被跑过。
 // 调用口径：方法隐式提升已 deprecated ⇒ 一律显式 `Show::to_string` / `ErrOut::…`。
+// `ErrOut` 外观单源于 @nquads（本包不再镜像 trait / impl，防两份漂移）。
 
 ///|
 fn trig_view(text : String) -> ArrayView[Byte] {
@@ -18,7 +19,7 @@ fn trig_view_str(view : ArrayView[Byte]) -> String {
 }
 
 ///|
-test "trig types: ErrOut for ParseError 四变体（message / err_kind）" {
+test "trig types: ParseError 的 ErrOut 面（@nquads 单源）四变体" {
   let cases : Array[(ParseError, String)] = [
     (ParseError::ValidationErr("bad"), "ValidationErr"),
     (ParseError::StructSyntaxErr("bad", 2, (10, 4)), "StructSyntaxErr"),
@@ -27,8 +28,8 @@ test "trig types: ErrOut for ParseError 四变体（message / err_kind）" {
   ]
   for case in cases {
     let (err, kind) = case
-    assert_eq(ErrOut::err_kind(err), kind)
-    assert_eq(ErrOut::message(err), "bad")
+    assert_eq(@nquads.ErrOut::err_kind(err), kind)
+    assert_eq(@nquads.ErrOut::message(err), "bad")
   }
 }
 

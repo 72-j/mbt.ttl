@@ -1,7 +1,7 @@
 // ===== 装配层（Assembly）：基础类型 =====
 // 复用 @nquads 的共享词表（Token/Lexermoon/ParseError/Span/TermType/NQuadsEvent），
 // 本包保留 N3 自身的类型面：方言开关 / PredKind / QuadSpan /
-// SlotType / Slot / ErrOut 外观 / Show（Step 4 表役自 n3.mbt 手稿收编至此，
+// SlotType / Slot / Show（Step 4 表役自 n3.mbt 手稿收编至此；错误外观 `ErrOut` 单源于 @nquads，
 // 生成面归 n3.mbt——与 gen_trig/types.mbt 同布局）。
 
 ///|
@@ -126,32 +126,6 @@ priv struct Slot {
   mut prev_node : Span?
   mut node_seq : Int32
   mut id_subject : Span? // 役16 B 桶：`[ id :X … ]` 语义主语（None = fresh 开括号身份；pop 时盖写落位）
-}
-
-///|
-pub impl ErrOut for ParseError with fn message(self : ParseError) -> String {
-  match self {
-    ParseError::ValidationErr(message) => message
-    ParseError::StructSyntaxErr(message, _, _) => message
-    ParseError::SyntaxErr(message, _) => message
-    ParseError::IriErr(message) => message
-  }
-}
-
-///|
-pub impl ErrOut for ParseError with fn err_kind(self : ParseError) -> String {
-  match self {
-    ValidationErr(_) => "ValidationErr"
-    ParseError::StructSyntaxErr(_, _, _) => "StructSyntaxErr"
-    SyntaxErr(_, _) => "SyntaxErr"
-    ParseError::IriErr(_) => "IriErr"
-  }
-}
-
-///|
-pub trait ErrOut {
-  fn message(self : Self) -> String
-  fn err_kind(self : Self) -> String
 }
 
 ///|

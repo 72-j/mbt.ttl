@@ -160,7 +160,7 @@ async fn run_demo(content : String) -> Unit {
 async fn run_demo_turtle(content : String) -> Unit {
   demo(
     content,
-    @gen_trig.TrigSerializer::new(format=@gen_trig.SerializeFormat::Turtle),
+    @gen_trig.TrigSerializer::new(format=@gen_trig.TrigFormat::Turtle),
   )
 }
 
@@ -170,13 +170,13 @@ async fn run_demo_strict_drop(content : String) -> Unit {
   println("-- strict --")
   demo(
     content,
-    @gen_trig.TrigSerializer::new(format=@gen_trig.SerializeFormat::Turtle),
+    @gen_trig.TrigSerializer::new(format=@gen_trig.TrigFormat::Turtle),
   )
   println("-- drop --")
   demo(
     content,
     @gen_trig.TrigSerializer::new(
-      format=@gen_trig.SerializeFormat::Turtle,
+      format=@gen_trig.TrigFormat::Turtle,
       graph_policy=@gen_trig.GraphPolicy::Drop,
     ),
   )

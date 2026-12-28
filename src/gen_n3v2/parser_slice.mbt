@@ -476,7 +476,7 @@ fn[L] N3SliceParser::tt_shell_terms(
 
 ///|
 /// 实现 Iter trait：逐条解析（引擎级错误也收集——EOF 不完整/业务失败不能静默吞）
-pub fn[L : LexerSource] N3SliceParser::parse_next(
+pub fn[L : N3LexerSource] N3SliceParser::parse_next(
   self : N3SliceParser[L],
 ) -> Result[QuadSpan, ParseError]? {
   // 役23 R-05：上一轮积累的引擎结构错先转报（错误序 = 语句序，drain 后清）
@@ -542,7 +542,7 @@ pub fn[L : LexerSource] N3SliceParser::parse_next(
 
 ///|
 /// 解析全部
-pub fn[L : LexerSource] N3SliceParser::parse_all(
+pub fn[L : N3LexerSource] N3SliceParser::parse_all(
   self : N3SliceParser[L],
 ) -> (Array[QuadSpan], Array[ParseError]) {
   let quads : Array[QuadSpan] = []

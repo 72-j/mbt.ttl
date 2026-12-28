@@ -486,7 +486,7 @@ test "适配器: 结构字符逐 token 分类（含 @ → TrigAt）" {
   let lexer = TrigLexerAdapter::new(data[:])
   let events : Array[TrigEvent] = []
   for ;; {
-    match LexerSource::next(lexer) {
+    match TrigLexerSource::next(lexer) {
       Some(TrigEvent::TrigEOF) => {
         // EOF 合法送达：计入事件后终止（其后 None=枯竭）
         events.push(TrigEvent::TrigEOF)
@@ -514,7 +514,7 @@ test "适配器: 指令收紧——@ 风格小写精确 / 无冒号 PrefName 降
     let lexer = TrigLexerAdapter::new(data[:])
     let acc : Array[TrigEvent] = []
     for ;; {
-      match LexerSource::next(lexer) {
+      match TrigLexerSource::next(lexer) {
         Some(TrigEvent::TrigEOF) => break
         Some(ev) => acc.push(ev)
         None => break
@@ -584,7 +584,7 @@ test "适配器: TT 括号壳分流——<<( )>> → BracketTripleTerm，<< >> �
     let lexer = TrigLexerAdapter::new(data[:])
     let acc : Array[TrigEvent] = []
     for ;; {
-      match LexerSource::next(lexer) {
+      match TrigLexerSource::next(lexer) {
         Some(TrigEvent::TrigEOF) => break
         Some(ev) => acc.push(ev)
         None => break
@@ -671,7 +671,7 @@ test "方言守卫: Turtle 禁图块区（裸 { } / <g> { }），TriG 默认放�
 /// N3 预埋分类 pin：适配层发出新事件（表未接走兜底，不进任何 quad）。
 /// 量化指令要求 @ 邻接精确拼写；适配层无跨 token 状态，
 /// @keywords 模式下 'a' 仍出 KeywordA（语义豁免归表/物化层，将来接表再定）。
-/// W18（2026-09-21）：原 `extend TrigLexerAdapter with LexerSource::{next}` 已归位到
+/// W18（2026-09-21）：原 `extend TrigLexerAdapter with TrigLexerSource::{next}` 已归位到
 /// 主文件 `lexer_adapter.mbt`（`pub extend`）——wbtest 里重复声明会撞车（[4056]）。
 test "N3 预埋: ! ^ => <= 与 @forAll/@forSome/@keywords 分类" {
   let input = "! ^ => <=\n@forAll :x .\n@forSome :y .\n@keywords a.\n"

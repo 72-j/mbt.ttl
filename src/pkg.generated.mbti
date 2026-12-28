@@ -1,0 +1,91 @@
+// Generated file, DON'T EDIT IT
+package "thy1016/moonttl"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "thy1016/moonttl/gen_nquads",
+}
+
+// Values
+pub fn check(String, syntax? : Syntax, base? : String) -> Array[MoonttlError]
+
+pub fn format(Array[Quad], syntax? : Syntax, prefixes? : Array[(String, String)], pretty? : Bool) -> String raise MoonttlError
+
+pub fn parse_n3(String, base? : String) -> Array[Quad] raise MoonttlError
+
+pub fn parse_nquads(String) -> Array[Quad] raise MoonttlError
+
+pub fn parse_ntriples(String) -> Array[Quad] raise MoonttlError
+
+pub fn parse_trig(String, base? : String) -> Array[Quad] raise MoonttlError
+
+pub fn parse_turtle(String, base? : String) -> Array[Quad] raise MoonttlError
+
+pub let rdf_dir_lang_string : String
+
+pub let rdf_lang_string : String
+
+pub let xsd_string : String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror MoonttlError {
+  Parse(message~ : String, line~ : Int32, column~ : Int32, offset~ : Int32)
+  Term(message~ : String)
+}
+pub fn MoonttlError::output(Self, &Logger) -> Unit
+pub fn MoonttlError::to_string(Self) -> String
+pub impl Show for MoonttlError
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Literal {
+  value : String
+  datatype : String
+  language : String?
+  direction : @gen_nquads.BaseDirection?
+}
+pub fn Literal::lang(value~ : String, language~ : String, direction? : @gen_nquads.BaseDirection?) -> Self
+pub fn Literal::new(String) -> Self
+pub fn Literal::typed(value~ : String, datatype~ : String) -> Self
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Quad {
+  subject : Term
+  predicate : Term
+  object : Term
+  graph : Term?
+}
+pub fn Quad::new(subject~ : Term, predicate~ : Term, object~ : Term, graph? : Term?) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Syntax {
+  Turtle
+  TriG
+  NTriples
+  NQuads
+  N3
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Term {
+  Iri(String)
+  BlankNode(String)
+  Literal(Literal)
+  TripleTerm(Triple)
+  Variable(String)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Triple {
+  subject : Term
+  predicate : Term
+  object : Term
+}
+pub fn Triple::new(Term, Term, Term) -> Self
+
+// Type aliases
+pub using @gen_nquads {type BaseDirection}
+
+// Traits

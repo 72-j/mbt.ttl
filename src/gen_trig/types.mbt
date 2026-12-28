@@ -1,10 +1,12 @@
 // ===== 装配层（Assembly）：基础类型 =====
 // 复用 @nquads 的共享词表（Span/PendingQuad/ResetScope/TermType/ParseError/Token/Lexermoon/NQuadsEvent），
-// 本包只保留 TriG 自身的输出形状 QuadSpan（纯 span 四元组）与 ErrOut 错误外观。
+// 本包只保留 TriG 自身的输出形状 QuadSpan（纯 span 四元组）；错误外观 `ErrOut` 单源于 @nquads
+// （`ParseError` 的 message / err_kind 由 @nquads 的 `pub impl` + `pub extend` 跨包可见，本包不再镜像）。
 // todo：生成器回灌后 using 清单由 spec 的 imports 段生成。
 
 ///|
 pub using @nquads {
+  type GraphPolicy, // 图名策略（序列化器共用，单源于 @nquads）
   type Token,
   type Lexermoon,
   type NQuadsEvent,
@@ -140,32 +142,6 @@ pub(all) struct Slot {
   as_subject : Bool
   prev_node : Span?
   mut node_seq : Int32
-}
-
-///|
-pub impl ErrOut for ParseError with fn message(self : ParseError) -> String {
-  match self {
-    ParseError::ValidationErr(message) => message
-    ParseError::StructSyntaxErr(message, _, _) => message
-    ParseError::SyntaxErr(message, _) => message
-    ParseError::IriErr(message) => message
-  }
-}
-
-///|
-pub impl ErrOut for ParseError with fn err_kind(self : ParseError) -> String {
-  match self {
-    ValidationErr(_) => "ValidationErr"
-    ParseError::StructSyntaxErr(_, _, _) => "StructSyntaxErr"
-    SyntaxErr(_, _) => "SyntaxErr"
-    ParseError::IriErr(_) => "IriErr"
-  }
-}
-
-///|
-pub trait ErrOut {
-  fn message(self : Self) -> String
-  fn err_kind(self : Self) -> String
 }
 
 ///|

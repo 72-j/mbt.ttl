@@ -176,7 +176,7 @@ moon info && moon fmt        # .mbti diff 逐行审；fmt 幂等
 
 ### T14 测试归位（R-T6）+ T15 清件（R-T5/R-T9）— P1/P0，前置：无（可与 T10 并行）
 
-- 范围：`materialize_trig.mbt:1132`（辅助段起，16 test）、`serialize_trig.mbt`（5 test）、5 个 `.bak`、
+- 范围：`materialize_trig.mbt:1145`（辅助段起，16 test）、`serialize_trig.mbt`（5 test）、5 个 `.bak`、
   `moon.pkg:1` 头注。
 - 交付：生产文件只剩实现；包目录无 `.bak`；`moon.pkg` 头注写 trig 实况。
 - 验收：**`moon info` 零 diff**（未碰公共面）；测试计数不减（80）。

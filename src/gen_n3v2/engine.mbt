@@ -18,7 +18,7 @@
 ///|
 /// 词法源 trait：仅约束"逐 token 推进"的运行时接口（trig engine.mbt 同款）
 /// 实现：N3LexerAdapter（lexer_adapter.mbt，包 @nquads.Lexermoon）
-pub trait LexerSource {
+pub trait N3LexerSource {
   fn next(Self) -> N3Event? // 换行/注释已过滤；数据尾以 N3EOF 合法送达一次，其后 None=枯竭兜底
   fn pos(Self) -> Int32 // 当前词法位置（兜底错误定位用）
   fn byte_at(Self, Int32) -> Byte // 数据直查（词内尾点裁决用）
@@ -81,7 +81,7 @@ fn span_of_event(event : N3Event) -> Span {
 /// 无脑扫把语句点/逗号/分号吞进词尾（`<s>.` / `"x"@en,` / `1;`）时剥离尾字节，
 /// 由 loop 合成对应事件回灌转移表（决策仍在表，机械在此）。
 /// 返回 (剥后 span, 待合成事件?)。
-fn[L : LexerSource] trim_trailing_punct(
+fn[L : N3LexerSource] trim_trailing_punct(
   lexer : L,
   span : Span,
 ) -> (Span, N3Event?) {
@@ -102,7 +102,7 @@ fn[L : LexerSource] trim_trailing_punct(
 /// versionSpec 形态嗅探（RDF 1.2：STRING_LITERAL_QUOTE | SINGLE_QUOTE）：
 /// 单/双引号起头（同字符配对）、非三引号、无 @lang/^^dt 后缀。仅写旗标
 /// 不决策——消费点在表行 guard（ExpectVersionLiteral），守卫不过与缺行同径。
-fn[L : LexerSource] is_version_lit_form(
+fn[L : N3LexerSource] is_version_lit_form(
   lexer : L,
   span : Span,
   lang : Span?,
@@ -133,7 +133,7 @@ fn[L : LexerSource] is_version_lit_form(
 ///|
 /// 役5 台账命中：候选词与台账某条目字节全等（@keywords listed 词判定）。
 /// 纯机械比对——词性决策仍在表行（KeywordX 行 / 兜底 UnexpectedEvent 同径）。
-fn[L : LexerSource] N3Engine::kw_ledger_hits(
+fn[L : N3LexerSource] N3Engine::kw_ledger_hits(
   self : N3Engine[L],
   word : Span,
 ) -> Bool {
@@ -168,7 +168,7 @@ fn[L : LexerSource] N3Engine::kw_ledger_hits(
 /// is deprecated - negative test"）——@keywords 台账命中也拒绝晋升，永远保
 /// Unknown（无表行 → UnexpectedEvent，错误落使用点）。正例 ref 文件全用
 /// @forAll，裸 `this` 零出现，零涟漪。
-fn[L : LexerSource] is_deprecated_this(lexer : L, span : Span) -> Bool {
+fn[L : N3LexerSource] is_deprecated_this(lexer : L, span : Span) -> Bool {
   let (off, len) = span
   if len != 4 {
     return false
@@ -189,7 +189,7 @@ fn[L : LexerSource] is_deprecated_this(lexer : L, span : Span) -> Bool {
 /// 其余事件原样直通（结构 token 词法干净，无吞并口径）。
 /// 返回 (修正后事件, 待合成事件?)——待合成事件由 loop 在本事件处理完后喂表。
 /// （补偿点台账⑥：全单见 lexer_adapter.mbt 头注，役29 R-04。）
-fn[L : LexerSource] N3Engine::normalize_term_span(
+fn[L : N3LexerSource] N3Engine::normalize_term_span(
   self : N3Engine[L],
   event : N3Event,
 ) -> (N3Event, N3Event?) {
@@ -257,7 +257,7 @@ fn[L : LexerSource] N3Engine::normalize_term_span(
 ///|
 /// 统一取数：先取恢复推回的单 token，再问词法器
 ///（N3EOF 合法送达一次由适配器保证；推回槽只存结构 token，永不存 N3EOF）
-fn[L : LexerSource] N3Engine::pull(self : N3Engine[L]) -> N3Event? {
+fn[L : N3LexerSource] N3Engine::pull(self : N3Engine[L]) -> N3Event? {
   match self.pending {
     Some(ev) => {
       self.pending = None
@@ -284,7 +284,7 @@ pub struct N3Engine[L] {
 ///|
 /// 创建引擎（词法器由调用方注入；begin_record 仅此一次——N3 状态连续，
 /// 前缀/Base 账本跨语句存续，与 trig 同口径）
-pub fn[L : LexerSource] N3Engine::new(
+pub fn[L : N3LexerSource] N3Engine::new(
   lexer : L,
   dialect~ : N3Dialect = N3,
 ) -> N3Engine[L] {
@@ -358,7 +358,7 @@ fn N3Context::under_formula(self : N3Context) -> Bool {
 
 ///|
 /// 入口重置策略：仅构造时一次（空 ctx 已是初始态；保留位——流式重建时用）
-impl[L : LexerSource] N3Supervisor for N3Engine[L] with fn begin_record(
+impl[L : N3LexerSource] N3Supervisor for N3Engine[L] with fn begin_record(
   self : N3Engine[L],
 ) -> Unit {
   self.ctx.reset(ResetScope::All)
@@ -374,7 +374,7 @@ impl[L : LexerSource] N3Supervisor for N3Engine[L] with fn begin_record(
 /// N3 无图块：Rbrace/Rparen 均无前界语义（Rbrace 无表行；Rparen 只在集合区域
 /// 合法，区域随 slot_stack 清空失效）。state 归位是恢复语义的一部分；
 /// 不经转移表（错误不在表中表达）。
-impl[L : LexerSource] N3Supervisor for N3Engine[L] with fn recover(
+impl[L : N3LexerSource] N3Supervisor for N3Engine[L] with fn recover(
   self : N3Engine[L],
   span : Span,
 ) -> Unit {
@@ -386,7 +386,7 @@ impl[L : LexerSource] N3Supervisor for N3Engine[L] with fn recover(
 /// 恢复清理半边（役23 R-05：BusinessFailed 臂同走——业务错经 return 通道
 /// 报出，不入 error_spans；复位后 parse_all 可继续解析后续语句，引擎不再
 /// 带病停机）。UnexpectedEvent 与 BusinessFailed 的恢复语义自此同径。
-fn[L : LexerSource] N3Engine::recover_cleanup(self : N3Engine[L]) -> Unit {
+fn[L : N3LexerSource] N3Engine::recover_cleanup(self : N3Engine[L]) -> Unit {
   self.ctx.recover_cleanup_half()
   self.consume_to_recover_point()
 }
@@ -427,7 +427,7 @@ fn N3Context::recover_consume(self : N3Context, event : N3Event) -> Bool {
 ///|
 /// 恢复消费机械：只停 Dot（回 ExpectSubject，语句全清）。EOF 兜底归 finish_at_end。
 /// 判据与归位走 `N3Context::recover_consume`（唯一实现）——本函数只管事件流。
-fn[L : LexerSource] N3Engine::consume_to_recover_point(
+fn[L : N3LexerSource] N3Engine::consume_to_recover_point(
   self : N3Engine[L],
 ) -> Unit {
   let mut synth : N3Event? = None
@@ -456,7 +456,7 @@ fn[L : LexerSource] N3Engine::consume_to_recover_point(
 ///|
 /// EOF 判脏策略：state 未归位或槽位脏 → 报错并自清（防 parse_all 无限重报：
 /// 无 per-next 复位点，finish 自排水）
-impl[L : LexerSource] N3Supervisor for N3Engine[L] with fn finish_at_end(
+impl[L : N3LexerSource] N3Supervisor for N3Engine[L] with fn finish_at_end(
   self : N3Engine[L],
 ) -> Result[N3PendingQuad, ParseError]? {
   // DirectiveEnd 算干净终态：SPARQL 风格指令可无点直接收文件
@@ -484,7 +484,7 @@ impl[L : LexerSource] N3Supervisor for N3Engine[L] with fn finish_at_end(
 
 ///|
 /// 错误装配策略：BusinessFailed 消息 → ParseError
-impl[L : LexerSource] N3Supervisor for N3Engine[L] with fn on_business_failed(
+impl[L : N3LexerSource] N3Supervisor for N3Engine[L] with fn on_business_failed(
   self : N3Engine[L],
   message : String,
 ) -> ParseError {
@@ -603,7 +603,7 @@ impl[L] N3EffectHandler for N3Engine[L] with fn on_annot_pop(
 /// 主循环（役22 接活·题1=A 全控 = 纯控制流）：取事件（synth 回灌 / EOF 判脏
 /// 收尾）→ step 步进 → interpret 解释上抛 → 错误降级。效果语义全数移驻
 /// interpret（n3.mbt 套装默认体），此处零领域逻辑。
-pub fn[L : LexerSource] N3Engine::next(
+pub fn[L : N3LexerSource] N3Engine::next(
   self : N3Engine[L],
 ) -> Result[N3PendingQuad, ParseError]? {
   // 发射队列优先排空：Sequence 多发（役18 path_obj_close 三发）时 interpret
