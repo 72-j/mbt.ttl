@@ -10,7 +10,7 @@
 
 ## 1. 数据面（已验证）
 
-- QuadSpan 五槽（type.mbt）：subj / pred / obj 均单 `ArrayView[Byte]`，graph 可空，
+- QuadSpan 五槽（types.mbt）：subj / pred / obj 均单 `ArrayView[Byte]`，graph 可空，
   subj_type / obj_type 标词项类别——**字节保真单 span 槽**，无内部细分槽。
 - QuadEmit（@nquads 物化模型）同口径：view 或指原 data（零拷贝）。
 - literal.mbt 的 `LiteralContent::TypedLiteral(value, datatype)` 是规范化构造器，

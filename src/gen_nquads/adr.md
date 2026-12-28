@@ -50,7 +50,7 @@ ntriples 走"循环读文件 + 整合文件对比"双口径；`read_context` 提
 
 ## ADR-NQ-005：bench 双件（分层开销 + 三阶段）——✅ 2026-09-03
 
-**决策**：`fsm_bench`（Token→Event / step 重放 / 完整引擎三段）+ `nquads_bench_wbtest`
+**决策**：`fsm_bench_wbtest`（Token→Event / step 重放 / 完整引擎三段）+ `nquads_bench_wbtest`
 （三阶段 + C Lexerc/引擎/SliceParser 对比六段计时）并存；前者供跨方言对照，后者供词法器对比。
 
 ## ADR-NQ-006：`const.md` 勘误回灌——✅ 2026-09-03
