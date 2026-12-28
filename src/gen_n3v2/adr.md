@@ -384,8 +384,8 @@ mat_* 旧名残留 3 处均刻意史注。27b（`pver/bver/iver`、`Hooks`、tri
 N3Effect/N3Context/ResetScope/N3ActionError/N3Effect 族/三 trait/step；`priv fn` 不存在——
 [3005]，函数默认包内即裸 fn）；用户层 `N3ActionsImpl`/Slot 族/`slice_span`/`n3_parser` 手降；
 Engine/LexerAdapter 私有字段走字段级 `priv`（`priv mut pending` 等，mbti 出 `// private
-fields` 段）。数据面保留：QuadSpan/N3PendingQuad/PredKind/N3Dialect/N3Event（LexerSource
-pub 契约的载荷——LexerSource 是引擎泛型 bound，链式要求 Event pub）/LexerSource/ErrOut。
+fields` 段）。数据面保留：QuadSpan/N3PendingQuad/PredKind/N3Dialect/N3Event（N3LexerSource
+pub 契约的载荷——N3LexerSource 是引擎泛型 bound，链式要求 Event pub；原名 `LexerSource`，2026-12-28 门面役改方言限定名）/ErrOut（2026-12-28 起单源于 @nquads，本包不再镜像）。
 裁据：全仓零外部消费者 + 扩展面外部本不可达（from_bytes 内建 actions）；外部切面将来经
 `with_actions` 纯增量开。
 

@@ -17,7 +17,7 @@
 | 文件 | 层 | 行数（2026-09-12） | 职责 |
 |---|---|---|---|
 | `trig.mbt` | 生成契约（⚠ 生成物，禁手编） | 1356 | Event / State / ResetScope / Effect / ActionError / Context / PendingQuad / 三 trait / `step()` |
-| `engine.mbt` | 机械层 | 531 | loop 模板 `next` + `LexerSource` + 词内尾点裁决 + Supervisor 四钩子实现 |
+| `engine.mbt` | 机械层 | 531 | loop 模板 `next` + `TrigLexerSource` + 词内尾点裁决 + Supervisor 四钩子实现 |
 | `lexer_adapter.mbt` | 适配层 | 333 | token→事件分类（结构/裸词/`@` 邻接） |
 | `parser_slice.mbt` | 加工层 | 603 | 组装（PendingQuad→QuadSpan）+ 轻验 + 行号统计 + TT 拆壳 |
 | `materialize_trig.mbt` | 物化层 | 1645 | span→QuadEmit + 深验四门（单遍） |
@@ -243,7 +243,7 @@ quad.o 形如 << ... >> 且语句无图名位:
 | `prefix_declared` | **B 有意分叉** | 差异 = ① 隐式空前缀放行（N3/cwm 语义，R-16 / C-16）；② **役35 35-B1 起 trig 另放行无冒号裸名**（视作空前缀本地名，合法性归表）——两处皆为**方言语义差**，非工具差异（见 §7.2 第 2 条 / ADR-TRIG-018） |
 | `classify_prefname` / `span_of_event` | **B 有意分叉** | 签名含**方言事件类型**；抽件需中间枚举 + 双向映射，代价 > 收益 |
 | `ctx_span` / `list_top` | **B 有意分叉** | 签名含**方言 ctx / Slot**；抽件需改签名拆参 |
-| `message`（`ErrOut` impl） | **B 有意分叉** | impl 属方言包的错误外观（7 行收益低） |
+| `message`（`ErrOut` impl） | **A 单源（2026-12-28 撤回 B 分叉）** | 原裁定「impl 属方言包的错误外观」；门面役勘出三包各立一份同名 `ErrOut` trait = 跨包消费方的类型分裂 ⇒ trait + `ParseError` impl 单源于 @nquads（`pub impl` + `pub extend` 跨包可见），两包镜像删除；守门 `gen_guard/source_sync_wbtest` 分叉名单同笔 9 → 8 |
 | `begin_record` / `set_subject`（生成件内） | **B 生成面** | 由**同一模板**产出 ⇒ 已同源；不入抽件范围（改它走表源 + 产物黄金门） |
 | `bytes_of`（`*_wbtest` 内） | **B 有意分叉** | 测试助手；跨包共享需公开面（污染 `.mbti`），不值 |
 

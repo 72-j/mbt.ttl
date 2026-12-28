@@ -43,6 +43,50 @@ import {
 - **读文件的可执行件**（`src/cmd` / `src/examples` / `src/bench` / quicktest 数据面）：依赖 `moonbitlang/async/fs`，而 js / wasm-gc 后端无文件 API——这些包声明 `supported_targets: "+native+wasm"`（js / wasm-gc 独排）。
 - CI（GitHub Actions `.github/workflows/test.yaml`）持续执行：static 门（`check --deny-warn` / `fmt` / `.mbti` 漂移 / 覆盖率棘轮 / 复核面）+ 三 OS 矩阵（Linux / macOS / Windows）× 双 target（wasm / native）全量测试。
 
+## 快速上手：门面（根包 `thy1016/moonttl`）
+
+「拿到 RDF 数据就去做别的事」用根包门面：**结构化词项 + 五语法一站式入口**，错误带 1 基行列。
+词法 / 语法 / 验证 / 序列化全部复用各 `gen_*` 包——门面只做「内部零拷贝管线 → 自有字符串数据模型」
+的装配与错误定位翻译，不新造任何方言语义；细粒度控制（宽松档 / 方言档位 / span 级零拷贝）仍走各 `gen_*` 包。
+
+数据模型（自有字符串，不借用输入缓冲）：
+
+- `Term`：`Iri(String)` / `BlankNode(String)` / `Literal(Literal)` / `TripleTerm(Triple)` / `Variable(String)`
+- `Triple { subject, predicate, object }`；`Quad { subject, predicate, object, graph : Term? }`（`None` = 默认图）
+- `Literal { value, datatype, language : String?, direction : BaseDirection? }`（`datatype` 恒在位，
+  简单字面量 = `xsd:string`；构造器 `Literal::new` / `::typed` / `::lang`）
+- `Syntax`：`Turtle` / `TriG` / `NTriples` / `NQuads` / `N3`；错误面 `MoonttlError::{Parse(message, line, column, offset), Term(message)}`
+
+```moonbit
+// 解析：五语法各一入口（Turtle / TriG / N3 可传 base 兜底相对 IRI）
+let quads = @moonttl.parse_turtle("@prefix ex: <http://e/> .\nex:s ex:p \"v\"@en .")
+// quads(0).object == Literal{ value: "v", language: Some("en"), … }
+
+// 体检：一次收齐全部诊断（按偏移排序；空数组 = 合法文档）——编辑器 / CI --check 场景
+let issues = @moonttl.check(text, syntax=@moonttl.Syntax::TriG)
+for issue in issues {
+  println(issue.to_string()) // "line 2, column 9: Raw line break in short string literal"
+}
+
+// 格式化：五语法写出；缺省展开形（全 IRI / N-Triples 词形），pretty = 人读形（仅 Turtle / TriG）
+let nquads = @moonttl.format(quads, syntax=@moonttl.Syntax::NQuads)
+let turtle = @moonttl.format(quads, prefixes=[("ex", "http://e/")], pretty=true)
+```
+
+口径：
+
+- **解析产物**：前缀名已按 `@prefix` 展开、相对引用已按 `@base` / `base` 解析、字面量转义已解码、
+  数值 / 布尔已展为带数据类型的字面量、匿名节点与集合由物化层合成标签（`_:genid<偏移>`，文档内稳定）。
+  括号壳 `<<( s p o )>>` 是三元组词项；裸壳 `<< s p o >>` 是 reifier 语法（落 `rdf:reifies` 行，非词项）。
+- **定位**：`parse_*` 抛**首个**（偏移最小）错，`check` 回全部。组装层轻验错（未声明前缀 / 词法面 /
+  短串裸换行）定位到 **token**；物化层深验错（转义 / langtag / 相对 IRI 无 base）管线内无位置，
+  回落**所属语句起点**。字面量里的裸换行本身算一行（编辑器视角）。
+- **无损保证**：带图名只能走 TriG / N-Quads，含变量只能走 N3，越界即抛 `MoonttlError::Term`；
+  非法词项（IRI 体禁字符 / 非绝对 IRI / 空白节点标签 / 变量名 / 语言标签 / 方向无标签）同样拒收，
+  不静默降级。
+- **人读形**：`TurtlePrettySerializer` 版式契约——前缀缩写 + 主语分组 + `a` 缩写 + 集合糖 + bnode 内联
+  （糖只落主语块的末谓词位，其余结构宾语降级为标签块）；词项词形原样（数字 / 布尔糖不回缩）。
+
 ## 命令行工具
 
 ### 从字符串解析
@@ -156,6 +200,7 @@ for ;; {
 
 ```
 src/
+├── *.mbt             # 门面（根包 thy1016/moonttl）：结构化词项 + parse_* / check / format 一站入口
 ├── gen_nquads/       # N-Quads/N-Triples 解析器（生成契约 + 用户层；含词法器/物化/序列化/套件）
 ├── gen_trig/         # TriG/Turtle 解析器（同上；TriG 超集 + Turtle 方言开关）
 ├── gen_n3v2/         # N3 解析器（同上；公式/规则/量化/路径/@keywords）

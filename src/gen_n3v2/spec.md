@@ -36,12 +36,12 @@
 | 组装校验 | `parser_slice.mbt` | 缺槽检测 + 轻验（IRI/BNode/PrefName/TT 壳） | `QuadSpan` |
 | 物化 | `materialize_n3.mbt` | span → `QuadEmit`；四门深验在构词点就地执行 | `QuadEmit` |
 | 序列化 | `serialize_n3.mbt` | 字节保真回写；拒绝 PrefName/图名残留 | `String` |
-| 类型面 | `types.mbt` | `Slot`/`SlotType`/`QuadSpan`/`IRIUpcastEvent`/`ErrOut`/方言开关 | — |
+| 类型面 | `types.mbt` | `Slot`/`SlotType`/`QuadSpan`/`IRIUpcastEvent`/方言开关（`ErrOut` 2026-12-28 起单源于 @nquads，本包不再镜像） | — |
 
 数据流一行图：
 
 ```
-Lexermoon(@nquads) → N3LexerAdapter(LexerSource) → N3Engine.next → step(表)
+Lexermoon(@nquads) → N3LexerAdapter(N3LexerSource) → N3Engine.next → step(表)
   → N3Effect → [解释器] → N3PendingQuad → assemble/validate → QuadSpan
   → N3Materializer(四门) → QuadEmit → N3Serializer → 文本
 ```

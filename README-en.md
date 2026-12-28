@@ -40,6 +40,59 @@ Then run the following command to install the dependency:
 
 moon update
 
+## Quick Start: the Facade (root package `thy1016/moonttl`)
+
+For "take the RDF data and go do something else", use the root-package facade:
+**structured terms + one-stop entry points for all five syntaxes**, with 1-based line/column in errors.
+Lexing, parsing, validation and serialization are reused from the `gen_*` packages — the facade only
+assembles "internal zero-copy pipeline → owned-string data model" and translates error locations; it adds
+no dialect semantics of its own. Fine-grained control (lenient mode / dialect switches / span-level zero copy)
+stays in the `gen_*` packages.
+
+Data model (owned strings, no borrowing from the input buffer):
+
+- `Term`: `Iri(String)` / `BlankNode(String)` / `Literal(Literal)` / `TripleTerm(Triple)` / `Variable(String)`
+- `Triple { subject, predicate, object }`; `Quad { subject, predicate, object, graph : Term? }` (`None` = default graph)
+- `Literal { value, datatype, language : String?, direction : BaseDirection? }` (`datatype` is always present;
+  a simple literal is `xsd:string`; constructors `Literal::new` / `::typed` / `::lang`)
+- `Syntax`: `Turtle` / `TriG` / `NTriples` / `NQuads` / `N3`; error type `MoonttlError::{Parse(message, line, column, offset), Term(message)}`
+
+```moonbit
+// Parse: one entry point per syntax (Turtle / TriG / N3 accept `base` to resolve relative IRIs)
+let quads = @moonttl.parse_turtle("@prefix ex: <http://e/> .\nex:s ex:p \"v\"@en .")
+// quads(0).object == Literal{ value: "v", language: Some("en"), … }
+
+// Check: collect every diagnostic at once (sorted by offset; empty = valid) — for editors / CI --check
+let issues = @moonttl.check(text, syntax=@moonttl.Syntax::TriG)
+for issue in issues {
+  println(issue.to_string()) // "line 2, column 9: Raw line break in short string literal"
+}
+
+// Format: five syntaxes; default = expanded form (full IRIs / N-Triples terms), pretty = human-readable (Turtle / TriG only)
+let nquads = @moonttl.format(quads, syntax=@moonttl.Syntax::NQuads)
+let turtle = @moonttl.format(quads, prefixes=[("ex", "http://e/")], pretty=true)
+```
+
+Semantics:
+
+- **Parse results**: prefixed names are expanded via `@prefix`, relative references resolved against
+  `@base` / `base`, literal escapes decoded, numbers / booleans expanded to typed literals, anonymous nodes
+  and collections get materializer-synthesised labels (`_:genid<offset>`, stable within a document).
+  The parenthesised shell `<<( s p o )>>` is a triple term; the bare shell `<< s p o >>` is reifier syntax
+  (it yields an `rdf:reifies` statement, not a term).
+- **Locations**: `parse_*` raises the **first** (lowest-offset) error; `check` returns them all. Assembly-layer
+  light-validation errors (undeclared prefix / lexical surface / raw line break in a short string) point at the
+  **token**; materializer deep-validation errors (escapes / langtag / relative IRI without base) carry no
+  position inside the pipeline and fall back to the **start of the enclosing statement**. A raw line break inside
+  a literal counts as a line (editor's view).
+- **Lossless guarantee**: graph names only in TriG / N-Quads, variables only in N3 — anything else raises
+  `MoonttlError::Term`; invalid terms (forbidden IRI characters / non-absolute IRI / blank-node label /
+  variable name / language tag / direction without tag) are rejected the same way, never silently degraded.
+- **Pretty output**: the `TurtlePrettySerializer` layout contract — prefix abbreviations + subject grouping +
+  `a` abbreviation + collection sugar + bnode inlining (sugar only in the last predicate position of a
+  subject block; other structural objects degrade to labelled blocks); term spellings are verbatim
+  (numeric / boolean sugar is not re-introduced).
+
 ## Command Line Tool
 
 ### Parse from String
@@ -146,6 +199,7 @@ carry their own license — see [`.rdf-tests/README.md`](./.rdf-tests/README.md)
 
 ```
 src/
+├── *.mbt             # Facade (root package thy1016/moonttl): structured terms + parse_* / check / format
 ├── gen_nquads/       # N-Quads / N-Triples parser (generated contract + user layer; lexers, materializer, serializer, suites)
 ├── gen_trig/         # TriG / Turtle parser (same layout; TriG superset + Turtle dialect switch)
 ├── gen_n3v2/         # N3 parser (same layout; formulas, rules, quantification, paths, @keywords)

@@ -304,7 +304,8 @@ n3v2 五卷制分叉）；只拆 `spec.md` 不拆 `adr.md`（决策会继续以"
 证明冻结方言字节零波及）；模块 **330/330**（`examples/trig` 等外部包照常编译）；`moon fmt --check` 通过。
 
 **保留的公共面（有意）**：`trig_parser`、`TrigEngine`、`TrigSliceParser`、`TrigMaterializer`、
-`TrigSerializer` 及其方法（外部入口）+ 数据面 `QuadSpan`/`PredKind`/`TrigDialect`/`SerializeFormat`/`GraphPolicy`。
+`TrigSerializer` 及其方法（外部入口）+ 数据面 `QuadSpan`/`PredKind`/`TrigDialect`/`TrigFormat`/`GraphPolicy`
+（`TrigFormat` 原名 `SerializeFormat`——与 @nquads 同名异义枚举重名，2026-12-28 门面役改方言限定名；`GraphPolicy` 单源于 @nquads，本包 `pub using` 再导出）。
 
 ---
 
@@ -326,7 +327,7 @@ n3v2 五卷制分叉）；只拆 `spec.md` 不拆 `adr.md`（决策会继续以"
   同笔验证：`moon test` **473/473**，四套件自报行**逐字节不变**（`suite-review.txt` diff 空）。
 - **B：有意分叉**（逐条理由在 §7.1）：`classify_structural` / `validate_term`（方言语义显著）·
   `prefix_declared`（隐式空前缀 = N3/cwm 语义）· `classify_prefname` / `span_of_event`（签名含方言事件类型）·
-  `ctx_span` / `list_top`（签名含方言 ctx/Slot）· `message`（`ErrOut` impl 属方言错误外观）·
+  `ctx_span` / `list_top`（签名含方言 ctx/Slot）· `message`（`ErrOut` impl 属方言错误外观；**2026-12-28 撤回分叉**——单源 @nquads，见 §7.1）·
   `begin_record` / `set_subject`（**生成件**内，同模板产出 ⇒ 已同源）· `bytes_of`（测试助手）。
 
 **后果**：两包装配层各减 ≈445 行；重复面从"两份并行"降为"一份 + 语义分叉"；
